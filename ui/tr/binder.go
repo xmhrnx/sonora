@@ -3,7 +3,7 @@ package tr
 import (
 	"sync"
 
-	"github.com/xmhrnx/giode/i18n"
+	"github.com/xmhrnx/giode/ui/i18n"
 )
 
 var (

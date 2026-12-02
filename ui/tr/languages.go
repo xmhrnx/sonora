@@ -3,7 +3,7 @@ package tr
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode/i18n"
+	"github.com/xmhrnx/giode/ui/i18n"
 )
 
 // Language is a language Sonora is translated into.

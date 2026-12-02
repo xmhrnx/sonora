@@ -4,8 +4,8 @@ import (
 	"context"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/ui/components/scroll"
 
 	"github.com/mehran9675/sonora/internal/paths"
 	"github.com/mehran9675/sonora/internal/pyenv"

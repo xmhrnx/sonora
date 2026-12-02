@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/system/share"
 
 	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/tr"
@@ -16,7 +16,7 @@ import (
 // sheet on phones, or shows it in the file manager on desktops.
 func (c *Ctx) ShareClip(path string) {
 	c.Background(func() error {
-		return c.App.Share(context.Background(), giode.ShareFile{Path: path, MIME: mimeType(path)})
+		return share.Share(context.Background(), c.App, share.File{Path: path, MIME: mimeType(path)})
 	}, nil)
 }
 
@@ -66,7 +66,7 @@ func ShareIcon() string {
 // phones, or copies it to the clipboard on desktops.
 func (c *Ctx) ShareText(text, title string) {
 	c.Background(func() error {
-		return c.App.Share(context.Background(), giode.ShareText{Text: text, Subject: title, Title: title})
+		return share.Share(context.Background(), c.App, share.Text{Text: text, Subject: title, Title: title})
 	}, func(err error) {
 		if err != nil {
 			c.Error(err)

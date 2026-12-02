@@ -25,7 +25,7 @@ permissions:
 env:
   # The giode CLI version the Android and Linux builds use (it patches Gio
   # so held keys, like backspace, keep repeating on Android).
-  GIODE_CLI: v0.1.35-alpha.1
+  GIODE_CLI: v0.1.39-alpha.1
 
 jobs:
   build:
@@ -229,7 +229,7 @@ jobs:
         run: gh release upload "$VERSION" sonora-${VERSION}-android.* --clobber
 
   msix:
-    name: Microsoft Store (x64, ARM64)
+    name: Windows packages (MSIX and setup, x64 and ARM64)
     runs-on: ubuntu-24.04
     env:
       VERSION: ${{ github.event.release.tag_name }}
@@ -254,10 +254,22 @@ jobs:
             cp dist/windows/Sonora-*-$arch.msix "sonora-${VERSION}-windows-$arch.msix"
           done
 
+      # The setup program for downloads outside the Store, laid out by
+      # giode.toml's [windows.installer].
+      - name: Build the setup program
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis
+          giode build -arch amd64 windows-installer
+          giode build -arch arm64 windows-installer
+          for arch in amd64 arm64; do
+            cp dist/windows/Sonora-*-$arch-setup.exe "sonora-${VERSION}-windows-$arch-setup.exe"
+          done
+
       - name: Attach to release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$VERSION" sonora-${VERSION}-windows-*.msix --clobber
+        run: gh release upload "$VERSION" sonora-${VERSION}-windows-*.msix sonora-${VERSION}-windows-*-setup.exe --clobber
 
   dmg:
     name: macOS disk image (signed, notarized)

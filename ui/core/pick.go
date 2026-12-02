@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/system/files"
 
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -20,7 +21,7 @@ import (
 // service gets a hint to use another way in: otherwise, an English
 // sentence translated here.
 func (c *Ctx) PickFile(types []string, otherwise string) (giode.PickedFile, error) {
-	files, err := c.App.PickFiles(context.Background(), giode.PickOptions{Types: types})
+	picked, err := files.Pick(context.Background(), c.App, files.PickOptions{Types: types})
 	switch {
 	case errors.Is(err, giode.ErrCanceled):
 		return giode.PickedFile{}, err
@@ -31,10 +32,10 @@ func (c *Ctx) PickFile(types []string, otherwise string) (giode.PickedFile, erro
 			msg += " " + tr.T(otherwise)
 		}
 		return giode.PickedFile{}, errors.New(msg)
-	case len(files) == 0:
+	case len(picked) == 0:
 		return giode.PickedFile{}, giode.ErrCanceled
 	}
-	return files[0], nil
+	return picked[0], nil
 }
 
 // SavePicked copies a picked file into dir and returns its path. A

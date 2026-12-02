@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/ui/components/scroll"
 
 	lib "github.com/mehran9675/sonora/internal/library"
 	"github.com/mehran9675/sonora/ui/components/emptystate"

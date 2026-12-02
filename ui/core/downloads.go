@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/system/files"
 
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -45,7 +46,7 @@ func (c *Ctx) saveToDownloads(name string, open func() (io.ReadCloser, error)) {
 		if err := copyTo(tmp, open); err != nil {
 			return err
 		}
-		_, err := c.App.SaveToDownloads(context.Background(), tmp, "Sonora")
+		_, err := files.SaveToDownloads(context.Background(), c.App, tmp, "Sonora")
 		return err
 	}, func(err error) {
 		switch {

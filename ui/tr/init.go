@@ -3,7 +3,7 @@ package tr
 import (
 	"log"
 
-	"github.com/xmhrnx/giode/i18n"
+	"github.com/xmhrnx/giode/ui/i18n"
 )
 
 func init() {

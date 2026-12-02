@@ -6,6 +6,7 @@ import (
 	"image"
 	"log"
 	"os"
+	"runtime"
 
 	gioapp "gioui.org/app"
 	"gioui.org/io/event"
@@ -52,14 +53,25 @@ func Run() error {
 	}
 	var studioPage *studio.Page
 	cfg := giode.Config{
-		Title:      "Sonora",
-		Icon:       assets.Icon,
-		Size:       image.Pt(1280, 820),
-		MinWidth:   360, // narrow windows get the phone layout
-		MinHeight:  560,
-		Resizable:  true,
-		Frameless:  true,
-		Center:     true,
+		Title:     "Sonora",
+		Icon:      assets.Icon,
+		Size:      image.Pt(1280, 820),
+		MinWidth:  360, // narrow windows get the phone layout
+		MinHeight: 560,
+		Resizable: true,
+		Center:    true,
+		// The system's own frame, in the app's colours: dark or light
+		// with the theme, the title bar in the sidebar's surface colour
+		// (Windows 11; macOS runs the content under a transparent title
+		// bar that keeps only the traffic lights).
+		NativeFrame: giode.NativeFrame{
+			Appearance:           giode.FrameAppearanceTheme,
+			TitleBar:             "theme.surface",
+			TitleText:            "theme.text",
+			Border:               "theme.border",
+			Corners:              giode.FrameCornersRound,
+			ContentUnderTitleBar: runtime.GOOS == "darwin",
+		},
 		Background: "theme.background",
 		// The chosen language, or the system's when Sonora has it.
 		Locale:   cmp.Or(store.Get().UILanguage, tr.System()),
@@ -121,7 +133,7 @@ func Run() error {
 	}
 	if core.Mobile {
 		// The OS owns the window and runs one instance.
-		cfg.Frameless, cfg.Center = false, false
+		cfg.Center = false
 	} else {
 		cfg.SingleInstanceLock = &giode.SingleInstanceLock{UniqueID: "com.sonora.app"}
 	}

@@ -2,7 +2,7 @@ package profiles
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
+	"github.com/xmhrnx/giode/ui/components/input"
 
 	"github.com/mehran9675/sonora/internal/profiles"
 	"github.com/mehran9675/sonora/ui/components/chip"

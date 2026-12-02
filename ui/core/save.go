@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 
 	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/system/files"
 
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -17,7 +18,7 @@ import (
 func (c *Ctx) saveAs(name string, open func() (io.ReadCloser, error)) {
 	var fallback string
 	c.Background(func() error {
-		w, err := c.App.SaveFile(context.Background(), name)
+		w, err := files.Save(context.Background(), c.App, name)
 		if err != nil && !errors.Is(err, giode.ErrCanceled) && !Mobile {
 			fallback = filepath.Join(downloadsDir(), name)
 			w, err = os.Create(fallback)

@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/slider"
+	"github.com/xmhrnx/giode/ui/components/slider"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/ui/tr"

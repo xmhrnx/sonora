@@ -4,8 +4,8 @@ package logview
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/scroll"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 
 	"github.com/mehran9675/sonora/ui/theme"
 )

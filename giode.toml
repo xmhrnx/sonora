@@ -99,6 +99,17 @@ LSApplicationCategoryType = "public.app-category.productivity"
 # compliance documentation needed.
 ITSAppUsesNonExemptEncryption = false
 
+# The window the .dmg opens in, in the app's colours: the app on the
+# left, an arrow to Applications on the right. The pictures come from
+# tools/installerart/make.py.
+[macos.dmg]
+background = "assets/installer/dmg.png"
+background_2x = "assets/installer/dmg@2x.png"
+window_size = [660, 400]
+icon_size = 128
+app_position = [165, 200]
+applications_position = [495, 200]
+
 # No [macos.store]: Sonora isn't built for the Mac App Store. Its engines
 # run Python and uv that it downloads, which the App Sandbox can't run
 # and App Review guideline 2.5.2 doesn't allow; see RELEASING.md. macOS
@@ -107,8 +118,17 @@ ITSAppUsesNonExemptEncryption = false
 [windows]
 arch = "amd64"
 
+# The setup program, in the app's colours (tools/installerart/make.py
+# draws the pictures). The user chooses the shortcuts.
 [windows.installer]
 desktop_shortcut = true
+choose_shortcuts = true
+welcome_image = "assets/installer/welcome.png"
+header_image = "assets/installer/header.png"
+welcome_title = "Welcome to Sonora"
+welcome_text = "Sonora is a speech studio: it turns text into speech with the voice you choose, and speech into text.\n\nEngines and models download from inside the app when you pick them, so the setup itself is small."
+finish_title = "Sonora is ready"
+finish_text = "Open it from the Start menu. Right-click an audio file or a document to transcribe it or read it aloud with Sonora."
 
 # The Microsoft Store package (giode build msix). The Store signs it.
 # identity_name must match Partner Center -> Sonora -> Product identity
