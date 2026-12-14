@@ -1,0 +1,25 @@
+package transcribe
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func panelStack(card giode.Styles, v *panel) *giode.BoxElement {
+	return <stack style={card}>
+		       <box style={{Width: "fill", FlexGrow: 1}}>{v.scroll}</box>
+		       <divider style={{Color: "theme.border"}} />
+		       <v.footer />
+	       </stack>
+}
+
+func panelCompactStack(card giode.Styles, v *panel) *giode.BoxElement {
+	return <stack style={card}>
+		       <v.content />
+		       <divider style={{Color: "theme.border"}} />
+		       <v.footer />
+	       </stack>
+}
+
+func panelContentStack(els []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 22, Padding: 20}}>{...els}</stack>
+}

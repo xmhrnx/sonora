@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/mehran9675/sonora/internal/audio/wav"
@@ -52,8 +53,12 @@ func TestWorkerRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	engDir := filepath.Join(data, "def")
-	os.MkdirAll(engDir, 0o755)
-	os.WriteFile(filepath.Join(engDir, "adapter.py"), []byte(adapter), 0o644)
+	if err := os.MkdirAll(engDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(engDir, "adapter.py"), []byte(adapter), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	m := &engines.Manifest{ID: "fake", Name: "Fake", Kind: engines.KindPython, Dir: engDir,
 		Options: []engines.Option{{ID: "model", Type: engines.OptionSelect, Scope: engines.ScopeLoad, Default: "m1",
 			Choices: []engines.Choice{{Value: "m1", Label: "One"}, {Value: "m2", Label: "Two"}}}}}
@@ -61,13 +66,20 @@ func TestWorkerRoundTrip(t *testing.T) {
 	defer e.Close()
 
 	// Stand in for "Install": point venv/bin/python at the system Python.
-	os.MkdirAll(filepath.Join(e.venv(), "bin"), 0o755)
+	if err := os.MkdirAll(filepath.Join(e.venv(), "bin"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Symlink(py, filepath.Join(e.venv(), "bin", "python")); err != nil {
 		t.Fatal(err)
 	}
 
-	var logs []string
-	log := func(l string) { logs = append(logs, l) }
+	// stdout and stderr can call the logger concurrently.
+	var loaded atomic.Bool
+	log := func(line string) {
+		if strings.Contains(line, "loaded m1") {
+			loaded.Store(true)
+		}
+	}
 	ctx := context.Background()
 	voices, err := e.Voices(ctx, engines.Values{"model": "m1"}, log)
 	if err != nil {
@@ -76,8 +88,8 @@ func TestWorkerRoundTrip(t *testing.T) {
 	if len(voices) != 2 || voices[1].Name != "Beta" {
 		t.Fatalf("voices: %+v", voices)
 	}
-	if !strings.Contains(strings.Join(logs, "\n"), "loaded m1") {
-		t.Fatalf("adapter log missing: %q", logs)
+	if !loaded.Load() {
+		t.Fatal("missing adapter log for model m1")
 	}
 
 	out := filepath.Join(t.TempDir(), "o.wav")

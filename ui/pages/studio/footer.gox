@@ -1,0 +1,23 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func installPrompt() *giode.TextElement {
+	return <text style={theme.Caption}>{tr.T("Install the engine to start generating.")}</text>
+}
+
+func autosaveHint() *giode.TextElement {
+	return <text style={theme.Caption}>{tr.T("Audio is saved to your Library automatically.")}</text>
+}
+
+func voicePanelFooterStack(v *voicePanel, status giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 10, Padding: 20}}>
+		       <box style={{Width: "fill"}}>{v.generate}</box>
+		       {status}
+	       </stack>
+}

@@ -1,0 +1,16 @@
+package playbutton
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func contentBox(bg string, icon giode.Element) *giode.BoxElement {
+	return <box style={{Width: 40, Height: 40, BorderRadius: 99, Background: bg,
+		       Align: "center", Justify: "center"}}>
+		       {icon}
+	       </box>
+}
+
+func playTarget(content func(s giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} onClick={onClick} />
+}

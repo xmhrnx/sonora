@@ -28,7 +28,10 @@ func (e *Engine) Voices(ctx context.Context, _ engines.Values, log engines.Logge
 func (e *Engine) serverVoices(ctx context.Context) []engines.Voice {
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, e.url("/audio/voices"), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, e.url("/audio/voices"), nil)
+	if err != nil {
+		return nil
+	}
 	resp, err := e.do(req)
 	if err != nil {
 		return nil

@@ -1,0 +1,45 @@
+package enginestatus
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/manager"
+	"github.com/mehran9675/sonora/ui/components/chip"
+	"github.com/mehran9675/sonora/ui/components/progressbar"
+	"github.com/mehran9675/sonora/ui/format"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+// Setup renders the relevant stage of engine installation.
+func Setup(rt *manager.Runtime, model, install, manage giode.Element) giode.Element {
+	return <stack style={{Width: "fill", Gap: 12, Padding: 14, Background: "theme.primary/0.08", BorderRadius: theme.RadiusMd, BorderWidth: 1, BorderColor: "theme.primary/0.25"}}>
+		       <visible if={rt.State == manager.StateNotInstalled}>
+			       <text style={{Color: "theme.text", FontSize: 13, LineHeight: 19}}>{tr.T("{name} needs a one-time setup. Choose what to download; nothing downloads until you do.", "name", rt.Manifest().Name)}</text>
+			       <visible if={rt.Manifest().Size != ""}>
+				       <chip.Chip text={rt.Manifest().Size} />
+			       </visible>
+			       <visible if={model != nil}>{model}</visible>
+			       <visible if={rt.Err != ""}>
+				       <Failure rt={rt} />
+			       </visible>
+			       <row style={{Gap: 8}}>
+				       {install}
+				       {manage}
+			       </row>
+		       </visible>
+		       <visible if={rt.State == manager.StateInstalling}>
+			       <text style={{Color: "theme.text", FontSize: 13, FontWeight: giode.FontWeightBold}}>{tr.T("Installing {name}…", "name", rt.Manifest().Name)}</text>
+			       <progressbar.New v={rt.Progress} />
+			       <text style={{Color: "theme.muted", FontSize: 12, TextOverflow: "ellipsis"}}>{tr.T(rt.Status)}</text>
+		       </visible>
+		       <visible if={rt.State == manager.StateUnavailable}>
+			       <text style={{Color: "theme.text", FontSize: 13, LineHeight: 19}}>{tr.T(rt.Manifest().Hint)}</text>
+		       </visible>
+	       </stack>
+}
+
+// Failure shows the first line of the latest engine error.
+func Failure(rt *manager.Runtime) giode.Element {
+	return <text style={{Color: "theme.danger", FontSize: 12, MaxLines: 3}}>{tr.T(format.FirstLine(rt.Err))}</text>
+}

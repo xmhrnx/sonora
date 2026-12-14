@@ -1,0 +1,104 @@
+package profiles
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/profiles"
+	"github.com/mehran9675/sonora/ui/components/chip"
+	"github.com/mehran9675/sonora/ui/format"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func cardUseButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.primary", Background: "theme.primary/0.12", FontSize: 13,
+			       Padding: "7 12", BorderRadius: theme.RadiusSm}}
+		       icon={<icons.Icon path={icons.Sparkles} size={14} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func cardRenameButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Pencil} size={16} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func cardRemoveButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Trash} size={16} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func cardTranscribeButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.primary", Background: "theme.primary", FontSize: 12,
+			       Padding: "5 8", BorderRadius: theme.RadiusSm}}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Captions} size={13} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func profileNameInput(submit func(string)) *giode.InputElement {
+	return <Input.Text placeholder="" style={theme.Field()} submit={submit} />
+}
+
+func cardDoneButton(cd *card) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.primary", Background: "theme.primary/0.12", FontSize: 13,
+			       Padding: "7 12", BorderRadius: theme.RadiusSm}}
+		       icon={<icons.Icon path={icons.Check} size={14} color="" />}
+		       onClick={cd.saveName}
+	       />
+}
+
+func cardMetaRow(pr profiles.Profile, kind string) *giode.BoxElement {
+	return <row style={{Gap: 8, Align: "center"}}>
+		       <chip.Chip text={format.Clock(pr.Duration)} />
+		       <text style={theme.Caption}>{format.Join(kind, format.Ago(pr.Created))}</text>
+	       </row>
+}
+
+func profileNameLabel(pr profiles.Profile) *giode.TextElement {
+	return <text style={{Color: "theme.text", FontSize: 15, FontWeight: giode.FontWeightBold,
+		       TextOverflow: "ellipsis"}}>{pr.Name}</text>
+}
+
+func cardActionsRow(cd *card) *giode.BoxElement {
+	return <row style={{Gap: 2, Align: "center", Wrap: "nowrap"}}>
+		       {cd.use}
+		       {cd.rename}
+		       {cd.remove}
+	       </row>
+}
+
+func cardNameBox(cd *card) *giode.BoxElement {
+	return <box style={{Width: "fill", MaxWidth: 320}}>{cd.name}</box>
+}
+
+func editActions(cd *card) *giode.BoxElement {
+	return <row style={{Gap: 2, Align: "center", Wrap: "nowrap"}}>{cd.done}</row>
+}
+
+func compactProfileCard(st giode.Styles, cd *card, body []giode.Element) *giode.BoxElement {
+	return <row style={st}>
+		       {cd.play}
+		       <stack style={{FlexGrow: 1, Gap: 8}}>{...body}</stack>
+	       </row>
+}
+
+func wideProfileCard(st giode.Styles, cd *card, body []giode.Element, actions *giode.BoxElement) *giode.BoxElement {
+	return <row style={st}>
+		       {cd.play}
+		       <stack style={{FlexGrow: 1, Gap: 8}}>{...body}</stack>
+		       {actions}
+	       </row>
+}

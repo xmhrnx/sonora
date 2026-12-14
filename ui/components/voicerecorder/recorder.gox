@@ -1,0 +1,33 @@
+package voicerecorder
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func recorderBox() *giode.BoxElement {
+	return <box />
+}
+
+func recorderStack(clock string, r *Recorder, hint string) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 10, Padding: 12,
+		       Background: "theme.danger/0.08", BorderRadius: theme.RadiusMd, BorderWidth: 1, BorderColor: "theme.danger/0.3"}}>
+		       <row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap"}}>
+			       <box style={{Width: 9, Height: 9, BorderRadius: 99, Background: "theme.danger"}} />
+			       <box style={{FlexGrow: 1}}>
+				       <text style={{Color: "theme.text", FontSize: 13, FontWeight: giode.FontWeightBold}}>{tr.T("Recording")}</text>
+			       </box>
+			       <text style={{Color: "theme.secondary", FontSize: 12, FontFamily: theme.Mono}}>{clock}</text>
+			       {r.cancel}
+		       </row>
+		       <canvas style={{Width: "fill", Height: 36}} draw={r.meter.Draw} />
+		       <row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap"}}>
+			       <box style={{FlexGrow: 1}}>
+				       <text style={{Color: "theme.muted", FontSize: 12}}>{hint}</text>
+			       </box>
+			       {r.stop}
+		       </row>
+	       </stack>
+}

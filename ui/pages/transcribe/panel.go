@@ -1,8 +1,8 @@
 package transcribe
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/ui/components/group"
@@ -36,11 +36,7 @@ func (v *panel) element(rt *manager.Runtime) giode.Element {
 	card := theme.Card()
 	card.Width, card.Height, card.Gap = 340, -1, 0
 	card.Padding = giode.UniformInset(0)
-	return giode.Stack(card,
-		giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, v.scroll),
-		giode.Divider(giode.Styles{Color: "theme.border"}),
-		v.footer(),
-	)
+	return panelStack(card, v)
 }
 
 // compactElement is the panel for the phone layout, without inner
@@ -50,7 +46,7 @@ func (v *panel) compactElement(rt *manager.Runtime) giode.Element {
 	card := theme.Card()
 	card.Width, card.Gap = -1, 0
 	card.Padding = giode.UniformInset(0)
-	return giode.Stack(card, v.content(), giode.Divider(giode.Styles{Color: "theme.border"}), v.footer())
+	return panelCompactStack(card, v)
 }
 
 func (v *panel) content() giode.Element {
@@ -72,5 +68,5 @@ func (v *panel) content() giode.Element {
 			els = append(els, fl.Element())
 		}
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 22, Padding: giode.UniformInset(20)}, els...)
+	return panelContentStack(els)
 }

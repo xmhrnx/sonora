@@ -3,11 +3,9 @@
 package optionfield
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/engines"
-	"github.com/mehran9675/sonora/ui/theme"
-	"github.com/mehran9675/sonora/ui/tr"
 )
 
 // Store reads and writes option values.
@@ -60,21 +58,18 @@ func (f *Field) ID() string { return f.opt.ID }
 // Element returns the labelled control.
 func (f *Field) Element() giode.Element {
 	if f.opt.Type == engines.OptionBool {
-		return giode.Stack(giode.Styles{Width: -1, Gap: 4}, f.ctrl.Element(), f.help())
+		return booleanControl(f)
 	}
-	head := giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-		giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(tr.T(f.opt.Label), theme.Overline)))
+	head := fieldHeadRow(f)
 	if n, ok := f.ctrl.(*number); ok {
-		head = giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(tr.T(f.opt.Label), theme.Overline)),
-			giode.Text(n.display(), giode.Styles{Color: "theme.text", FontSize: 12, FontWeight: giode.FontWeightBold}))
+		head = numberHeading(f, n)
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 8}, head, f.ctrl.Element(), f.help())
+	return labelledControl(head, f)
 }
 
 func (f *Field) help() giode.Element {
 	if f.opt.Help == "" {
-		return giode.Box(giode.Styles{})
+		return fieldHelpBox()
 	}
-	return giode.Text(tr.T(f.opt.Help), theme.Caption)
+	return fieldHelpText(f)
 }

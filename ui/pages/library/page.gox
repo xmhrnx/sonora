@@ -1,0 +1,39 @@
+package library
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/components/pagehead"
+	"github.com/mehran9675/sonora/ui/core"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func searchText(field giode.Styles) *giode.InputElement {
+	return <Input.Text placeholder="" style={field} />
+}
+
+func contentScroll(p *Page) *giode.ScrollElement {
+	return <Scroll content={p.list} style={theme.Scrolling(6)} />
+}
+
+func studioButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
+			       Padding: "9 16", BorderRadius: theme.RadiusSm + 2}}
+		       icon={<icons.Icon path={icons.Sparkles} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func pageStack(p *Page) *giode.BoxElement {
+	return <stack style={{Width: "fill", Height: "fill", Gap: 20, Padding: giode.UniformInset(core.Gutter())}}>
+		       <pagehead.Head compact={giode.Compact()} title={tr.T("Library")} subtitle={tr.T("Your generated audio and recordings, newest first.")}>{p.search}</pagehead.Head>
+		       <box style={{Width: "fill", MaxWidth: 420}}>
+			       <p.tabs.Element />
+		       </box>
+		       <box style={{Width: "fill", FlexGrow: 1}}>{p.scroll}</box>
+		       <p.player.Element />
+	       </stack>
+}

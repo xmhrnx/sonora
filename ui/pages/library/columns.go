@@ -1,7 +1,7 @@
 package library
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // column stacks list rows.
@@ -11,5 +11,5 @@ func column(els []giode.Element) giode.Element {
 	if giode.Compact() {
 		right = 0
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 10, Padding: giode.Inset{Right: right, Bottom: 12}}, els...)
+	return columnStack(right, els)
 }

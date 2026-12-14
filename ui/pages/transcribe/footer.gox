@@ -1,0 +1,23 @@
+package transcribe
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func installPrompt() *giode.TextElement {
+	return <text style={theme.Caption}>{tr.T("Install the engine to start transcribing.")}</text>
+}
+
+func historyHint() *giode.TextElement {
+	return <text style={theme.Caption}>{tr.T("Transcripts are kept below, with their audio.")}</text>
+}
+
+func panelFooterStack(v *panel, status giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 10, Padding: 20}}>
+		       <box style={{Width: "fill"}}>{v.run}</box>
+		       {status}
+	       </stack>
+}

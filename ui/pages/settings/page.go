@@ -3,9 +3,9 @@ package settings
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"github.com/mehran9675/sonora/internal/paths"
 	"github.com/mehran9675/sonora/internal/pyenv"
@@ -13,7 +13,6 @@ import (
 	"github.com/mehran9675/sonora/ui/components/picker"
 	"github.com/mehran9675/sonora/ui/components/segmented"
 	"github.com/mehran9675/sonora/ui/core"
-	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -61,19 +60,16 @@ func New(c *core.Ctx, applyTheme func(mode string)) *Page {
 				"cpu":  tr.T("Engines will restart on the CPU"),
 			}[v])
 		})
-	p.token = giode.Input.Text("hf_…", theme.Field()).Password(true).
-		OnChange(func(v string) { c.Settings.Update(func(s *st.Settings) { s.HFToken = v }) })
+	p.token = tokenText(func(v string) { c.Settings.Update(func(s *st.Settings) { s.HFToken = v }) })
 	tr.Bind(func(s string) { p.token.Label(s) }, "Hugging Face token")
 	p.token.SetText(c.Settings.Get().HFToken)
 	outline := giode.Styles{Color: "theme.text", Background: "theme.border", BorderColor: "theme.border", FontSize: 13,
 		Padding: giode.SymmetricInset(14, 8), BorderRadius: theme.RadiusSm}
-	p.data = giode.Button("", outline).Variant(giode.VariantOutlined).
-		Icon(icons.Icon(icons.Folder, 15, "")).OnClick(func() { c.Error(paths.Open(paths.Data())) })
+	p.data = dataButton(outline, func() { c.Error(paths.Open(paths.Data())) })
 	tr.Bind(func(s string) { p.data.Label(s) }, "Open data folder")
-	p.library = giode.Button("", outline).Variant(giode.VariantOutlined).
-		Icon(icons.Icon(icons.Folder, 15, "")).OnClick(func() { c.Error(paths.Open(c.Library.Dir())) })
+	p.library = libraryButton(outline, func() { c.Error(paths.Open(c.Library.Dir())) })
 	tr.Bind(func(s string) { p.library.Label(s) }, "Open library folder")
-	p.uv = giode.Button("", outline).Variant(giode.VariantOutlined).Icon(icons.Icon(icons.Download, 15, ""))
+	p.uv = uvButton(outline)
 	tr.Bind(func(s string) { p.uv.Label(s) }, "Set up now")
 	p.uv.OnClick(func() {
 		p.uv.Loading(true)
@@ -94,6 +90,6 @@ func New(c *core.Ctx, applyTheme func(mode string)) *Page {
 	p.mic.init(c)
 	p.language.init(c)
 	p.fileManager.init(c)
-	p.scroll = giode.Scroll(p.content, theme.Scrolling(6))
+	p.scroll = contentScroll(p)
 	return p
 }

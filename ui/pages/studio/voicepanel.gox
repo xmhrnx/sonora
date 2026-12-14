@@ -1,0 +1,84 @@
+package studio
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/engines"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func voicePanelInstallButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
+			       Padding: "8 14", BorderRadius: theme.RadiusSm}}
+		       icon={<icons.Icon path={icons.Download} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func voicePanelManageButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.text", Background: "theme.border", BorderColor: "theme.border",
+			       FontSize: 13, Padding: "8 14", BorderRadius: theme.RadiusSm}}
+		       variant={giode.VariantOutlined}
+		       onClick={onClick}
+	       />
+}
+
+func voicePanelGenerateButton(p *Page) *giode.ButtonElement {
+	return <button onClick={p.toggleGenerate} />
+}
+
+func voicePanelEjectButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.muted", Background: "theme.text", FontSize: 12,
+			       Padding: "4 8", BorderRadius: theme.RadiusSm}}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Eject} size={13} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func voiceScroll(v *voicePanel) *giode.ScrollElement {
+	return <Scroll content={v.content} style={theme.Scrolling(5)} />
+}
+
+func voicePanelStack(card giode.Styles, v *voicePanel) *giode.BoxElement {
+	return <stack style={card}>
+		       <box style={{Width: "fill", FlexGrow: 1}}>{v.scroll}</box>
+		       <divider style={{Color: "theme.border"}} />
+		       <v.footer />
+	       </stack>
+}
+
+func voicePanelCompactStack(card giode.Styles, v *voicePanel) *giode.BoxElement {
+	return <stack style={card}>
+		       <v.content />
+		       <divider style={{Color: "theme.border"}} />
+		       <v.footer />
+	       </stack>
+}
+
+func voicePanelContentText(m *engines.Manifest) *giode.TextElement {
+	return <text style={{Color: "theme.muted", FontSize: 12, LineHeight: 17}}>{tr.T(m.Hint)}</text>
+}
+
+func speedControl(f *engineForm) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 8}}>
+		       <row style={{Width: "fill", Wrap: "nowrap"}}>
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Overline}>{tr.T("Speed")}</text>
+			       </box>
+			       <text style={{Color: "theme.text", FontSize: 12, FontWeight: giode.FontWeightBold}}>{fmt.Sprintf("%.2f×", f.speedValue())}</text>
+		       </row>
+		       <syncSlider f={f} />
+	       </stack>
+}
+
+func voiceSettings(els []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 22, Padding: 20}}>{...els}</stack>
+}

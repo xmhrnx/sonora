@@ -1,7 +1,7 @@
 package studio
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/engines"
 )
@@ -20,5 +20,5 @@ func voiceChoice(cl *cloner, f *engineForm) giode.Element {
 	if f.cloneMode {
 		body = cl.element(m)
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 12}, f.modes.Element(), body)
+	return voiceChoiceStack(f, body)
 }

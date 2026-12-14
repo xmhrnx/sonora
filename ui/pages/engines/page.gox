@@ -1,0 +1,37 @@
+package engines
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/core"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func addButton(p *Page) *giode.ButtonElement {
+	return <button
+		       style={{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
+			       Padding: "9 14", BorderRadius: theme.RadiusSm + 2}}
+		       icon={<icons.Icon path={icons.Plus} size={16} color="" />}
+		       onClick={p.adder.show}
+	       />
+}
+
+func contentScroll(p *Page) *giode.ScrollElement {
+	return <Scroll content={p.content} style={theme.Scrolling(6)} />
+}
+
+func pageContentBox(p *Page) *giode.BoxElement {
+	return <box style={{Width: "fill", MaxWidth: 420}}>
+		       <p.tabs.Element />
+	       </box>
+}
+
+func pageContentStack(els []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 26, Padding: giode.UniformInset(core.Gutter())}}>{...els}</stack>
+}
+
+// Element lays out the page.
+func (p *Page) Element() giode.Element {
+	return <box style={{Width: "fill", Height: "fill"}}>{p.scroll}</box>
+}

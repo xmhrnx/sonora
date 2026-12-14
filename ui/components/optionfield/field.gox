@@ -1,0 +1,48 @@
+package optionfield
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func booleanControl(f *Field) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 4}}>
+		       <f.ctrl.Element />
+		       <f.help />
+	       </stack>
+}
+
+func fieldHeadRow(f *Field) *giode.BoxElement {
+	return <row style={{Width: "fill", Align: "center", Wrap: "nowrap"}}>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Overline}>{tr.T(f.opt.Label)}</text>
+		       </box>
+	       </row>
+}
+
+func numberHeading(f *Field, n *number) *giode.BoxElement {
+	return <row style={{Width: "fill", Align: "center", Wrap: "nowrap"}}>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Overline}>{tr.T(f.opt.Label)}</text>
+		       </box>
+		       <text style={{Color: "theme.text", FontSize: 12, FontWeight: giode.FontWeightBold}}>{n.display()}</text>
+	       </row>
+}
+
+func labelledControl(head *giode.BoxElement, f *Field) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 8}}>
+		       {head}
+		       <f.ctrl.Element />
+		       <f.help />
+	       </stack>
+}
+
+func fieldHelpBox() *giode.BoxElement {
+	return <box />
+}
+
+func fieldHelpText(f *Field) *giode.TextElement {
+	return <text style={theme.Caption}>{tr.T(f.opt.Help)}</text>
+}

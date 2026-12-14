@@ -1,0 +1,68 @@
+package transcribe
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/transcripts"
+	"github.com/mehran9675/sonora/ui/format"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func historyBox() *giode.BoxElement {
+	return <box />
+}
+
+func historyText() *giode.TextElement {
+	return <text style={theme.Overline}>{tr.T("Earlier transcripts")}</text>
+}
+
+func historyStack(els []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 8, Padding: giode.Inset{Top: 8, Bottom: 12}}}>{...els}</stack>
+}
+
+func rowContentRow(bg string, cur transcripts.Entry) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 12, Align: "center", Wrap: "nowrap",
+		       Padding: "8 10", BorderRadius: theme.RadiusSm + 2, Background: bg}}>
+		       <box style={{Width: 34, Height: 34, BorderRadius: 10, Background: "theme.primary/0.12",
+			       Align: "center", Justify: "center"}}>
+			       <icons.Icon path={icons.Captions} size={16} color={"theme.primary"} />
+		       </box>
+		       <stack style={{FlexGrow: 1, Gap: 3}}>
+			       <text style={{Color: "theme.text", FontSize: 13, FontWeight: giode.FontWeightMedium, TextOverflow: "ellipsis"}}>{cur.Title}</text>
+			       <text style={{Color: "theme.muted", FontSize: 12, MaxLines: 1, TextOverflow: "ellipsis"}}>{cur.Text}</text>
+		       </stack>
+		       <text style={theme.Caption}>{format.Clock(cur.Duration) + "  ·  " + format.Ago(cur.Created)}</text>
+	       </row>
+}
+
+func rowOpenPressable(content func(s giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} onClick={onClick} />
+}
+
+func rowExportButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Share} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func rowRemoveButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Trash} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func (r *row) element() giode.Element {
+	return <row style={{Width: "fill", Gap: 4, Align: "center", Wrap: "nowrap"}}>
+		       <box style={{FlexGrow: 1}}>{r.open}</box>
+		       {r.export}
+		       {r.remove}
+	       </row>
+}

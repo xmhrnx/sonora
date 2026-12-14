@@ -1,0 +1,53 @@
+package profiles
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/components/pagehead"
+	"github.com/mehran9675/sonora/ui/core"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func contentScroll(p *Page) *giode.ScrollElement {
+	return <Scroll content={p.list} style={theme.Scrolling(6)} />
+}
+
+func recordButton(p *Page) *giode.ButtonElement {
+	return <button
+		       style={{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
+			       Padding: "9 16", BorderRadius: theme.RadiusSm + 2}}
+		       icon={<icons.Icon path={icons.Mic} size={15} color="" />}
+		       onClick={p.dialog.Open}
+	       />
+}
+
+func importBtnButton(p *Page) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.text", Background: "theme.border", BorderColor: "theme.border",
+			       FontSize: 13, Padding: "9 14", BorderRadius: theme.RadiusSm + 2}}
+		       variant={giode.VariantOutlined}
+		       icon={<icons.Icon path={icons.Upload} size={15} color="" />}
+		       onClick={p.importFile}
+	       />
+}
+
+func pageListStack(right int, els []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 10, Padding: giode.Inset{Right: right, Bottom: 12}}}>{...els}</stack>
+}
+
+func pageActionsRow(p *Page) *giode.BoxElement {
+	return <row style={{Gap: 8}}>
+		       {p.importBtn}
+		       {p.record}
+	       </row>
+}
+
+func pageStack(actions []giode.Element, p *Page) *giode.BoxElement {
+	return <stack style={{Width: "fill", Height: "fill", Gap: 20, Padding: giode.UniformInset(core.Gutter())}}>
+		       <pagehead.Head compact={giode.Compact()} title={tr.T("Profiles")} subtitle={tr.T("Voices to clone, each with what is said in it.")}>{...actions}</pagehead.Head>
+		       <box style={{Width: "fill", FlexGrow: 1}}>{p.scroll}</box>
+		       <p.player.Element />
+	       </stack>
+}

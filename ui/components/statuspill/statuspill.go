@@ -3,7 +3,7 @@
 package statuspill
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/ui/tr"
@@ -31,15 +31,4 @@ func Describe(rt *manager.Runtime) (string, string) {
 		return tr.T("Install failed"), "theme.danger"
 	}
 	return tr.T("Not installed"), "theme.muted"
-}
-
-// Pill is a dot plus label in color.
-func Pill(label, color string) giode.Element {
-	return giode.Row(giode.Styles{
-		Gap: 6, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap,
-		Background: color + "/0.12", BorderRadius: 99, Padding: giode.SymmetricInset(10, 4),
-	},
-		giode.Box(giode.Styles{Width: 7, Height: 7, BorderRadius: 99, Background: color}),
-		giode.Text(label, giode.Styles{Color: color, FontSize: 12, FontWeight: giode.FontWeightBold}),
-	)
 }

@@ -1,0 +1,55 @@
+package engines
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/sonora/internal/engines"
+	"github.com/mehran9675/sonora/internal/manager"
+	"github.com/mehran9675/sonora/ui/components/progressbar"
+	"github.com/mehran9675/sonora/ui/format"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func cardStatusStack(rt *manager.Runtime) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 8}}>
+		       <progressbar.New v={rt.Progress} />
+		       <text style={{Color: "theme.muted", FontSize: 12, TextOverflow: "ellipsis"}}>{tr.T(rt.Status)}</text>
+	       </stack>
+}
+
+func cardStatusText(rt *manager.Runtime) *giode.TextElement {
+	return <text style={{Color: "theme.danger", FontSize: 12, LineHeight: 16, MaxLines: 2, TextOverflow: "ellipsis"}}>{tr.T(format.FirstLine(rt.Err))}</text>
+}
+
+func unavailableHint(m *engines.Manifest) *giode.TextElement {
+	return <text style={{Color: "theme.warning", FontSize: 12, LineHeight: 16, MaxLines: 2, TextOverflow: "ellipsis"}}>{tr.T(m.Hint)}</text>
+}
+
+func cardStatusRow() *giode.BoxElement {
+	return <row style={{Gap: 8, Align: "center"}}>
+		       <box style={{Width: 8, Height: 8, BorderRadius: 99, Background: "theme.success"}} />
+		       <text style={{Color: "theme.secondary", FontSize: 12}}>{tr.T("Model loaded in memory")}</text>
+	       </row>
+}
+
+func installedModels(cd *card) *giode.TextElement {
+	return <text style={{Color: "theme.secondary", FontSize: 12, LineHeight: 16,
+		       MaxLines: 2, TextOverflow: "ellipsis"}}>{cd.downloadedModels()}</text>
+}
+
+func downloadActions(text *giode.TextElement, cd *card) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap"}}>
+		       <box style={{FlexGrow: 1}}>{text}</box>
+		       {cd.addModel}
+	       </row>
+}
+
+func cardStatusBox() *giode.BoxElement {
+	return <box />
+}
+
+// fixed reserves height dp for el and clips anything taller.
+func fixed(height int, el giode.Element) giode.Element {
+	return <box style={{Width: "fill", Height: properties.Height(height), Overflow: "hidden"}}>{el}</box>
+}

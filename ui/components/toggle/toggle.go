@@ -2,8 +2,7 @@
 package toggle
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -18,7 +17,7 @@ type Toggle struct {
 // New returns a switch labelled label (English, shown translated).
 func New(label string, on bool, onChange func(bool)) *Toggle {
 	t := &Toggle{on: on, fn: onChange}
-	t.p = giode.Pressable(func(s giode.PressState) giode.Element {
+	t.p = pressTarget(func(s giode.PressState) giode.Element {
 		track := "theme.text/0.14"
 		if t.on {
 			track = "theme.primary"
@@ -29,16 +28,9 @@ func New(label string, on bool, onChange func(bool)) *Toggle {
 		if t.on {
 			knobLeft = 19
 		}
-		sw := giode.Box(giode.Styles{Width: 38, Height: 22, BorderRadius: 99, Background: track},
-			giode.Box(giode.Styles{
-				Position: giode.PositionAbsolute, Top: 3, Left: properties.Left(knobLeft),
-				Width: 16, Height: 16, BorderRadius: 99, Background: "#ffffff",
-				BoxShadow: giode.BoxShadow{Y: 1, Blur: 3, Color: "#00000040"},
-			}),
-		)
-		return giode.Row(giode.Styles{Gap: 10, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			sw, giode.Text(tr.T(label), giode.Styles{Color: "theme.text", FontSize: 13}))
-	}).OnClick(func(giode.ClickEvent) {
+		sw := swBox(track, knobLeft)
+		return contentRow(sw, label)
+	}, func(giode.ClickEvent) {
 		t.on = !t.on
 		if t.fn != nil {
 			t.fn(t.on)

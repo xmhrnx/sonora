@@ -1,0 +1,55 @@
+package playerbar
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/core"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func contentBox(st giode.Styles, icon giode.Element) *giode.BoxElement {
+	return <box style={st}>{icon}</box>
+}
+
+func playPressable(content func(s giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} onClick={onClick} />
+}
+
+func saveButton(icon giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={icon}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Download} size={18} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func shareButton(icon giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={icon}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={core.ShareIcon()} size={18} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func (b *Bar) controls(card giode.Styles, title, sub, clock string) giode.Element {
+	return <row style={card}>
+		       {b.play}
+		       <visible if={!giode.Compact()}>
+			       <stack style={{Width: 150, Gap: 3}}>
+				       <text style={{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightBold, TextOverflow: "ellipsis"}}>{title}</text>
+				       <text style={{Color: "theme.muted", FontSize: 12, TextOverflow: "ellipsis"}}>{sub}</text>
+			       </stack>
+		       </visible>
+		       <box style={{FlexGrow: 1}}>
+			       <canvas style={{Width: "fill", Height: 52}} draw={b.wave.Draw} />
+		       </box>
+		       <text style={{Color: "theme.secondary", FontSize: 12, FontFamily: theme.Mono}}>{clock}</text>
+		       <visible if={b.c.Now != nil}>
+			       {b.save}
+			       {b.share}
+		       </visible>
+	       </row>
+}

@@ -1,0 +1,45 @@
+package picker
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func groupHeading(group string) *giode.BoxElement {
+	return <box style={{Padding: giode.Inset{Top: 10, Bottom: 4, Left: 10}}}>
+		       <text style={theme.Overline}>{group}</text>
+	       </box>
+}
+
+func noMatches(q string) *giode.BoxElement {
+	return <box style={{Width: "fill", Padding: 24}}>
+		       <text style={{Color: "theme.muted", TextAlign: "center", Width: "fill"}}>{tr.T("Nothing matches “{query}”", "query", q)}</text>
+	       </box>
+}
+
+func pickerListStack(rows []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 2, Padding: giode.Inset{Right: 10}}}>{...rows}</stack>
+}
+
+func optionRow(it Item, bg string, selected bool) giode.Element {
+	return <row style={{Width: "fill", Align: "center", Gap: 10, Wrap: "nowrap", Padding: "9 12", BorderRadius: theme.RadiusSm + 2, Background: bg}}>
+		       <stack style={{FlexGrow: 1, Gap: 2}}>
+			       <text style={{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightMedium}}>{it.Label}</text>
+			       <visible if={it.Detail != ""}>
+				       <text style={theme.Caption}>{it.Detail}</text>
+			       </visible>
+		       </stack>
+		       <box style={{Width: 18}}>
+			       <visible if={selected}>
+				       <icons.Icon path={icons.Check} size={18} color="theme.primary" />
+			       </visible>
+		       </box>
+	       </row>
+}
+
+func pickerRowPressable(content func(s giode.PressState) giode.Element, it Item, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} label={it.Label} onClick={onClick} />
+}

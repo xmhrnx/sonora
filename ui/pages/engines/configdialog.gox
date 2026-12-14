@@ -1,0 +1,35 @@
+package engines
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func configDialogDoneButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
+			       Padding: "9 18", BorderRadius: theme.RadiusSm + 2}}
+		       onClick={onClick}
+	       />
+}
+
+func configureEngineDialog(d *configDialog) *giode.DialogElement {
+	return <Dialog open={&d.open} content={d.content} style={dialogStyle()} />
+}
+
+func configDialogContentBox() *giode.BoxElement {
+	return <box />
+}
+
+func configDialogContentText(d *configDialog) *giode.TextElement {
+	return <text style={{Color: "theme.text", FontSize: 18, FontWeight: giode.FontWeightBold}}>{d.rt.Manifest().Name}</text>
+}
+
+func configDialogContentRow(d *configDialog) *giode.BoxElement {
+	return <row style={{Width: "fill", Justify: "end"}}>{d.done}</row>
+}
+
+func configDialogContentStack(els []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", MaxWidth: 520, Gap: 16}}>{...els}</stack>
+}

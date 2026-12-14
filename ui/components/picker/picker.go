@@ -3,13 +3,12 @@ package picker
 import (
 	"runtime"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/dialog"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"github.com/mehran9675/sonora/ui/components/overlay"
-	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -46,13 +45,12 @@ func New(title string, items func() []Item, selected func() string, onPick func(
 	p := &Picker{title: title, items: items, selected: selected, onPick: onPick}
 	field := theme.Field()
 	field.Padding = giode.SymmetricInset(12, 10)
-	p.search = giode.Input.Text("", field)
+	p.search = searchText(field)
 	tr.Bind(func(s string) { p.search.Placeholder(s) }, "Search…")
 	p.rows = giode.NewKeyedCache[string, *giode.PressableElement]()
-	p.scroll = giode.Scroll(p.list, theme.Scrolling(6))
-	p.close = giode.Button("", giode.Styles{Color: "theme.muted", Background: "theme.text", Padding: giode.UniformInset(6), BorderRadius: 8}).
-		Variant(giode.VariantGhost).Icon(icons.Icon(icons.Close, 16, "")).OnClick(func() { p.open = false })
-	p.dialog = giode.Dialog(&p.open, p.content, theme.Dialog())
+	p.scroll = contentScroll(p)
+	p.close = closeButton(func() { p.open = false })
+	p.dialog = pickerDialog(p)
 	overlay.Add(p.dialog)
 	return p
 }
@@ -66,20 +64,4 @@ func (p *Picker) Open() {
 	}
 	p.scroll.ScrollTo(0)
 	p.open = true
-}
-
-func (p *Picker) content() giode.Element {
-	parts := []giode.Element{
-		giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(tr.T(p.title), theme.Heading)),
-			p.close,
-		),
-	}
-	if p.searchable {
-		parts = append(parts, giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Gap: 8, Wrap: giode.WrapNoWrap},
-			giode.Box(giode.Styles{FlexGrow: 1}, p.search),
-		))
-	}
-	parts = append(parts, giode.Box(giode.Styles{Width: -1, Height: 380}, p.scroll))
-	return giode.Stack(giode.Styles{Width: -1, MaxWidth: 460, Gap: 14}, parts...)
 }

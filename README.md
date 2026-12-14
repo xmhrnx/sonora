@@ -9,7 +9,7 @@ one click, keeps every clip and transcript, and can drive almost any other speec
 Python models through a small plugin, servers through the OpenAI-compatible speech and
 transcription APIs, and command-line programs through a template.
 
-Built in Go with [giode](https://github.com/Mehran9675/giode). Runs on Windows, macOS,
+Built in Go with [giode](https://github.com/xmhrnx/giode). Runs on Windows, macOS,
 Linux and Android. Website: [xmhrnx.github.io/sonora](https://xmhrnx.github.io/sonora/). The layout adapts to the window: narrow windows and phones get a
 single scrolling column with a bottom tab bar.
 
@@ -18,8 +18,8 @@ single scrolling column with a bottom tab bar.
 **Underdog Bark**, **SenseVoice** or **Moonshine** to transcribe, from the Engines page. Sonora downloads the
 model you pick (from 26 MB to about 2 GB; nothing downloads until you choose) and runs it
 with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). ZipVoice clones a voice profile
-right on the phone; Piper has 74 voices in 33 languages; Kokoro has a full-precision model
-for phones with memory to spare; Whisper goes up to Large v3 and Medium. API servers
+right on the phone. Piper has 91 voices in 43 languages. Kokoro has a full-precision model
+for phones with memory to spare. Whisper includes Distil Large v3.5 for English. API servers
 work too — run a server such as [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI)
 on your computer, or use a cloud speech or transcription API, and add it under
 *Engines → Add engine*. The Python engines (IndexTTS, Chatterbox, faster-whisper…) are
@@ -138,30 +138,29 @@ first time you install a Python engine, Sonora downloads its toolchain (~30 MB) 
 
 ### Build from source
 
-Requires Go 1.26+.
+Requires Go 1.27.5 or newer. Use the same Giode version as the release workflow.
 
 ```sh
 # Linux only: Gio and audio dependencies
 sudo apt install gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
-  libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev \
+  libxkbcommon-x11-dev libgles-dev libegl-dev libffi-dev \
   libxcursor-dev libvulkan-dev libasound2-dev
+```
 
-Builds use the [giode CLI](https://github.com/Mehran9675/giode-cli), which reads
+Builds use the [giode CLI](https://github.com/xmhrnx/giode/tree/main/cli), which reads
 [`giode.toml`](giode.toml):
 
 ```sh
-go install github.com/xmhrnx/giode-cli/cmd/giode@latest
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
 giode doctor          # what's installed and what each target still needs
 giode run             # run on this computer
 giode build linux     # dist/linux: the executable, a .desktop entry and the icon
 ```
 
-On Windows and macOS, plain `go build` works too
-(`go build -ldflags "-H windowsgui" -o sonora.exe ./cmd/sonora` on Windows); it embeds
-Sonora's own Windows resources (`cmd/sonora/winres`: icon, version, a manifest with
-per-monitor DPI awareness). `giode build windows` uses the CLI's resources instead, and
-Sonora asks for per-monitor DPI awareness when it starts, so both builds stay sharp on
-mixed-scale monitors.
+Use `giode build windows` or `giode build macos` for the other desktop platforms.
+Giode compiles the `.gox` views using a temporary overlay. Plain `go build` and
+`go test` skip these files. Keep Gio at v0.10.2 until the Giode CLI supports
+patching newer releases.
 
 ## Using it
 
@@ -252,17 +251,23 @@ The on-device engines can also be built into the Linux desktop app for testing:
 
 ```sh
 go run ./tools/fetchsherpa linux-x64
-go build -tags sherpa -o sonora ./cmd/sonora
-LD_LIBRARY_PATH=third_party/sherpa-onnx/linux-x64 ./sonora
+# Uncomment tags = "sherpa" in the [app] section of giode.toml for this build.
+giode build -o dist/sonora linux
+LD_LIBRARY_PATH=third_party/sherpa-onnx/linux-x64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} ./dist/sonora
 ```
 
 ## Development
 
+Put layouts, controls and conditional markup in `.gox` files next to their Go
+controllers. Keep event handlers, state and canvas drawing callbacks in Go.
+Create inputs and buttons once so they keep focus and edits across frames.
+
 ```sh
-go test ./...          # unit + integration tests (the worker test uses python3 if present)
+giode fmt -check ui    # check GOX formatting
+giode test ./...       # unit + integration tests (the worker test uses python3 if present)
 giode run -mcp         # exposes the UI over MCP (giode) for automated UI testing
                        # its window tool resizes to a phone, e.g. {"action":"resize","width":400,"height":840}
-SONORA_HOME=/tmp/s ./sonora   # use a throwaway data folder
+SONORA_HOME=$(mktemp -d) giode run   # use a throwaway data folder
 ```
 
 The icon - an S of three sound-wave strands, violet to cyan on navy - is drawn by code.
@@ -280,7 +285,7 @@ go install github.com/tc-hib/go-winres@v0.3.3
 
 ## Credits
 
-[giode](https://github.com/Mehran9675/giode) and [Gio](https://gioui.org) for the UI,
+[giode](https://github.com/xmhrnx/giode) and [Gio](https://gioui.org) for the UI,
 [oto](https://github.com/ebitengine/oto) for audio, [uv](https://github.com/astral-sh/uv)
 for Python, [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) and
 [ONNX Runtime](https://onnxruntime.ai) (MIT) for on-device models, [Inter](https://rsms.me/inter/) (SIL OFL) for type, and the authors of every

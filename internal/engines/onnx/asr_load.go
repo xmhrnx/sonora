@@ -13,6 +13,9 @@ import (
 // are fixed when it loads, so changing them reloads it.
 func (e *Recognizer) load(ctx context.Context, r engines.TranscribeRequest, log engines.Logger) (*sherpa.Recognizer, *sherpa.VAD, error) {
 	m := e.pick(r.Options)
+	if m.ID == whisperDistilV35 && (r.Translate || r.Language != "" && r.Language != "en") {
+		return nil, nil, fmt.Errorf("%s only transcribes English. Select a multilingual Whisper model for other languages or translation", m.Label)
+	}
 	dir, err := fetch(ctx, e.dir, m, log)
 	if err != nil {
 		return nil, nil, err

@@ -1,0 +1,47 @@
+package picker
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func searchText(field giode.Styles) *giode.InputElement {
+	return <Input.Text placeholder="" style={field} />
+}
+
+func contentScroll(p *Picker) *giode.ScrollElement {
+	return <Scroll content={p.list} style={theme.Scrolling(6)} />
+}
+
+func closeButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.muted", Background: "theme.text", Padding: 6, BorderRadius: 8}}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Close} size={16} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func pickerDialog(p *Picker) *giode.DialogElement {
+	return <Dialog open={&p.open} content={p.content} style={theme.Dialog()} />
+}
+
+func (p *Picker) content() giode.Element {
+	return <stack style={{Width: "fill", MaxWidth: 460, Gap: 14}}>
+		       <row style={{Width: "fill", Align: "center", Wrap: "nowrap"}}>
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Heading}>{tr.T(p.title)}</text>
+			       </box>
+			       {p.close}
+		       </row>
+		       <visible if={p.searchable}>
+			       <row style={{Width: "fill", Align: "center", Gap: 8, Wrap: "nowrap"}}>
+				       <box style={{FlexGrow: 1}}>{p.search}</box>
+			       </row>
+		       </visible>
+		       <box style={{Width: "fill", Height: 380}}>{p.scroll}</box>
+	       </stack>
+}

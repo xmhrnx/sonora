@@ -5,13 +5,11 @@ package voicerecorder
 import (
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/audio/record"
 	"github.com/mehran9675/sonora/ui/components/levelmeter"
 	"github.com/mehran9675/sonora/ui/core"
-	"github.com/mehran9675/sonora/ui/icons"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -70,15 +68,10 @@ func NewWith(c *core.Ctx, opts Options, onDone func(path string)) *Recorder {
 		}
 		return r.rec.Levels()
 	}}
-	r.start = giode.Button("", giode.Styles{Color: "theme.text", Background: "theme.border", BorderColor: "theme.border",
-		FontSize: 13, Padding: giode.SymmetricInset(12, 7), BorderRadius: theme.RadiusSm}).
-		Variant(giode.VariantOutlined).Icon(icons.Icon(icons.Mic, 15, "")).OnClick(r.begin)
-	r.stop = giode.Button("", giode.Styles{Background: "theme.danger", Color: "#ffffff", FontSize: 13,
-		Padding: giode.SymmetricInset(12, 7), BorderRadius: theme.RadiusSm}).
-		Icon(icons.Solid(icons.Stop, 12, "")).OnClick(func() { r.finish(true) })
+	r.start = withStartButton(r)
+	r.stop = withStopButton(func() { r.finish(true) })
 	tr.Bind(func(s string) { r.start.Label(s) }, "Record")
 	tr.Bind(func(s string) { r.stop.Label(s) }, "Stop")
-	r.cancel = giode.Button("", giode.Styles{Color: "theme.muted", Background: "theme.text", Padding: giode.UniformInset(6), BorderRadius: 8}).
-		Variant(giode.VariantGhost).Icon(icons.Icon(icons.Close, 14, "")).OnClick(func() { r.finish(false) })
+	r.cancel = withCancelButton(func() { r.finish(false) })
 	return r
 }

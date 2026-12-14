@@ -3,7 +3,7 @@ package shell
 import (
 	"runtime"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/ui/core"
 )
@@ -26,8 +26,7 @@ const compactBelow = 760
 func New(c *core.Ctx, pages map[core.Page]func() giode.Element, onTheme func()) *Shell {
 	s := &Shell{c: c, sidebar: NewSidebar(c, onTheme), pages: pages}
 	if !core.Mobile {
-		bar := giode.TitleBar(c.App, "Sonora", giode.Styles{Background: "theme.surface", Color: "theme.muted"}).
-			Icon(giode.Image(logoImage(), giode.Styles{Width: 16, Height: 16, Fit: giode.FitContain, BorderRadius: 4}))
+		bar := barTitleBar(c)
 		if runtime.GOOS == "darwin" {
 			bar.Variant(giode.TitleBarMac)
 		}

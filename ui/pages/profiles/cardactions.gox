@@ -1,0 +1,29 @@
+package profiles
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/profiles"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func cardTranscriptText(pr profiles.Profile, quote giode.Styles) *giode.TextElement {
+	return <text style={quote}>{"“" + pr.Transcript + "”"}</text>
+}
+
+func transcribingLabel() *giode.TextElement {
+	return <text style={theme.Caption}>{tr.T("Finding out what is said…")}</text>
+}
+
+func cardTranscriptRow(cd *card) *giode.BoxElement {
+	return <row style={{Gap: 8, Align: "center"}}>
+		       <text style={theme.Caption}>{tr.T("No transcript yet.")}</text>
+		       {cd.transcribe}
+	       </row>
+}
+
+func missingTranscriber() *giode.TextElement {
+	return <text style={{Color: "theme.muted", FontSize: 12, LineHeight: 17}}>{tr.T("No transcript yet. Install a transcription engine, such as Whisper, and Sonora fills it in; " +
+		       "engines that need one can't clone this voice until then.")}</text>
+}

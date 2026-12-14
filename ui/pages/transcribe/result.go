@@ -4,13 +4,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 
 	"github.com/mehran9675/sonora/internal/transcripts"
 	"github.com/mehran9675/sonora/ui/components/chip"
-	"github.com/mehran9675/sonora/ui/format"
 	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
@@ -29,15 +27,12 @@ type result struct {
 func newResult(p *Page) *result {
 	r := &result{p: p}
 	c := p.c
-	r.text = giode.Input.Text("", giode.Styles{
-		BorderColor: "transparent", Padding: giode.UniformInset(0), Color: "theme.text", FontSize: 16, LineHeight: 24,
-		Width: -1, Height: -1,
-	}).Multiline(true).OnChange(r.edited)
+	r.text = resultText(r)
 	tr.Bind(func(s string) { r.text.Placeholder(s) }, "The transcript appears here.")
 	tr.Bind(func(s string) { r.text.Label(s) }, "Transcript")
 	ghost := giode.Styles{Color: "theme.muted", Background: "theme.text", FontSize: 13, Padding: giode.SymmetricInset(10, 6), BorderRadius: 8}
 	button := func(label, icon string, fn func()) *giode.ButtonElement {
-		return giode.Button(label, ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icon, 15, "")).OnClick(func() {
+		return resultButtonButton(label, ghost, icon, func() {
 			if r.entry != nil {
 				fn()
 			}
@@ -68,12 +63,7 @@ func (r *result) element(height int) giode.Element {
 		textHeight = height - 120
 	}
 	if r.entry == nil {
-		return giode.Stack(card,
-			giode.Text(tr.T("Transcript"), theme.Heading),
-			giode.Text(tr.T("Choose an audio file or record, then press Transcribe. The text appears here, "+
-				"ready to edit, copy, export or share as text or subtitles, or turn back into speech in the Studio."),
-				giode.Styles{Color: "theme.muted", FontSize: 13, LineHeight: 19}),
-		)
+		return emptyResult(card)
 	}
 	e := r.entry
 	meta := []giode.Element{chip.Chip(e.EngineName)}
@@ -85,7 +75,7 @@ func (r *result) element(height int) giode.Element {
 		meta = append(meta, chip.Chip(label))
 	}
 	words := len(strings.Fields(r.text.Text()))
-	meta = append(meta, giode.Text(format.Clock(e.Duration)+"  ·  "+tr.N("{n} words", words)+"  ·  "+format.Ago(e.Created), theme.Caption))
+	meta = append(meta, resultMetaText(e, words))
 
 	// A phone has room for the buttons' icons only.
 	for _, b := range []struct {
@@ -98,14 +88,5 @@ func (r *result) element(height int) giode.Element {
 		}
 		b.btn.Label(label)
 	}
-	return giode.Stack(card,
-		giode.Stack(giode.Styles{Width: -1, Gap: 6},
-			giode.Text(e.Title, giode.Styles{Color: "theme.text", FontSize: 15, FontWeight: giode.FontWeightBold, TextOverflow: giode.TextOverflowEllipsis}),
-			giode.Row(giode.Styles{Width: -1, Gap: 8, Align: giode.AlignCenter}, meta...),
-		),
-		giode.Box(giode.Styles{Width: -1, Height: properties.Height(textHeight), Padding: giode.Inset{Right: 8},
-			Overflow: giode.OverflowHidden}, r.text),
-		giode.Divider(giode.Styles{Color: "theme.border"}),
-		giode.Row(giode.Styles{Width: -1, Gap: 4, Align: giode.AlignCenter}, r.play, r.copy, r.export, r.speak),
-	)
+	return transcriptResult(card, e, meta, textHeight, r)
 }

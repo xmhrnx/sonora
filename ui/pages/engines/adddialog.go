@@ -3,15 +3,14 @@ package engines
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/internal/paths"
 	"github.com/mehran9675/sonora/ui/components/overlay"
 	"github.com/mehran9675/sonora/ui/components/segmented"
 	"github.com/mehran9675/sonora/ui/core"
-	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -43,7 +42,7 @@ func newAddDialog(c *core.Ctx) *addDialog {
 		{Value: addAPI, Label: tr.Msg("Voice API")},
 		{Value: addTranscribe, Label: tr.Msg("Transcription API")},
 	}, selected, change)
-	d.name = giode.Input.Text("", theme.Field())
+	d.name = addDialogNameText()
 	tr.Bind(func(s string) { d.name.Placeholder(s) }, "Name, e.g. “Kokoro server”")
 	tr.Bind(func(s string) { d.name.Label(s) }, "Engine name")
 	d.forms = map[string]*setupForm{}
@@ -54,11 +53,10 @@ func newAddDialog(c *core.Ctx) *addDialog {
 		Padding: giode.SymmetricInset(14, 9), BorderRadius: theme.RadiusSm + 2}
 	primary := giode.Styles{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
 		Padding: giode.SymmetricInset(16, 9), BorderRadius: theme.RadiusSm + 2}
-	d.cancel = giode.Button("", outline).Variant(giode.VariantOutlined).OnClick(func() { d.open = false })
-	d.add = giode.Button("", primary).Icon(icons.Icon(icons.Plus, 15, "")).OnClick(d.submit)
-	d.folder = giode.Button("", outline).Variant(giode.VariantOutlined).
-		Icon(icons.Icon(icons.Folder, 15, "")).OnClick(func() { c.Error(paths.Open(paths.Sub("plugins"))) })
-	d.reload = giode.Button("", primary).Icon(icons.Icon(icons.Refresh, 15, "")).OnClick(func() {
+	d.cancel = addDialogCancelButton(outline, func() { d.open = false })
+	d.add = addDialogAddButton(primary, d)
+	d.folder = addDialogFolderButton(outline, func() { c.Error(paths.Open(paths.Sub("plugins"))) })
+	d.reload = addDialogReloadButton(primary, func() {
 		c.Manager.Reload()
 		d.open = false
 		c.Success(tr.T("Engines reloaded"))
@@ -67,7 +65,7 @@ func newAddDialog(c *core.Ctx) *addDialog {
 	tr.Bind(func(s string) { d.add.Label(s) }, "Add engine")
 	tr.Bind(func(s string) { d.folder.Label(s) }, "Open plugins folder")
 	tr.Bind(func(s string) { d.reload.Label(s) }, "Reload engines")
-	overlay.Add(giode.Dialog(&d.open, d.content, dialogStyle()))
+	overlay.Add(addEngineDialog(d))
 	return d
 }
 
@@ -98,7 +96,7 @@ func (d *addDialog) submit() {
 
 func (d *addDialog) content() giode.Element {
 	els := []giode.Element{
-		giode.Text(tr.T("Add an engine"), giode.Styles{Color: "theme.text", FontSize: 18, FontWeight: giode.FontWeightBold}),
+		addDialogContentText(),
 	}
 	// Phones can't run local programs or Python, so only API servers
 	// are offered there.
@@ -110,12 +108,10 @@ func (d *addDialog) content() giode.Element {
 	switch d.kind {
 	case addPlugin:
 		els = append(els,
-			giode.Text(tr.T("Any Python speech model - text to speech or speech to text - can become a Sonora engine. Put a folder with an engine.json and an adapter.py into the plugins folder, then reload. Sonora installs its packages into a private environment, just like the built-in engines."),
-				giode.Styles{Color: "theme.secondary", FontSize: 13, LineHeight: 20}),
-			giode.Box(giode.Styles{Width: -1, Padding: giode.UniformInset(12), Background: "theme.background", BorderRadius: theme.RadiusSm},
-				giode.Text(paths.Sub("plugins"), theme.MonoText)),
-			giode.Text(tr.T("See docs/plugins.md for the format; the built-in engines are complete examples."), theme.Caption),
-			giode.Row(giode.Styles{Width: -1, Gap: 8, Justify: giode.JustifyEnd}, d.folder, d.reload),
+			pluginInstructions(),
+			addDialogContentBox(),
+			pluginDocs(),
+			addDialogContentRow(d),
 		)
 	default:
 		help := map[string]string{
@@ -124,15 +120,15 @@ func (d *addDialog) content() giode.Element {
 			addCommand:    tr.T("Run a text-to-speech program installed on this computer. Sonora fills in the placeholders and plays the WAV it writes."),
 		}[d.kind]
 		els = append(els,
-			giode.Text(help, giode.Styles{Color: "theme.secondary", FontSize: 13, LineHeight: 20}),
-			giode.Stack(giode.Styles{Width: -1, Gap: 8}, giode.Text(tr.T("Name"), theme.Overline), giode.Box(giode.Styles{Width: -1}, d.name)),
+			engineHelp(help),
+			engineNameField(d),
 		)
 		for _, f := range d.forms[d.kind].fields {
 			els = append(els, f.Element())
 		}
-		els = append(els, giode.Row(giode.Styles{Width: -1, Gap: 8, Justify: giode.JustifyEnd}, d.cancel, d.add))
+		els = append(els, submitActions(d))
 	}
-	return giode.Stack(giode.Styles{Width: -1, MaxWidth: 520, Gap: 16}, els...)
+	return addEngineForm(els)
 }
 
 func dialogStyle() giode.Styles {

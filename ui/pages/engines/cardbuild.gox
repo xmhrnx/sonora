@@ -1,0 +1,68 @@
+package engines
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+)
+
+func cardInstallButton(primary giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={primary} icon={<icons.Icon path={icons.Download} size={15} color="" />} onClick={onClick} />
+}
+
+func cardCancelButton(outline giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={outline} variant={giode.VariantOutlined} onClick={onClick} />
+}
+
+func cardUseButton(primary giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={primary} icon={<icons.Icon path={icons.Sparkles} size={15} color="" />} onClick={onClick} />
+}
+
+func transcribeButton(primary giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={primary} icon={<icons.Icon path={icons.Captions} size={15} color="" />} onClick={onClick} />
+}
+
+func cardLogBtnButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Terminal} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func cardRemoveButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Trash} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func cardConfigureButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Sliders} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func cardSiteButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.External} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func cardEjectButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Eject} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}

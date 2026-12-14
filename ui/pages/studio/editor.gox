@@ -1,0 +1,78 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func editorInText(onChange func(text string)) *giode.InputElement {
+	return <Input.Text
+		       placeholder=""
+		       style={{
+			       BorderColor: "transparent", Padding: 0, Color: "theme.text", FontSize: 17, Width: "fill",
+			       Height: "fill", // fill the card so a tap anywhere in it starts typing
+		       }}
+		       multiline={true}
+		       onChange={onChange}
+	       />
+}
+
+func editorSampleButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Sparkles} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func editorClearButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Trash} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func editorExpandButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Expand} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func editorOpenButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.FileText} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func editorFooterBox(stats string) *giode.BoxElement {
+	return <box style={{FlexGrow: 1}}>
+		       <text style={theme.Caption}>{stats}</text>
+	       </box>
+}
+
+func editorHeaderBox() *giode.BoxElement {
+	return <box style={{FlexGrow: 1}}>
+		       <text style={theme.Heading}>{tr.T("Script")}</text>
+	       </box>
+}
+
+func editorStack(card giode.Styles, header []giode.Element, e *editor, footer []giode.Element) *giode.BoxElement {
+	return <stack style={card}>
+		       <row style={{Width: "fill", Align: "center", Wrap: "nowrap", Gap: 4}}>{...header}</row>
+		       <box style={{Width: "fill", FlexGrow: 1, Padding: giode.Inset{Right: 8}, Overflow: "hidden"}}>{e.in}</box>
+		       <divider style={{Color: "theme.border"}} />
+		       <row style={{Width: "fill", Align: "center", Gap: 8, Wrap: "nowrap"}}>{...footer}</row>
+	       </stack>
+}

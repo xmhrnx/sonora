@@ -1,10 +1,8 @@
 name: release
 
 # Builds Sonora for every platform when a GitHub release is published
-# and attaches the archives to that release. Android and Linux are built
-# with the giode CLI from giode.toml; the macOS and Windows archives with
-# go build (which embeds Sonora's own Windows resources from
-# cmd/sonora/winres; CLI builds use the CLI's instead).
+# and attaches the archives to that release. Every target uses the
+# Giode CLI so tests and binaries include the translated GOX views.
 #
 # It also builds the store packages, attached to the same release (see
 # RELEASING.md for the secrets and the store setup):
@@ -23,9 +21,8 @@ permissions:
   contents: write
 
 env:
-  # The giode CLI version the Android and Linux builds use (it patches Gio
-  # so held keys, like backspace, keep repeating on Android).
-  GIODE_CLI: v0.1.35-alpha.1
+  # Keep the view compiler in sync with the framework in go.mod.
+  GIODE_CLI: v2.0.23-alpha.1
 
 jobs:
   build:
@@ -42,13 +39,13 @@ jobs:
           - { os: windows-latest,   goos: windows, goarch: arm64, native: false }
     runs-on: ${{ matrix.os }}
     env:
-      GOOS: ${{ matrix.goos }}
-      GOARCH: ${{ matrix.goarch }}
+      TARGET_OS: ${{ matrix.goos }}
+      TARGET_ARCH: ${{ matrix.goarch }}
       VERSION: ${{ github.event.release.tag_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
@@ -59,6 +56,11 @@ jobs:
           sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
             libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev \
             libxcursor-dev libvulkan-dev libasound2-dev
+
+      # Build the CLI for the runner even when cross-compiling the app.
+      - name: Install the giode CLI
+        shell: bash
+        run: go install github.com/xmhrnx/giode/v2/cli/cmd/giode@${GIODE_CLI}
 
       # Gio needs cgo on macOS; clang builds the Intel binary on Apple silicon.
       - name: Configure macOS cross-compiler
@@ -71,71 +73,43 @@ jobs:
 
       - name: Test
         if: matrix.native
-        run: go test ./...
+        run: giode test ./...
 
       - name: Set version
         shell: bash
-        run: ./tools/setversion.sh "${VERSION#v}" "${{ github.run_number }}"
-
-      - name: Install the giode CLI
-        if: matrix.goos == 'linux'
-        run: go install github.com/xmhrnx/giode-cli/cmd/giode@${GIODE_CLI}
-
-      - name: Build (giode CLI)
-        if: matrix.goos == 'linux'
-        run: giode build -o dist/sonora linux
+        run: |
+          ./tools/setversion.sh "${VERSION#v}" "${{ github.run_number }}"
+          # Preserve the stripped zip binaries. Giode strips Linux by default.
+          if [ "$TARGET_OS" != linux ]; then
+            sed -i.bak 's|^ldflags = "|ldflags = "-s -w |' giode.toml
+          fi
 
       - name: Build
-        if: matrix.goos != 'linux'
         shell: bash
+        env:
+          GOFLAGS: -trimpath
         run: |
-          ldflags="-s -w -X github.com/mehran9675/sonora/ui/pages/settings.Version=${VERSION#v}"
-          bin=sonora
-          if [ "$GOOS" = windows ]; then
-            ldflags="$ldflags -H windowsgui"
-            bin=sonora.exe
-          fi
           mkdir -p dist
-          go build -trimpath -ldflags "$ldflags" -o "dist/$bin" ./cmd/sonora
+          case "$TARGET_OS" in
+            linux)
+              giode build -o dist/sonora linux ;;
+            windows)
+              giode build -arch "$TARGET_ARCH" -o dist/sonora.exe windows ;;
+            darwin)
+              # The macOS icon includes the platform's rounded mask.
+              sed -i.bak 's|^icon = "assets/icon/icon.png"$|icon = "assets/icon/icon-macos.png"|' giode.toml
+              giode build -arch "$TARGET_ARCH" -o dist/Sonora.app macos ;;
+          esac
 
       - name: Package
         shell: bash
         run: |
-          name="sonora-${VERSION}-${GOOS}-${GOARCH}"
+          name="sonora-${VERSION}-${TARGET_OS}-${TARGET_ARCH}"
           cd dist
-          case "$GOOS" in
+          case "$TARGET_OS" in
             windows)
               7z a "../$name.zip" sonora.exe ;;
             darwin)
-              app=Sonora.app/Contents
-              mkdir -p "$app/MacOS" "$app/Resources"
-              mv sonora "$app/MacOS/Sonora"
-              # Build AppIcon.icns from the 1024px icon.
-              iconset=AppIcon.iconset
-              mkdir -p "$iconset"
-              src=../assets/icon/icon-macos.png
-              for s in 16 32 128 256 512; do
-                sips -z $s $s "$src" --out "$iconset/icon_${s}x${s}.png" >/dev/null
-                sips -z $((s*2)) $((s*2)) "$src" --out "$iconset/icon_${s}x${s}@2x.png" >/dev/null
-              done
-              iconutil -c icns "$iconset" -o "$app/Resources/AppIcon.icns"
-              rm -rf "$iconset"
-              cat > "$app/Info.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>CFBundleName</key><string>Sonora</string>
-            <key>CFBundleDisplayName</key><string>Sonora</string>
-            <key>CFBundleIdentifier</key><string>com.sonora.app</string>
-            <key>CFBundleExecutable</key><string>Sonora</string>
-            <key>CFBundleIconFile</key><string>AppIcon</string>
-            <key>CFBundlePackageType</key><string>APPL</string>
-            <key>CFBundleShortVersionString</key><string>${VERSION#v}</string>
-            <key>LSMinimumSystemVersion</key><string>11.0</string>
-            <key>NSHighResolutionCapable</key><true/>
-            <key>NSMicrophoneUsageDescription</key><string>Sonora records a sample of your voice when you choose to clone it.</string>
-          </dict></plist>
-          PLIST
               # Seal the bundle with an ad-hoc signature. Without it,
               # macOS reports a downloaded copy as "damaged".
               codesign --force --deep --sign - Sonora.app
@@ -150,7 +124,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$VERSION" sonora-${VERSION}-${GOOS}-${GOARCH}.* --clobber
+        run: gh release upload "$VERSION" sonora-${VERSION}-${TARGET_OS}-${TARGET_ARCH}.* --clobber
 
   android:
     name: android (arm64, arm, amd64)
@@ -159,13 +133,13 @@ jobs:
       VERSION: ${{ github.event.release.tag_name }}
       NDK_VERSION: 27.2.12479018
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -209,7 +183,7 @@ jobs:
         run: go run ./tools/fetchsherpa android
 
       - name: Install the giode CLI
-        run: go install github.com/xmhrnx/giode-cli/cmd/giode@${GIODE_CLI}
+        run: go install github.com/xmhrnx/giode/v2/cli/cmd/giode@${GIODE_CLI}
 
       # giode adds the manifest entries in giode.toml (microphone,
       # notifications, the KeepAlive service) and signs with the keystore.
@@ -234,14 +208,14 @@ jobs:
     env:
       VERSION: ${{ github.event.release.tag_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
       - name: Install the giode CLI
-        run: go install github.com/xmhrnx/giode-cli/cmd/giode@${GIODE_CLI}
+        run: go install github.com/xmhrnx/giode/v2/cli/cmd/giode@${GIODE_CLI}
 
       # Unsigned: Partner Center signs Store packages. The identity comes
       # from giode.toml's [windows.msix].
@@ -268,17 +242,17 @@ jobs:
       VERSION: ${{ github.event.release.tag_name }}
       MACOS_CERT_BASE64: ${{ secrets.MACOS_CERT_BASE64 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.MACOS_CERT_BASE64 != ''
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         if: env.MACOS_CERT_BASE64 != ''
         with:
           go-version-file: go.mod
 
       - name: Install the giode CLI
         if: env.MACOS_CERT_BASE64 != ''
-        run: go install github.com/xmhrnx/giode-cli/cmd/giode@${GIODE_CLI}
+        run: go install github.com/xmhrnx/giode/v2/cli/cmd/giode@${GIODE_CLI}
 
       # The "Developer ID Application" certificate (.p12).
       - name: Signing certificate

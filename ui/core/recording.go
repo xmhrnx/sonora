@@ -3,9 +3,8 @@ package core
 import (
 	"time"
 
-	"github.com/mehran9675/sonora/ui/tr"
-
 	"github.com/mehran9675/sonora/internal/paths"
+	"github.com/mehran9675/sonora/ui/tr"
 )
 
 // RecordQuality is a recording quality setting.

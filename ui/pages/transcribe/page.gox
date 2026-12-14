@@ -1,0 +1,61 @@
+package transcribe
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/manager"
+	"github.com/mehran9675/sonora/ui/core"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func leftScroll(p *Page, bar giode.Styles) *giode.ScrollElement {
+	return <Scroll content={p.leftColumn} style={bar} />
+}
+
+func columnScroll(p *Page, bar giode.Styles) *giode.ScrollElement {
+	return <Scroll content={p.compactColumn} style={bar} />
+}
+
+func addEngineButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
+			       Padding: "9 16", BorderRadius: theme.RadiusSm + 2}}
+		       icon={<icons.Icon path={icons.Chip} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func compactPage(p *Page) *giode.BoxElement {
+	return <box style={{Width: "fill", Height: "fill"}}>{p.column}</box>
+}
+
+func widePage(p *Page, rt *manager.Runtime) *giode.BoxElement {
+	return <row style={{Width: "fill", Height: "fill", Gap: 20, Padding: 24, Wrap: "nowrap"}}>
+		       <stack style={{FlexGrow: 1, Height: "fill", Gap: 16}}>
+			       <box style={{Width: "fill", FlexGrow: 1}}>{p.left}</box>
+			       <p.player.Element />
+		       </stack>
+		       <p.panel.element props={rt} />
+	       </row>
+}
+
+func (p *Page) leftColumn() giode.Element {
+	return <stack style={{Width: "fill", Gap: 16, Padding: giode.Inset{Right: 10}}}>
+		       <p.result.element props={0} />
+		       <p.history.element />
+	       </stack>
+}
+
+func emptyColumn() *giode.BoxElement {
+	return <box />
+}
+
+func compactContent(p *Page, rt *manager.Runtime) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 14, Padding: giode.UniformInset(core.Gutter())}}>
+		       <p.panel.compactElement props={rt} />
+		       <p.result.element props={320} />
+		       <p.player.Element />
+		       <p.history.element />
+	       </stack>
+}

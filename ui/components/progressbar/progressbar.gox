@@ -1,0 +1,8 @@
+package progressbar
+
+import "github.com/xmhrnx/giode/v2"
+
+// New shows the fraction complete, or a moving stripe for negative values.
+func New(v float32) giode.Element {
+	return <canvas style={{Width: "fill", Height: 6}} draw={fraction(v).draw} />
+}

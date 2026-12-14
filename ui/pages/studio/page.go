@@ -3,8 +3,8 @@
 package studio
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"github.com/mehran9675/sonora/internal/library"
 	"github.com/mehran9675/sonora/internal/settings"
@@ -12,7 +12,6 @@ import (
 	"github.com/mehran9675/sonora/ui/components/playerbar"
 	"github.com/mehran9675/sonora/ui/core"
 	"github.com/mehran9675/sonora/ui/icons"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -40,10 +39,8 @@ func New(c *core.Ctx) *Page {
 	p.player = playerbar.New(c)
 	p.cloner = newCloner(c)
 	p.panel = newVoicePanel(p)
-	p.column = giode.Scroll(p.compactColumn, theme.Scrolling(4))
-	p.addEngine = giode.Button("", giode.Styles{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
-		Padding: giode.SymmetricInset(16, 9), BorderRadius: theme.RadiusSm + 2}).
-		Icon(icons.Icon(icons.Plus, 15, "")).OnClick(func() { c.Go(core.PageEngines) })
+	p.column = columnScroll(p)
+	p.addEngine = addEngineButton(func() { c.Go(core.PageEngines) })
 	tr.Bind(func(s string) { p.addEngine.Label(s) }, "Add an engine")
 	c.UseEngine = func(id string) {
 		p.selectEngine(id)
@@ -76,15 +73,9 @@ func (p *Page) Element() giode.Element {
 	}
 	p.c.Manager.LoadVoices(rt, false)
 	if giode.Compact() {
-		return giode.Box(giode.Styles{Width: -1, Height: -1}, p.column)
+		return compactPage(p)
 	}
-	return giode.Row(giode.Styles{Width: -1, Height: -1, Gap: 20, Padding: giode.UniformInset(24), Wrap: giode.WrapNoWrap},
-		giode.Stack(giode.Styles{FlexGrow: 1, Height: -1, Gap: 16},
-			p.editor.element(rt, 0),
-			p.player.Element(),
-		),
-		p.panel.element(rt),
-	)
+	return widePage(p, rt)
 }
 
 // compactEditorHeight is the script card's height in the phone layout,
@@ -97,12 +88,8 @@ const compactEditorHeight = 300
 func (p *Page) compactColumn() giode.Element {
 	rt := p.engine()
 	if rt == nil {
-		return giode.Box(giode.Styles{})
+		return emptyColumn()
 	}
 	g := core.Gutter()
-	return giode.Stack(giode.Styles{Width: -1, Gap: 14, Padding: giode.UniformInset(g)},
-		p.editor.element(rt, compactEditorHeight),
-		p.panel.compactElement(rt),
-		p.player.Element(),
-	)
+	return compactContent(g, p, rt)
 }

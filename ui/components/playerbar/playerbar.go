@@ -5,7 +5,7 @@ package playerbar
 import (
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/ui/components/waveform"
 	"github.com/mehran9675/sonora/ui/core"
@@ -27,7 +27,7 @@ type Bar struct {
 // New returns the bar for c's player.
 func New(c *core.Ctx) *Bar {
 	b := &Bar{c: c}
-	b.play = giode.Pressable(func(s giode.PressState) giode.Element {
+	b.play = playPressable(func(s giode.PressState) giode.Element {
 		icon := icons.Solid(icons.Play, 18, "#ffffff")
 		if c.Player.Playing() {
 			icon = icons.Solid(icons.Pause, 18, "#ffffff")
@@ -39,8 +39,8 @@ func New(c *core.Ctx) *Bar {
 		} else if s.Hovered {
 			st.Transform = giode.Transform{Scale: 1.06}
 		}
-		return giode.Box(st, icon)
-	}).OnClick(func(giode.ClickEvent) {
+		return contentBox(st, icon)
+	}, func(giode.ClickEvent) {
 		if c.Now != nil {
 			c.Player.Toggle()
 		}
@@ -62,15 +62,14 @@ func New(c *core.Ctx) *Bar {
 				c.Player.Play()
 			}
 		},
-		Height: 52,
 	}
 	icon := giode.Styles{Color: "theme.muted", Background: "theme.text", Padding: giode.UniformInset(9), BorderRadius: 10}
-	b.save = giode.Button("", icon).Variant(giode.VariantGhost).Icon(icons.Icon(icons.Download, 18, "")).OnClick(func() {
+	b.save = saveButton(icon, func() {
 		if c.Now != nil {
 			c.SaveClip(c.Now.Path, c.Now.Title)
 		}
 	})
-	b.share = giode.Button("", icon).Variant(giode.VariantGhost).Icon(icons.Icon(core.ShareIcon(), 18, "")).OnClick(func() {
+	b.share = shareButton(icon, func() {
 		if c.Now != nil {
 			c.ShareClip(c.Now.Path)
 		}
@@ -93,22 +92,8 @@ func (b *Bar) Element() giode.Element {
 	card.FlexDirection, card.Align, card.Gap, card.Width = giode.FlexDirectionRow, giode.AlignCenter, 18, -1
 	card.Padding = giode.SymmetricInset(18, 14)
 	card.Wrap = giode.WrapNoWrap
-	row := []giode.Element{b.play}
 	if giode.Compact() {
-		// Narrow: give the waveform the room the title would take.
 		card.Gap, card.Padding = 12, giode.SymmetricInset(14, 12)
-	} else {
-		row = append(row, giode.Stack(giode.Styles{Width: 150, Gap: 3},
-			giode.Text(title, giode.Styles{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightBold, TextOverflow: giode.TextOverflowEllipsis}),
-			giode.Text(sub, giode.Styles{Color: "theme.muted", FontSize: 12, TextOverflow: giode.TextOverflowEllipsis}),
-		))
 	}
-	row = append(row,
-		giode.Box(giode.Styles{FlexGrow: 1}, b.wave),
-		giode.Text(clock, giode.Styles{Color: "theme.secondary", FontSize: 12, FontFamily: theme.Mono}),
-	)
-	if c.Now != nil {
-		row = append(row, b.save, b.share)
-	}
-	return giode.Row(card, row...)
+	return b.controls(card, title, sub, clock)
 }

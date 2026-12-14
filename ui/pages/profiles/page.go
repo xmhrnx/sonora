@@ -6,16 +6,14 @@ package profiles
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"github.com/mehran9675/sonora/ui/components/emptystate"
-	"github.com/mehran9675/sonora/ui/components/pagehead"
 	"github.com/mehran9675/sonora/ui/components/playerbar"
 	"github.com/mehran9675/sonora/ui/components/profiledialog"
 	"github.com/mehran9675/sonora/ui/core"
 	"github.com/mehran9675/sonora/ui/icons"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -34,16 +32,12 @@ type Page struct {
 // New builds the page.
 func New(c *core.Ctx) *Page {
 	p := &Page{c: c, cards: giode.NewKeyedCache[string, *card]()}
-	p.scroll = giode.Scroll(p.list, theme.Scrolling(6))
+	p.scroll = contentScroll(p)
 	p.player = playerbar.New(c)
 	p.dialog = profiledialog.New(c, nil)
-	p.record = giode.Button("", giode.Styles{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
-		Padding: giode.SymmetricInset(16, 9), BorderRadius: theme.RadiusSm + 2}).
-		Icon(icons.Icon(icons.Mic, 15, "")).OnClick(p.dialog.Open)
+	p.record = recordButton(p)
 	tr.Bind(func(s string) { p.record.Label(s) }, "New profile")
-	p.importBtn = giode.Button("", giode.Styles{Color: "theme.text", Background: "theme.border", BorderColor: "theme.border",
-		FontSize: 13, Padding: giode.SymmetricInset(14, 9), BorderRadius: theme.RadiusSm + 2}).
-		Variant(giode.VariantOutlined).Icon(icons.Icon(icons.Upload, 15, "")).OnClick(p.importFile)
+	p.importBtn = importBtnButton(p)
 	tr.Bind(func(s string) { p.importBtn.Label(s) }, "Import a recording")
 	return p
 }
@@ -65,7 +59,7 @@ func (p *Page) list() giode.Element {
 	if giode.Compact() {
 		right = 0
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 10, Padding: giode.Inset{Right: right, Bottom: 12}}, els...)
+	return pageListStack(right, els)
 }
 
 // Element lays out the page.
@@ -73,13 +67,9 @@ func (p *Page) Element() giode.Element {
 	p.importBtn.Loading(p.importing)
 	var actions []giode.Element
 	if len(p.c.Profiles.List()) > 0 {
-		actions = append(actions, giode.Row(giode.Styles{Gap: 8}, p.importBtn, p.record))
+		actions = append(actions, pageActionsRow(p))
 	}
-	return giode.Stack(giode.Styles{Width: -1, Height: -1, Gap: 20, Padding: giode.UniformInset(core.Gutter())},
-		pagehead.Head(giode.Compact(), tr.T("Profiles"), tr.T("Voices to clone, each with what is said in it."), actions...),
-		giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, p.scroll),
-		p.player.Element(),
-	)
+	return pageStack(actions, p)
 }
 
 // title turns a file name into a profile name: "my-voice_01.wav" reads

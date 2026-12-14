@@ -1,0 +1,20 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func sidebarContentRow(bg string, icon string, fg string, label string) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 12, Align: "center", Wrap: "nowrap",
+		       Padding: "10 12", BorderRadius: theme.RadiusSm + 2, Background: bg}}>
+		       <icons.Icon path={icon} size={18} color={fg} />
+		       <text style={{Color: fg, FontSize: 13, FontWeight: giode.FontWeightMedium}}>{label}</text>
+	       </row>
+}
+
+func sidebarThemePressable(content func(ps giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} onClick={onClick} />
+}

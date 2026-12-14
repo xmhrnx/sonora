@@ -2,7 +2,7 @@
 package settings
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/ui/theme"
 )
@@ -11,11 +11,8 @@ import (
 func section(title, subtitle string, rows ...giode.Element) giode.Element {
 	st := theme.Card()
 	st.Width, st.Gap = -1, 18
-	head := giode.Stack(giode.Styles{Gap: 4},
-		giode.Text(title, theme.Heading),
-		giode.Text(subtitle, theme.Caption),
-	)
-	return giode.Stack(st, append([]giode.Element{head}, rows...)...)
+	head := sectionHeadStack(title, subtitle)
+	return sectionStack(st, head, rows)
 }
 
 // setting is one labelled row: label and help on the left, control on
@@ -25,13 +22,9 @@ func (p *Page) setting(label, help string, control giode.Element) giode.Element 
 	if giode.Compact() {
 		textStyle.FlexGrow = 0 // stacked: must not grow vertically
 	}
-	text := giode.Stack(textStyle,
-		giode.Text(label, giode.Styles{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightMedium}),
-		giode.Text(help, theme.Caption),
-	)
+	text := pageSettingTextStack(textStyle, label, help)
 	if giode.Compact() {
-		return giode.Stack(giode.Styles{Width: -1, Gap: 10}, text, giode.Box(giode.Styles{Width: -1}, control))
+		return pageSettingStack(text, control)
 	}
-	return giode.Row(giode.Styles{Width: -1, Gap: 16, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-		text, giode.Box(giode.Styles{Width: 320}, control))
+	return pageSettingRow(text, control)
 }

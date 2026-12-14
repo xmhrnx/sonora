@@ -3,11 +3,14 @@ package library
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/mehran9675/sonora/internal/paths"
 )
 
 // Library is the folder of clips plus index.json. Methods are safe
@@ -44,14 +47,15 @@ func (l *Library) Path(e Entry) string { return filepath.Join(l.dir, e.File) }
 // Add records an entry, newest first.
 func (l *Library) Add(e Entry) {
 	l.mu.Lock()
+	defer l.mu.Unlock()
 	l.entries = append([]Entry{e}, l.entries...)
-	l.mu.Unlock()
-	l.save()
+	l.saveLocked()
 }
 
 // Remove deletes an entry and its audio.
 func (l *Library) Remove(id string) {
 	l.mu.Lock()
+	defer l.mu.Unlock()
 	for i, e := range l.entries {
 		if e.ID == id {
 			os.Remove(filepath.Join(l.dir, e.File))
@@ -59,8 +63,7 @@ func (l *Library) Remove(id string) {
 			break
 		}
 	}
-	l.mu.Unlock()
-	l.save()
+	l.saveLocked()
 }
 
 // Entries returns a copy of all entries, newest first.
@@ -72,9 +75,8 @@ func (l *Library) Entries() []Entry {
 	return out
 }
 
-func (l *Library) save() {
-	l.mu.Lock()
-	data, _ := json.MarshalIndent(l.entries, "", "  ")
-	l.mu.Unlock()
-	os.WriteFile(l.index(), data, 0o644)
+func (l *Library) saveLocked() {
+	if err := paths.SaveJSON(l.index(), l.entries); err != nil {
+		log.Printf("save library: %v", err)
+	}
 }

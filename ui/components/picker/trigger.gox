@@ -1,0 +1,34 @@
+package picker
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func triggerText(title string) *giode.TextElement {
+	return <text style={{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightMedium,
+		       TextOverflow: "ellipsis"}}>{title}</text>
+}
+
+func triggerDetail(detail string) *giode.TextElement {
+	return <text style={{Color: "theme.muted", FontSize: 12, TextOverflow: "ellipsis"}}>{detail}</text>
+}
+
+func triggerRowStack(text []giode.Element) *giode.BoxElement {
+	return <stack style={{FlexGrow: 1, Gap: 2}}>{...text}</stack>
+}
+
+func triggerContentRow(border string, row []giode.Element) *giode.BoxElement {
+	return <row style={{
+		       Width: "fill", Align: "center", Gap: 10, Wrap: "nowrap",
+		       Padding: "9 12", BorderRadius: theme.RadiusSm + 2,
+		       Background: "theme.text/0.03", BorderWidth: 1, BorderColor: border,
+	       }}>
+		       {...row}
+	       </row>
+}
+
+func triggerButton(content func(s giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} onClick={onClick} />
+}

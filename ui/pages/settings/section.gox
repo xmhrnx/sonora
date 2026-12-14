@@ -1,0 +1,42 @@
+package settings
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func sectionHeadStack(title string, subtitle string) *giode.BoxElement {
+	return <stack style={{Gap: 4}}>
+		       <text style={theme.Heading}>{title}</text>
+		       <text style={theme.Caption}>{subtitle}</text>
+	       </stack>
+}
+
+func sectionStack(st giode.Styles, head *giode.BoxElement, rows []giode.Element) *giode.BoxElement {
+	return <stack style={st}>
+		       {head}
+		       {...rows}
+	       </stack>
+}
+
+func pageSettingTextStack(textStyle giode.Styles, label string, help string) *giode.BoxElement {
+	return <stack style={textStyle}>
+		       <text style={{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightMedium}}>{label}</text>
+		       <text style={theme.Caption}>{help}</text>
+	       </stack>
+}
+
+func pageSettingStack(text *giode.BoxElement, control giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 10}}>
+		       {text}
+		       <box style={{Width: "fill"}}>{control}</box>
+	       </stack>
+}
+
+func pageSettingRow(text *giode.BoxElement, control giode.Element) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 16, Align: "center", Wrap: "nowrap"}}>
+		       {text}
+		       <box style={{Width: 320}}>{control}</box>
+	       </row>
+}

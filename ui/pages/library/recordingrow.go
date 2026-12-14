@@ -6,13 +6,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/ui/components/chip"
 	"github.com/mehran9675/sonora/ui/components/playbutton"
 	"github.com/mehran9675/sonora/ui/core"
 	"github.com/mehran9675/sonora/ui/format"
-	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -31,11 +30,9 @@ func newRecRow(c *core.Ctx, l *recordingList, r recording) *recRow {
 	row := &recRow{c: c, r: r}
 	row.play = playbutton.New(c, r.Path, r.Name, tr.T("Recording"))
 	ghost := giode.Styles{Color: "theme.muted", Background: "theme.text", Padding: giode.UniformInset(8), BorderRadius: 8}
-	row.transcribe = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.Captions, 16, "")).
-		OnClick(func() { c.Transcribe(r.Path, r.Name) })
-	row.export = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.Share, 16, "")).
-		OnClick(func() { c.ExportFile(r.Path, r.Name) })
-	row.remove = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.Trash, 16, "")).OnClick(func() {
+	row.transcribe = recRowTranscribeButton(ghost, func() { c.Transcribe(r.Path, r.Name) })
+	row.export = recRowExportButton(ghost, func() { c.ExportFile(r.Path, r.Name) })
+	row.remove = recRowRemoveButton(ghost, func() {
 		c.Toasts.ShowAction(giode.ToastWarning, tr.T("Delete {name}?", "name", r.Name), tr.T("Delete"), func() {
 			giode.AfterLayout(func() {
 				if c.Player.Loaded() == r.Path {
@@ -63,15 +60,8 @@ func (row *recRow) element() giode.Element {
 	if r.Duration > 0 {
 		info = format.Clock(r.Duration) + "  ·  " + info
 	}
-	meta = append(meta, giode.Text(info, theme.Caption))
-	return giode.Row(card,
-		row.play,
-		giode.Stack(giode.Styles{FlexGrow: 1, Gap: 8},
-			giode.Text(r.Name, giode.Styles{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightMedium, TextOverflow: giode.TextOverflowEllipsis}),
-			giode.Row(giode.Styles{Gap: 8, Align: giode.AlignCenter}, meta...),
-		),
-		giode.Row(giode.Styles{Gap: 2, Wrap: giode.WrapNoWrap}, row.transcribe, row.export, row.remove),
-	)
+	meta = append(meta, recRowMetaText(info))
+	return recRowRow(card, row, r, meta)
 }
 
 // sizeLabel formats a file size.

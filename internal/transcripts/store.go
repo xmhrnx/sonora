@@ -3,10 +3,14 @@ package transcripts
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"time"
+
+	"github.com/mehran9675/sonora/internal/paths"
 )
 
 // Open loads the store in dir.
@@ -32,21 +36,21 @@ func (s *Store) AudioPath(e Entry) string { return filepath.Join(s.dir, e.Audio)
 // Add records an entry, newest first.
 func (s *Store) Add(e Entry) {
 	s.mu.Lock()
-	s.entries = append([]Entry{e}, s.entries...)
-	s.mu.Unlock()
-	s.save()
+	defer s.mu.Unlock()
+	s.entries = append([]Entry{e.clone()}, s.entries...)
+	s.saveLocked()
 }
 
 // SetText replaces an entry's text (after the user edits it).
 func (s *Store) SetText(id, text string) {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	for i := range s.entries {
 		if s.entries[i].ID == id {
 			s.entries[i].Text = text
 		}
 	}
-	s.mu.Unlock()
-	s.save()
+	s.saveLocked()
 }
 
 // Get returns the entry with id.
@@ -55,7 +59,7 @@ func (s *Store) Get(id string) (Entry, bool) {
 	defer s.mu.Unlock()
 	for _, e := range s.entries {
 		if e.ID == id {
-			return e, true
+			return e.clone(), true
 		}
 	}
 	return Entry{}, false
@@ -64,6 +68,7 @@ func (s *Store) Get(id string) (Entry, bool) {
 // Remove deletes an entry and its audio.
 func (s *Store) Remove(id string) {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	for i, e := range s.entries {
 		if e.ID == id {
 			os.Remove(filepath.Join(s.dir, e.Audio))
@@ -71,25 +76,28 @@ func (s *Store) Remove(id string) {
 			break
 		}
 	}
-	s.mu.Unlock()
-	s.save()
+	s.saveLocked()
 }
 
 // Entries returns a copy of all entries, newest first.
 func (s *Store) Entries() []Entry {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	out := append([]Entry(nil), s.entries...)
+	out := slices.Clone(s.entries)
+	for i := range out {
+		out[i] = out[i].clone()
+	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Created.After(out[j].Created) })
 	return out
 }
 
-func (s *Store) save() {
-	s.mu.Lock()
-	data, _ := json.MarshalIndent(s.entries, "", "  ")
-	s.mu.Unlock()
-	tmp := s.index() + ".tmp"
-	if os.WriteFile(tmp, data, 0o644) == nil {
-		os.Rename(tmp, s.index())
+func (s *Store) saveLocked() {
+	if err := paths.SaveJSON(s.index(), s.entries); err != nil {
+		log.Printf("save transcripts: %v", err)
 	}
+}
+
+func (e Entry) clone() Entry {
+	e.Segments = slices.Clone(e.Segments)
+	return e
 }

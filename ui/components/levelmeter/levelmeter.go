@@ -6,12 +6,11 @@ import (
 	"image"
 	"time"
 
-	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
-	"gioui.org/unit"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Meter is stateless apart from its data source.
@@ -22,11 +21,9 @@ type Meter struct {
 	Color string
 }
 
-// Layout implements giode.Element. It redraws continuously while laid
-// out, so only show it while recording.
-func (m *Meter) Layout(gtx layout.Context) layout.Dimensions {
-	h := gtx.Dp(unit.Dp(36))
-	w := gtx.Constraints.Max.X
+func (m *Meter) Draw(p *giode.Painter) {
+	gtx := p.Context()
+	w, h := gtx.Constraints.Max.X, gtx.Constraints.Max.Y
 	bar, gap := gtx.Dp(3), gtx.Dp(2)
 	n := max(1, (w+gap)/(bar+gap))
 	levels := m.Levels()
@@ -49,5 +46,4 @@ func (m *Meter) Layout(gtx layout.Context) layout.Dimensions {
 		paint.FillShape(gtx.Ops, c, clip.UniformRRect(image.Rect(x, y, x+bar, y+bh), bar/2).Op(gtx.Ops))
 	}
 	gtx.Execute(op.InvalidateCmd{At: gtx.Now.Add(33 * time.Millisecond)})
-	return layout.Dimensions{Size: image.Pt(w, h)}
 }

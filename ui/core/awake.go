@@ -3,9 +3,11 @@ package core
 import (
 	"sync/atomic"
 
+	"github.com/xmhrnx/giode/v2/system/notification"
+	"github.com/xmhrnx/giode/v2/system/power"
+
 	"github.com/mehran9675/sonora/internal/audio/record"
 	"github.com/mehran9675/sonora/internal/manager"
-
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -25,8 +27,8 @@ func SetAway(v bool) { away.Store(v) }
 // the APK doesn't declare yet, so there only the screen is kept on.
 func (c *Ctx) StayAwake(reason string) (done func()) {
 	if c.awake == 0 {
-		c.App.KeepScreenOn(true)
-		if release, err := c.App.KeepAlive(reason); err == nil {
+		power.KeepScreenOn(c.App, true)
+		if release, err := power.KeepAlive(c.App, reason); err == nil {
 			c.release = release
 		}
 	}
@@ -38,7 +40,7 @@ func (c *Ctx) StayAwake(reason string) (done func()) {
 		}
 		finished = true
 		if c.awake--; c.awake == 0 {
-			c.App.KeepScreenOn(false)
+			power.KeepScreenOn(c.App, false)
 			if c.release != nil {
 				c.release()
 				c.release = nil
@@ -56,7 +58,7 @@ func (c *Ctx) Busy() bool { return c.awake > 0 || record.Active() }
 // background, so the user learns that long work finished.
 func (c *Ctx) NotifyIfAway(title, body string) {
 	if away.Load() {
-		go c.App.Notify(title, body)
+		go notification.Notify(c.App, title, body)
 	}
 }
 

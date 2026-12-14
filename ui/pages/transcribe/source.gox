@@ -1,0 +1,29 @@
+package transcribe
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func panelSourceSectionStack(v *panel) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 10}}>
+		       <text style={{Color: "theme.muted", FontSize: 12, LineHeight: 17}}>{tr.T("Pick a recording or video, or record right here.")}</text>
+		       <row style={{Width: "fill", Gap: 8}}>
+			       {v.pick}
+			       <v.recorder.Button />
+		       </row>
+	       </stack>
+}
+
+func panelSourceSectionRow(v *panel, p *Page) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 10, Align: "center", Wrap: "nowrap",
+		       Padding: "8 10", Background: "theme.primary/0.1", BorderRadius: theme.RadiusSm + 2}}>
+		       {v.play}
+		       <box style={{FlexGrow: 1}}>
+			       <text style={{Color: "theme.text", FontSize: 13, TextOverflow: "ellipsis"}}>{p.sourceName}</text>
+		       </box>
+		       {v.clear}
+	       </row>
+}

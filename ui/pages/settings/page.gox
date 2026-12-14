@@ -1,0 +1,42 @@
+package settings
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func tokenText(onChange func(v string)) *giode.InputElement {
+	return <Input.Text placeholder={"hf_…"} style={theme.Field()} password={true} onChange={onChange} />
+}
+
+func dataButton(outline giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={outline}
+		       variant={giode.VariantOutlined}
+		       icon={<icons.Icon path={icons.Folder} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func libraryButton(outline giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={outline}
+		       variant={giode.VariantOutlined}
+		       icon={<icons.Icon path={icons.Folder} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func uvButton(outline giode.Styles) *giode.ButtonElement {
+	return <button
+		       style={outline}
+		       variant={giode.VariantOutlined}
+		       icon={<icons.Icon path={icons.Download} size={15} color="" />}
+	       />
+}
+
+func contentScroll(p *Page) *giode.ScrollElement {
+	return <Scroll content={p.content} style={theme.Scrolling(6)} />
+}

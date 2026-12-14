@@ -19,7 +19,8 @@ func (m *Manager) Install(rt *Runtime, done func(error)) {
 	sink := m.sink(rt)
 	go func() {
 		err := explain(rt.Engine.Install(ctx, sink.Log))
-		m.post(func() {
+		sink.finish(func() {
+			cancel()
 			rt.cancel = nil
 			rt.Progress = -1
 			if err != nil {
@@ -61,7 +62,8 @@ func (m *Manager) InstallModel(rt *Runtime, model string, done func(error)) {
 	sink := m.sink(rt)
 	go func() {
 		err := explain(store.InstallModel(ctx, model, sink.Log))
-		m.post(func() {
+		sink.finish(func() {
+			cancel()
 			rt.cancel = nil
 			rt.Progress = -1
 			switch {

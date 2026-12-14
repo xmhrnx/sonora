@@ -1,0 +1,86 @@
+package engines
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/paths"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func addDialogNameText() *giode.InputElement {
+	return <Input.Text placeholder="" style={theme.Field()} />
+}
+
+func addDialogCancelButton(outline giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={outline} variant={giode.VariantOutlined} onClick={onClick} />
+}
+
+func addDialogAddButton(primary giode.Styles, d *addDialog) *giode.ButtonElement {
+	return <button style={primary} icon={<icons.Icon path={icons.Plus} size={15} color="" />} onClick={d.submit} />
+}
+
+func addDialogFolderButton(outline giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={outline}
+		       variant={giode.VariantOutlined}
+		       icon={<icons.Icon path={icons.Folder} size={15} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func addDialogReloadButton(primary giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={primary} icon={<icons.Icon path={icons.Refresh} size={15} color="" />} onClick={onClick} />
+}
+
+func addEngineDialog(d *addDialog) *giode.DialogElement {
+	return <Dialog open={&d.open} content={d.content} style={dialogStyle()} />
+}
+
+func addDialogContentText() *giode.TextElement {
+	return <text style={{Color: "theme.text", FontSize: 18, FontWeight: giode.FontWeightBold}}>{tr.T("Add an engine")}</text>
+}
+
+func pluginInstructions() *giode.TextElement {
+	return <text style={{Color: "theme.secondary", FontSize: 13, LineHeight: 20}}>{tr.T("Any Python speech model - text to speech or speech to text - can become a Sonora engine. Put a folder with an engine.json and an adapter.py into the plugins folder, then reload. Sonora installs its packages into a private environment, just like the built-in engines.")}</text>
+}
+
+func addDialogContentBox() *giode.BoxElement {
+	return <box style={{Width: "fill", Padding: 12, Background: "theme.background", BorderRadius: theme.RadiusSm}}>
+		       <text style={theme.MonoText}>{paths.Sub("plugins")}</text>
+	       </box>
+}
+
+func pluginDocs() *giode.TextElement {
+	return <text style={theme.Caption}>{tr.T("See docs/plugins.md for the format; the built-in engines are complete examples.")}</text>
+}
+
+func addDialogContentRow(d *addDialog) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 8, Justify: "end"}}>
+		       {d.folder}
+		       {d.reload}
+	       </row>
+}
+
+func engineHelp(help string) *giode.TextElement {
+	return <text style={{Color: "theme.secondary", FontSize: 13, LineHeight: 20}}>{help}</text>
+}
+
+func engineNameField(d *addDialog) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 8}}>
+		       <text style={theme.Overline}>{tr.T("Name")}</text>
+		       <box style={{Width: "fill"}}>{d.name}</box>
+	       </stack>
+}
+
+func submitActions(d *addDialog) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 8, Justify: "end"}}>
+		       {d.cancel}
+		       {d.add}
+	       </row>
+}
+
+func addEngineForm(els []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", MaxWidth: 520, Gap: 16}}>{...els}</stack>
+}

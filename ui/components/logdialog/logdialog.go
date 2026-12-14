@@ -2,14 +2,11 @@
 package logdialog
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/ui/components/logview"
 	"github.com/mehran9675/sonora/ui/components/overlay"
-	"github.com/mehran9675/sonora/ui/icons"
-	"github.com/mehran9675/sonora/ui/theme"
-	"github.com/mehran9675/sonora/ui/tr"
 )
 
 // Dialog is created once and registers itself as an overlay.
@@ -23,9 +20,8 @@ type Dialog struct {
 // New returns a closed dialog.
 func New() *Dialog {
 	d := &Dialog{}
-	d.close = giode.Button("", giode.Styles{Color: "theme.muted", Background: "theme.text", Padding: giode.UniformInset(6), BorderRadius: 8}).
-		Variant(giode.VariantGhost).Icon(icons.Icon(icons.Close, 16, "")).OnClick(func() { d.open = false })
-	overlay.Add(giode.Dialog(&d.open, d.content, theme.Dialog()))
+	d.close = closeButton(func() { d.open = false })
+	overlay.Add(logDialog(d))
 	return d
 }
 
@@ -38,18 +34,11 @@ func (d *Dialog) Show(rt *manager.Runtime) {
 
 func (d *Dialog) content() giode.Element {
 	if d.rt == nil {
-		return giode.Box(giode.Styles{})
+		return dialogContentBox()
 	}
 	body := giode.Element(d.view.Element(420))
 	if len(d.rt.Log) == 0 {
-		body = giode.Box(giode.Styles{Width: -1, Height: 120, Align: giode.AlignCenter, Justify: giode.JustifyCenter},
-			giode.Text(tr.T("Nothing logged yet. Install or use the engine to see its output here."), theme.Subtle))
+		body = dialogContentBodyBox()
 	}
-	return giode.Stack(giode.Styles{Width: -1, MaxWidth: 720, Gap: 14},
-		giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(tr.T("{name} · log", "name", d.rt.Manifest().Name), theme.Heading)),
-			d.close,
-		),
-		body,
-	)
+	return dialogContentStack(d, body)
 }

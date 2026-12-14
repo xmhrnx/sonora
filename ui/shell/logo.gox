@@ -1,0 +1,22 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+// logo is the app icon and name at the top of the sidebar.
+func logo() giode.Element {
+	return <row style={{Gap: 12, Align: "center", Padding: "0 6", Wrap: "nowrap"}}>
+		       <box style={{Width: 38, Height: 38, BorderRadius: 10,
+			       BoxShadow: giode.BoxShadow{Y: 6, Blur: 18, Color: "#8b5cf644"}}}>
+			       <image image={logoImage()} style={{Width: 38, Height: 38, Fit: giode.FitContain}} />
+		       </box>
+		       <stack style={{Gap: 1}}>
+			       <text style={{Color: "theme.text", FontSize: 18, FontWeight: giode.FontWeightExtraBold}}>{"Sonora"}</text>
+			       <text style={theme.Caption}>{tr.T("Speech studio")}</text>
+		       </stack>
+	       </row>
+}

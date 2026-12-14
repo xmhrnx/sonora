@@ -1,0 +1,19 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/core"
+)
+
+func barTitleBar(c *core.Ctx) *giode.TitleBarElement {
+	return <TitleBar
+		       window={c.App}
+		       title={"Sonora"}
+		       style={{Background: "theme.surface", Color: "theme.muted"}}
+		       icon={<image
+			             image={logoImage()}
+			             style={{Width: 16, Height: 16, Fit: giode.FitContain, BorderRadius: 4}}
+		             />}
+	       />
+}

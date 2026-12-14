@@ -2,7 +2,7 @@
 package pagehead
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/ui/theme"
 )
@@ -19,17 +19,12 @@ func Head(compact bool, title, subtitle string, actions ...giode.Element) giode.
 		// Stacked vertically, growing would push the page content away.
 		textStyle.FlexGrow = 0
 	}
-	text := giode.Stack(textStyle,
-		giode.Text(title, titleStyle),
-		giode.Text(subtitle, theme.Subtle),
-	)
+	text := headTextStack(textStyle, title, titleStyle, subtitle)
 	if compact {
 		if len(actions) == 0 {
 			return text
 		}
-		return giode.Stack(giode.Styles{Width: -1, Gap: 12}, text,
-			giode.Row(giode.Styles{Width: -1, Gap: 8}, actions...))
+		return headStack(text, actions)
 	}
-	return giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Gap: 10, Wrap: giode.WrapNoWrap},
-		append([]giode.Element{text}, actions...)...)
+	return headRow(text, actions)
 }

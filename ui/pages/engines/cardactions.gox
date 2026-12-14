@@ -1,0 +1,13 @@
+package engines
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func cardActionsRow(left []giode.Element, right []giode.Element) *giode.BoxElement {
+	return <row style={{Width: "fill", Align: "center", Gap: 6, Wrap: "nowrap"}}>
+		       {...left}
+		       <box style={{FlexGrow: 1}} />
+		       {...right}
+	       </row>
+}

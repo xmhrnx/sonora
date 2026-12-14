@@ -1,0 +1,65 @@
+package transcribe
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/sonora/internal/transcripts"
+	"github.com/mehran9675/sonora/ui/format"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func resultText(r *result) *giode.InputElement {
+	return <Input.Text
+		       placeholder=""
+		       style={{
+			       BorderColor: "transparent", Padding: 0, Color: "theme.text", FontSize: 16, LineHeight: 24,
+			       Width: "fill", Height: "fill",
+		       }}
+		       multiline={true}
+		       onChange={r.edited}
+	       />
+}
+
+func resultButtonButton(label string, ghost giode.Styles, icon string, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icon} size={15} color="" />}
+		       onClick={onClick}
+	       >{label}</button>
+}
+
+func emptyResult(card giode.Styles) *giode.BoxElement {
+	return <stack style={card}>
+		       <text style={theme.Heading}>{tr.T("Transcript")}</text>
+		       <text style={{Color: "theme.muted", FontSize: 13, LineHeight: 19}}>{tr.T("Choose an audio file or record, then press Transcribe. The text appears here, " +
+			       "ready to edit, copy, export or share as text or subtitles, or turn back into speech in the Studio.")}</text>
+	       </stack>
+}
+
+func resultMetaText(e *transcripts.Entry, words int) *giode.TextElement {
+	return <text style={theme.Caption}>{format.Clock(e.Duration) + "  ·  " + tr.N("{n} words", words) + "  ·  " + format.Ago(e.Created)}</text>
+}
+
+func transcriptResult(card giode.Styles, e *transcripts.Entry, meta []giode.Element, textHeight int, r *result) *giode.BoxElement {
+	return <stack style={card}>
+		       <stack style={{Width: "fill", Gap: 6}}>
+			       <text style={{Color: "theme.text", FontSize: 15, FontWeight: giode.FontWeightBold, TextOverflow: "ellipsis"}}>{e.Title}</text>
+			       <row style={{Width: "fill", Gap: 8, Align: "center"}}>{...meta}</row>
+		       </stack>
+		       <box style={{Width: "fill", Height: properties.Height(textHeight), Padding: giode.Inset{Right: 8},
+			       Overflow: "hidden"}}>
+			       {r.text}
+		       </box>
+		       <divider style={{Color: "theme.border"}} />
+		       <row style={{Width: "fill", Gap: 4, Align: "center"}}>
+			       {r.play}
+			       {r.copy}
+			       {r.export}
+			       {r.speak}
+		       </row>
+	       </stack>
+}

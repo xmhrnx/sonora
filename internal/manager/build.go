@@ -69,18 +69,26 @@ func (m *Manager) Reload() {
 		}
 	}
 	for _, man := range m.settings.Get().Custom {
-		id := man.ID
-		cfg := func() engines.Values { return engines.Resolve(m.manifest(id).Options, m.settings.Values(id)) }
 		switch man.Kind {
 		case engines.KindOpenAI:
-			add(openai.New(withOptions(man, openai.Template), cfg))
+			spec := openai.Template(man.ID, man.Name)
+			add(openai.New(spec, m.config(spec)))
 		case engines.KindOpenAITranscribe:
-			add(openai.NewTranscriber(withOptions(man, openai.TranscribeTemplate), cfg))
+			spec := openai.TranscribeTemplate(man.ID, man.Name)
+			add(openai.NewTranscriber(spec, m.config(spec)))
 		case engines.KindCommand:
-			if mobile {
-				continue
+			if !mobile {
+				spec := command.Template(man.ID, man.Name)
+				add(command.New(spec, m.config(spec)))
 			}
-			add(command.New(withOptions(man, command.Template), cfg))
 		}
+	}
+}
+
+// The engine may read configuration in a worker while Reload rebuilds
+// the UI's registry. Use its own manifest and the synchronized settings.
+func (m *Manager) config(spec *engines.Manifest) func() engines.Values {
+	return func() engines.Values {
+		return engines.Resolve(spec.Options, m.settings.Values(spec.ID))
 	}
 }

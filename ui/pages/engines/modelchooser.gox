@@ -1,0 +1,35 @@
+package engines
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func cardInitChooserDownloadButton(primary giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={primary} icon={<icons.Icon path={icons.Download} size={15} color="" />} onClick={onClick} />
+}
+
+func cardInitChooserBackButton(outline giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={outline} variant={giode.VariantOutlined} onClick={onClick} />
+}
+
+func cardInitChooserAddModelButton(cd *card) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.primary", Background: "theme.primary", FontSize: 12,
+			       Padding: "5 8", BorderRadius: theme.RadiusSm}}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Plus} size={13} color="" />}
+		       onClick={cd.choose}
+	       />
+}
+
+func cardChooserStack(msg string, cd *card) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 10}}>
+		       <text style={{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightBold}}>{tr.T("Choose a model to download")}</text>
+		       <text style={{Color: "theme.secondary", FontSize: 12, LineHeight: 17, MaxLines: 3, TextOverflow: "ellipsis"}}>{msg}</text>
+		       <cd.model.Element />
+	       </stack>
+}

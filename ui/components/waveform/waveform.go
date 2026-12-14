@@ -11,12 +11,11 @@ import (
 
 	"gioui.org/io/event"
 	"gioui.org/io/pointer"
-	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
-	"gioui.org/unit"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 	"github.com/mehran9675/sonora/ui/theme"
 )
@@ -33,19 +32,14 @@ type Waveform struct {
 	Playing func() bool
 	// OnSeek is called with the clicked position in [0, 1].
 	OnSeek func(f float32)
-	// Height in dp.
-	Height int
 
 	start time.Time
 }
 
-// Layout implements giode.Element.
-func (w *Waveform) Layout(gtx layout.Context) layout.Dimensions {
-	h := gtx.Dp(56)
-	if w.Height > 0 {
-		h = gtx.Dp(unit.Dp(w.Height))
-	}
-	size := image.Pt(gtx.Constraints.Max.X, h)
+func (w *Waveform) Draw(p *giode.Painter) {
+	gtx := p.Context()
+	size := gtx.Constraints.Max
+	h := size.Y
 	peaks := w.Peaks()
 	busy := w.Busy != nil && w.Busy()
 
@@ -106,5 +100,4 @@ func (w *Waveform) Layout(gtx layout.Context) layout.Dimensions {
 	if busy || (w.Playing != nil && w.Playing()) {
 		gtx.Execute(op.InvalidateCmd{At: now.Add(33 * time.Millisecond)})
 	}
-	return layout.Dimensions{Size: size}
 }

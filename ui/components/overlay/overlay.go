@@ -2,7 +2,7 @@
 // root can lay them out above every page.
 package overlay
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 var layers []giode.Element
 

@@ -2,7 +2,7 @@
 package segmented
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
@@ -27,7 +27,7 @@ func New(opts []Option, selected func() string, onChange func(string)) *Control 
 	c := &Control{opts: opts, selected: selected}
 	for _, o := range opts {
 		o := o
-		seg := giode.Pressable(func(s giode.PressState) giode.Element {
+		seg := segPressable(func(s giode.PressState) giode.Element {
 			on := c.selected() == o.Value
 			bg, fg := "", "theme.muted"
 			switch {
@@ -43,9 +43,8 @@ func New(opts []Option, selected func() string, onChange func(string)) *Control 
 			if on {
 				st.BoxShadow = giode.BoxShadow{Y: 1, Blur: 4, Color: "#00000030"}
 			}
-			return giode.Row(st, giode.Text(tr.T(o.Label), giode.Styles{Color: fg, FontSize: 13, FontWeight: giode.FontWeightMedium,
-				TextAlign: giode.TextAlignCenter, TextOverflow: giode.TextOverflowEllipsis}))
-		}, giode.Styles{FlexGrow: 1}).OnClick(func(giode.ClickEvent) { onChange(o.Value) })
+			return contentRow(st, o, fg)
+		}, func(giode.ClickEvent) { onChange(o.Value) })
 		tr.Bind(func(s string) { seg.Label(s) }, o.Label)
 		c.segs = append(c.segs, seg)
 	}
@@ -58,8 +57,5 @@ func (c *Control) Element() giode.Element {
 	for i, s := range c.segs {
 		els[i] = s
 	}
-	return giode.Row(giode.Styles{
-		Width: -1, Gap: 2, Padding: giode.UniformInset(3), Wrap: giode.WrapNoWrap,
-		Background: "theme.text/0.06", BorderRadius: theme.RadiusSm + 2,
-	}, els...)
+	return controlRow(els)
 }

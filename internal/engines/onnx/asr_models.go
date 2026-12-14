@@ -1,17 +1,13 @@
 package onnx
 
-import (
-	"slices"
-	"strings"
-
-	"github.com/mehran9675/sonora/internal/engines/onnx/sherpa"
-)
+import "github.com/mehran9675/sonora/internal/engines/onnx/sherpa"
 
 // whisperTurbo and whisperLargeV3 also know Cantonese (see
 // supportedLanguage).
 const (
-	whisperTurbo   = "sherpa-onnx-whisper-turbo"
-	whisperLargeV3 = "sherpa-onnx-whisper-large-v3"
+	whisperTurbo     = "sherpa-onnx-whisper-turbo"
+	whisperLargeV3   = "sherpa-onnx-whisper-large-v3"
+	whisperDistilV35 = "sherpa-onnx-whisper-distil-large-v3.5"
 )
 
 // The speech recognition packages. Sizes are downloads; Whisper
@@ -24,6 +20,7 @@ var (
 		{ID: whisperTurbo, Label: "Large v3 Turbo · 809M", Size: "537 MB"},
 		{ID: "sherpa-onnx-whisper-medium", Label: "Medium · 769M", Size: "1.9 GB"},
 		{ID: whisperLargeV3, Label: "Large v3 · 1550M", Size: "1.1 GB"},
+		{ID: whisperDistilV35, Label: "Distil Large v3.5 · English", Size: "504 MB"},
 	}
 	// parakeetModels: v3 knows 25 European languages and finds which
 	// is spoken; v2 is English only, a little more accurate there.
@@ -68,33 +65,4 @@ func init() {
 // transducerFiles are a NeMo transducer's files at a quantization.
 func transducerFiles(quant string) []string {
 	return []string{"encoder." + quant + ".onnx", "decoder." + quant + ".onnx", "joiner." + quant + ".onnx", "tokens.txt"}
-}
-
-// whisperLanguages are the languages Whisper models know; sherpa-onnx
-// ends the process when given any other. Cantonese ("yue") came with
-// Large v3, so only it and Turbo know it.
-var whisperLanguages = strings.Fields(`en zh de es ru ko fr ja pt tr pl ca nl ar sv it id hi fi vi he uk el ms cs ro
-	da hu ta no th ur hr bg lt la mi ml cy sk te fa lv bn sr az sl kn et mk br eu is hy ne mn bs kk sq sw gl mr pa si
-	km sn yo so af oc ka be tg sd gu am yi lo uz fo ht ps tk nn mt sa lb my bo tl mg as tt haw ln ha ba jw su`)
-
-// senseVoiceLanguages are the language hints SenseVoice accepts.
-var senseVoiceLanguages = []string{"zh", "en", "yue", "ja", "ko"}
-
-// supportedLanguage returns lang if model m accepts it as a hint, or ""
-// to have the language detected.
-func supportedLanguage(m model, lang string) string {
-	var known []string
-	switch m.Family {
-	case sherpa.Whisper:
-		known = whisperLanguages
-		if m.ID == whisperTurbo || m.ID == whisperLargeV3 {
-			known = append(known, "yue")
-		}
-	case sherpa.SenseVoice:
-		known = senseVoiceLanguages
-	}
-	if slices.Contains(known, lang) {
-		return lang
-	}
-	return ""
 }

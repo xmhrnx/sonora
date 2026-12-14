@@ -1,0 +1,44 @@
+package logdialog
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func closeButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.muted", Background: "theme.text", Padding: 6, BorderRadius: 8}}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Close} size={16} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func logDialog(d *Dialog) *giode.DialogElement {
+	return <Dialog open={&d.open} content={d.content} style={theme.Dialog()} />
+}
+
+func dialogContentBox() *giode.BoxElement {
+	return <box />
+}
+
+func dialogContentBodyBox() *giode.BoxElement {
+	return <box style={{Width: "fill", Height: 120, Align: "center", Justify: "center"}}>
+		       <text style={theme.Subtle}>{tr.T("Nothing logged yet. Install or use the engine to see its output here.")}</text>
+	       </box>
+}
+
+func dialogContentStack(d *Dialog, body giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", MaxWidth: 720, Gap: 14}}>
+		       <row style={{Width: "fill", Align: "center", Wrap: "nowrap"}}>
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Heading}>{tr.T("{name} · log", "name", d.rt.Manifest().Name)}</text>
+			       </box>
+			       {d.close}
+		       </row>
+		       {body}
+	       </stack>
+}

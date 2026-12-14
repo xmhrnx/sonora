@@ -35,19 +35,6 @@ func (m *Manager) environment() engines.Environment {
 	return engines.Environment{Device: s.Device, HFToken: s.HFToken}
 }
 
-func (m *Manager) manifest(id string) *engines.Manifest {
-	if rt := m.byID[id]; rt != nil {
-		return rt.Manifest()
-	}
-	return &engines.Manifest{}
-}
-
-// withOptions refreshes a stored custom manifest's option definitions
-// from the current template, keeping the user's name.
-func withOptions(stored *engines.Manifest, tmpl func(id, name string) *engines.Manifest) *engines.Manifest {
-	return tmpl(stored.ID, stored.Name)
-}
-
 func initialState(e engines.Engine) State {
 	switch {
 	case e.Installed():

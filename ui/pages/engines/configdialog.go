@@ -1,14 +1,13 @@
 package engines
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/ui/components/optionfield"
 	"github.com/mehran9675/sonora/ui/components/overlay"
 	"github.com/mehran9675/sonora/ui/core"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -23,15 +22,14 @@ type configDialog struct {
 
 func newConfigDialog(c *core.Ctx) *configDialog {
 	d := &configDialog{c: c}
-	d.done = giode.Button("", giode.Styles{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
-		Padding: giode.SymmetricInset(18, 9), BorderRadius: theme.RadiusSm + 2}).OnClick(func() {
+	d.done = configDialogDoneButton(func() {
 		d.open = false
 		if d.rt != nil {
 			c.Manager.LoadVoices(d.rt, true)
 		}
 	})
 	tr.Bind(func(s string) { d.done.Label(s) }, "Done")
-	overlay.Add(giode.Dialog(&d.open, d.content, dialogStyle()))
+	overlay.Add(configureEngineDialog(d))
 	return d
 }
 
@@ -53,12 +51,12 @@ func (d *configDialog) show(rt *manager.Runtime) {
 
 func (d *configDialog) content() giode.Element {
 	if d.rt == nil {
-		return giode.Box(giode.Styles{})
+		return configDialogContentBox()
 	}
-	els := []giode.Element{giode.Text(d.rt.Manifest().Name, giode.Styles{Color: "theme.text", FontSize: 18, FontWeight: giode.FontWeightBold})}
+	els := []giode.Element{configDialogContentText(d)}
 	for _, f := range d.fields {
 		els = append(els, f.Element())
 	}
-	els = append(els, giode.Row(giode.Styles{Width: -1, Justify: giode.JustifyEnd}, d.done))
-	return giode.Stack(giode.Styles{Width: -1, MaxWidth: 520, Gap: 16}, els...)
+	els = append(els, configDialogContentRow(d))
+	return configDialogContentStack(els)
 }

@@ -1,7 +1,7 @@
 package engines
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/internal/manager"
@@ -36,8 +36,7 @@ func (cd *card) actions() giode.Element {
 	if (installed || m.Custom) && !rt.Busy() {
 		right = append(right, cd.remove)
 	}
-	return giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Gap: 6, Wrap: giode.WrapNoWrap},
-		append(append(left, giode.Box(giode.Styles{FlexGrow: 1})), right...)...)
+	return cardActionsRow(left, right)
 }
 
 func metaLine(m *engines.Manifest) string {

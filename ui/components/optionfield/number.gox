@@ -1,0 +1,16 @@
+package optionfield
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func numberSSlider(onChange func(v float32)) *giode.SliderElement {
+	return <Input.Slider
+		       style={{Color: "theme.primary", Background: "theme.text/0.12", BorderColor: "theme.primary"}}
+		       onChange={onChange}
+	       />
+}
+
+func numberBox(n *number) *giode.BoxElement {
+	return <box style={{Width: "fill"}}>{n.s}</box>
+}

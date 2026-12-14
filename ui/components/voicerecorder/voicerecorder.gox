@@ -1,0 +1,36 @@
+package voicerecorder
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func withStartButton(r *Recorder) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.text", Background: "theme.border", BorderColor: "theme.border",
+			       FontSize: 13, Padding: "7 12", BorderRadius: theme.RadiusSm}}
+		       variant={giode.VariantOutlined}
+		       icon={<icons.Icon path={icons.Mic} size={15} color="" />}
+		       onClick={r.begin}
+	       />
+}
+
+func withStopButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{Background: "theme.danger", Color: "#ffffff", FontSize: 13,
+			       Padding: "7 12", BorderRadius: theme.RadiusSm}}
+		       icon={<icons.Solid path={icons.Stop} size={12} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func withCancelButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.muted", Background: "theme.text", Padding: 6, BorderRadius: 8}}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Close} size={14} color="" />}
+		       onClick={onClick}
+	       />
+}

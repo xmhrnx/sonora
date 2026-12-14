@@ -5,13 +5,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/paths"
 	st "github.com/mehran9675/sonora/internal/settings"
 	"github.com/mehran9675/sonora/ui/components/picker"
 	"github.com/mehran9675/sonora/ui/core"
-	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -56,23 +55,21 @@ func (p *Page) recordingControls() {
 		m, _ := strconv.Atoi(minutes())
 		return limitLabel(m), tr.T("Then the recording stops by itself")
 	}, nil, p.limit.Open)
-	p.folder = giode.Input.Text(core.DefaultRecordingsDir(), theme.Field()).
-		OnChange(func(v string) { c.Settings.Update(func(s *st.Settings) { s.RecordDir = strings.TrimSpace(v) }) })
+	p.folder = pageRecordingControlsFolderText(func(v string) { c.Settings.Update(func(s *st.Settings) { s.RecordDir = strings.TrimSpace(v) }) })
 	tr.Bind(func(s string) { p.folder.Label(s) }, "Recordings folder")
 	p.folder.SetText(c.Settings.Get().RecordDir)
 	outline := giode.Styles{Color: "theme.text", Background: "theme.border", BorderColor: "theme.border", FontSize: 13,
 		Padding: giode.SymmetricInset(12, 7), BorderRadius: theme.RadiusSm}
-	p.openFolder = giode.Button("", outline).Variant(giode.VariantOutlined).Icon(icons.Icon(icons.Folder, 14, "")).
-		OnClick(func() {
-			dir := c.RecordingsDir()
-			if err := os.MkdirAll(dir, 0o755); err != nil {
-				c.Error(err)
-				return
-			}
-			c.Error(paths.Open(dir))
-		})
+	p.openFolder = pageRecordingControlsOpenFolderButton(outline, func() {
+		dir := c.RecordingsDir()
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			c.Error(err)
+			return
+		}
+		c.Error(paths.Open(dir))
+	})
 	tr.Bind(func(s string) { p.openFolder.Label(s) }, "Open")
-	p.defaults = giode.Button("", outline).Variant(giode.VariantOutlined).OnClick(func() {
+	p.defaults = pageRecordingControlsDefaultsButton(outline, func() {
 		p.folder.SetText("")
 		c.Settings.Update(func(s *st.Settings) { s.RecordDir = "" })
 	})
@@ -92,10 +89,7 @@ func (p *Page) recordingSection() giode.Element {
 	// the Library.
 	if !core.Mobile {
 		rows = append(rows, p.setting(tr.T("Folder"), tr.T("Where recordings are saved. Leave empty for Sonora's data folder."),
-			giode.Stack(giode.Styles{Width: -1, Gap: 8},
-				giode.Box(giode.Styles{Width: -1}, p.folder),
-				giode.Row(giode.Styles{Gap: 8}, p.openFolder, p.defaults),
-			)))
+			pageRecordingSectionStack(p)))
 	}
 	return section(tr.T("Recording"), tr.T("Voices you record to clone or to transcribe."), rows...)
 }

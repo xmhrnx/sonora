@@ -1,7 +1,7 @@
 package studio
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // syncSlider keeps the speed slider in step with settings changed
@@ -10,5 +10,5 @@ func syncSlider(f *engineForm) giode.Element {
 	if !f.speed.Dragging() {
 		f.speed.SetValue(speedToSlider(f.speedValue()))
 	}
-	return giode.Box(giode.Styles{Width: -1}, f.speed)
+	return syncSliderBox(f)
 }

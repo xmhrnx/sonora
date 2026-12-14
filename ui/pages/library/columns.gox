@@ -1,0 +1,9 @@
+package library
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func columnStack(right int, els []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 10, Padding: giode.Inset{Right: right, Bottom: 12}}}>{...els}</stack>
+}

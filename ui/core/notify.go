@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/ui/tr"
 )

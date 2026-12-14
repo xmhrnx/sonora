@@ -1,14 +1,13 @@
 package engines
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/internal/paths"
 	"github.com/mehran9675/sonora/ui/components/logdialog"
 	"github.com/mehran9675/sonora/ui/core"
-	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -23,7 +22,7 @@ func newCard(c *core.Ctx, rt *manager.Runtime, cfg *configDialog, logs *logdialo
 	ghost := giode.Styles{Color: "theme.muted", Background: "theme.text", FontSize: 13,
 		Padding: giode.SymmetricInset(10, 8), BorderRadius: theme.RadiusSm}
 
-	cd.install = giode.Button("", primary).Icon(icons.Icon(icons.Download, 15, "")).OnClick(func() {
+	cd.install = cardInstallButton(primary, func() {
 		// Engines that are their models download the one the user picks.
 		if len(engines.Models(rt.Engine)) > 0 {
 			cd.choose()
@@ -42,22 +41,21 @@ func newCard(c *core.Ctx, rt *manager.Runtime, cfg *configDialog, logs *logdialo
 	if len(engines.Models(rt.Engine)) > 0 {
 		cd.initChooser(primary, outline, logs)
 	}
-	cd.cancel = giode.Button("", outline).Variant(giode.VariantOutlined).OnClick(func() { c.Manager.Cancel(rt) })
+	cd.cancel = cardCancelButton(outline, func() { c.Manager.Cancel(rt) })
 	tr.Bind(func(s string) { cd.cancel.Label(s) }, "Cancel")
-	cd.use = giode.Button("", primary).Icon(icons.Icon(icons.Sparkles, 15, "")).OnClick(func() {
+	cd.use = cardUseButton(primary, func() {
 		c.UseEngine(m.ID)
 	})
 	use := tr.Msg("Use in Studio")
 	if m.Transcribes() {
-		cd.use = giode.Button("", primary).Icon(icons.Icon(icons.Captions, 15, "")).OnClick(func() {
+		cd.use = transcribeButton(primary, func() {
 			c.UseTranscriber(m.ID)
 		})
 		use = tr.Msg("Transcribe")
 	}
 	tr.Bind(func(s string) { cd.use.Label(s) }, use)
-	cd.logBtn = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.Terminal, 15, "")).
-		OnClick(func() { logs.Show(rt) })
-	cd.remove = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.Trash, 15, "")).OnClick(func() {
+	cd.logBtn = cardLogBtnButton(ghost, func() { logs.Show(rt) })
+	cd.remove = cardRemoveButton(ghost, func() {
 		if m.Custom {
 			c.Manager.RemoveCustom(m.ID)
 			c.Info(tr.T("Removed {engine}", "engine", m.Name))
@@ -71,12 +69,11 @@ func newCard(c *core.Ctx, rt *manager.Runtime, cfg *configDialog, logs *logdialo
 			c.Info(tr.T("{engine} removed", "engine", m.Name))
 		})
 	})
-	cd.configure = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.Sliders, 15, "")).
-		OnClick(func() { cfg.show(rt) })
-	cd.site = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.External, 15, "")).OnClick(func() {
+	cd.configure = cardConfigureButton(ghost, func() { cfg.show(rt) })
+	cd.site = cardSiteButton(ghost, func() {
 		c.Error(paths.Open(m.Homepage))
 	})
-	cd.eject = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.Eject, 15, "")).OnClick(func() {
+	cd.eject = cardEjectButton(ghost, func() {
 		if err := c.Manager.Eject(rt); err != nil {
 			c.Error(err)
 			return

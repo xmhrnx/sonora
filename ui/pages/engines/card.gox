@@ -1,0 +1,57 @@
+package engines
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/engines"
+	"github.com/mehran9675/sonora/internal/manager"
+	"github.com/mehran9675/sonora/ui/components/badge"
+	"github.com/mehran9675/sonora/ui/components/statuspill"
+	"github.com/mehran9675/sonora/ui/format"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func cardHeaderRow(m *engines.Manifest, rt *manager.Runtime) *giode.BoxElement {
+	return <row style={{Width: "fill", Height: 48, Gap: 12, Align: "center", Wrap: "nowrap"}}>
+		       <badge.Engine m={m} size={44} />
+		       <stack style={{FlexGrow: 1, Gap: 4}}>
+			       <text style={{Color: "theme.text", FontSize: 16, FontWeight: giode.FontWeightBold, TextOverflow: "ellipsis"}}>{m.Name}</text>
+			       <row style={{Gap: 8, Align: "center", Wrap: "nowrap"}}>
+				       <statuspill.For rt={rt} />
+				       <text style={{Color: "theme.muted", FontSize: 12, TextOverflow: "ellipsis"}}>{format.Parts(m.Vendor)}</text>
+			       </row>
+		       </stack>
+	       </row>
+}
+
+func modelChooserCard(st giode.Styles, header *giode.BoxElement, cd *card) *giode.BoxElement {
+	return <stack style={st}>
+		       {header}
+		       <fixed height={descHeight + 22 + metaHeight + statusHeight + 3*12}>
+			       <cd.chooser />
+		       </fixed>
+		       <box style={{FlexGrow: 1}} />
+		       <row style={{Width: "fill", Align: "center", Gap: 6, Wrap: "nowrap"}}>
+			       {cd.download}
+			       {cd.back}
+		       </row>
+	       </stack>
+}
+
+func engineDetails(st giode.Styles, header *giode.BoxElement, m *engines.Manifest, tags []giode.Element, cd *card) *giode.BoxElement {
+	return <stack style={st}>
+		       {header}
+		       <fixed height={descHeight}>
+			       <text style={{Color: "theme.secondary", FontSize: 13, LineHeight: 19, MaxLines: 3, TextOverflow: "ellipsis"}}>{tr.T(m.Description)}</text>
+		       </fixed>
+		       <row style={{Width: "fill", Height: 22, Gap: 6, Wrap: "nowrap", Overflow: "hidden"}}>{...tags}</row>
+		       <fixed height={metaHeight}>
+			       <text style={{Color: "theme.muted", FontSize: 12, LineHeight: 16, MaxLines: 2, TextOverflow: "ellipsis"}}>{metaLine(m)}</text>
+		       </fixed>
+		       <fixed height={statusHeight}>
+			       <cd.status />
+		       </fixed>
+		       <box style={{FlexGrow: 1}} />
+		       <cd.actions />
+	       </stack>
+}

@@ -1,0 +1,29 @@
+package enginestatus
+
+import (
+	"time"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/manager"
+	"github.com/mehran9675/sonora/ui/components/progressbar"
+	"github.com/mehran9675/sonora/ui/format"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+// Running shows elapsed time and, when available, progress.
+func Running(job *manager.Job) giode.Element {
+	return <stack style={{Width: "fill", Gap: 8}}>
+		       <visible if={job.Runtime.Progress >= 0}>
+			       <progressbar.New v={job.Runtime.Progress} />
+		       </visible>
+		       <row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap"}}>
+			       <Spinner style={{Width: 14, Height: 14, Color: "theme.primary"}} />
+			       <box style={{FlexGrow: 1}}>
+				       <text style={{Color: "theme.muted", FontSize: 12, TextOverflow: "ellipsis"}}>{tr.T(job.Runtime.Status)}</text>
+			       </box>
+			       <text style={{Color: "theme.muted", FontSize: 12, FontFamily: theme.Mono}}>{format.Clock(time.Since(job.Started))}</text>
+		       </row>
+	       </stack>
+}

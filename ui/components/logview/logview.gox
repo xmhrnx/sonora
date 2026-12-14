@@ -1,0 +1,29 @@
+package logview
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func logviewText(l string) *giode.TextElement {
+	return <text style={theme.MonoText}>{l}</text>
+}
+
+func contentStack(rows []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 2, Padding: 12}}>{...rows}</stack>
+}
+
+func contentScroll(content func() giode.Element) *giode.ScrollElement {
+	return <Scroll content={content} style={theme.Scrolling(6)} />
+}
+
+func viewBox(height int, v *View) *giode.BoxElement {
+	return <box style={{
+		       Width: "fill", Height: properties.Height(height), Background: "theme.background", BorderRadius: theme.RadiusSm + 2,
+		       BorderWidth: 1, BorderColor: "theme.border", Overflow: "hidden",
+	       }}>
+		       {v.scroll}
+	       </box>
+}

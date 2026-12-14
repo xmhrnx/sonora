@@ -1,0 +1,28 @@
+package segmented
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func contentRow(st giode.Styles, o Option, fg string) *giode.BoxElement {
+	return <row style={st}>
+		       <text style={{Color: fg, FontSize: 13, FontWeight: giode.FontWeightMedium,
+			       TextAlign: "center", TextOverflow: "ellipsis"}}>{tr.T(o.Label)}</text>
+	       </row>
+}
+
+func segPressable(content func(s giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} style={{FlexGrow: 1}} onClick={onClick} />
+}
+
+func controlRow(els []giode.Element) *giode.BoxElement {
+	return <row style={{
+		       Width: "fill", Gap: 2, Padding: 3, Wrap: "nowrap",
+		       Background: "theme.text/0.06", BorderRadius: theme.RadiusSm + 2,
+	       }}>
+		       {...els}
+	       </row>
+}

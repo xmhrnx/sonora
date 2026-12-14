@@ -5,13 +5,12 @@ package library
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	lib "github.com/mehran9675/sonora/internal/library"
 	"github.com/mehran9675/sonora/ui/components/emptystate"
-	"github.com/mehran9675/sonora/ui/components/pagehead"
 	"github.com/mehran9675/sonora/ui/components/playerbar"
 	"github.com/mehran9675/sonora/ui/components/segmented"
 	"github.com/mehran9675/sonora/ui/core"
@@ -44,13 +43,11 @@ func New(c *core.Ctx) *Page {
 		func() string { return p.tab }, func(v string) { p.tab = v; p.recordings.refresh() })
 	field := theme.Field()
 	field.Width = 280
-	p.search = giode.Input.Text("", field)
+	p.search = searchText(field)
 	tr.Bind(func(s string) { p.search.Placeholder(s) }, "Search…")
-	p.scroll = giode.Scroll(p.list, theme.Scrolling(6))
+	p.scroll = contentScroll(p)
 	p.player = playerbar.New(c)
-	p.studio = giode.Button("", giode.Styles{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
-		Padding: giode.SymmetricInset(16, 9), BorderRadius: theme.RadiusSm + 2}).
-		Icon(icons.Icon(icons.Sparkles, 15, "")).OnClick(func() { c.Go(core.PageStudio) })
+	p.studio = studioButton(func() { c.Go(core.PageStudio) })
 	tr.Bind(func(s string) { p.studio.Label(s) }, "Open Studio")
 	return p
 }
@@ -118,10 +115,5 @@ func (p *Page) Element() giode.Element {
 		field.Width = -1
 	}
 	p.search.Styles(field)
-	return giode.Stack(giode.Styles{Width: -1, Height: -1, Gap: 20, Padding: giode.UniformInset(core.Gutter())},
-		pagehead.Head(giode.Compact(), tr.T("Library"), tr.T("Your generated audio and recordings, newest first."), p.search),
-		giode.Box(giode.Styles{Width: -1, MaxWidth: 420}, p.tabs.Element()),
-		giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, p.scroll),
-		p.player.Element(),
-	)
+	return pageStack(p)
 }

@@ -5,30 +5,7 @@ package badge
 import (
 	"strings"
 	"unicode"
-
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles/properties"
-
-	"github.com/mehran9675/sonora/internal/engines"
-	"github.com/mehran9675/sonora/ui/theme"
 )
-
-// Engine returns the avatar of m at size dp.
-func Engine(m *engines.Manifest, size int) giode.Element {
-	return giode.Box(giode.Styles{
-		Width:              properties.Width(size),
-		Height:             properties.Height(size),
-		BorderRadius:       properties.BorderRadius(size * 3 / 10),
-		BackgroundGradient: theme.Gradient(135, m.Accent),
-		Align:              giode.AlignCenter,
-		Justify:            giode.JustifyCenter,
-		BoxShadow:          giode.BoxShadow{Y: 4, Blur: 12, Color: "#00000033"},
-	}, giode.Text(Initials(m.Name), giode.Styles{
-		Color:      "#ffffff",
-		FontSize:   properties.FontSize(float32(size) * 0.36),
-		FontWeight: giode.FontWeightExtraBold,
-	}))
-}
 
 // Initials returns up to two letters standing for name.
 func Initials(name string) string {

@@ -1,0 +1,16 @@
+package statuspill
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+// Pill is a dot plus label in color.
+func Pill(label, color string) giode.Element {
+	return <row style={{
+		       Gap: 6, Align: "center", Wrap: "nowrap",
+		       Background: color + "/0.12", BorderRadius: 99, Padding: "4 10",
+	       }}>
+		       <box style={{Width: 7, Height: 7, BorderRadius: 99, Background: color}} />
+		       <text style={{Color: color, FontSize: 12, FontWeight: giode.FontWeightBold}}>{label}</text>
+	       </row>
+}

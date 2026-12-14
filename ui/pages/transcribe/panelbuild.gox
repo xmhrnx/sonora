@@ -1,0 +1,63 @@
+package transcribe
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func panelInstallButton(primary giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={primary} icon={<icons.Icon path={icons.Download} size={15} color="" />} onClick={onClick} />
+}
+
+func panelManageButton(outline giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={outline} variant={giode.VariantOutlined} onClick={onClick} />
+}
+
+func panelPickButton(outline giode.Styles, v *panel) *giode.ButtonElement {
+	return <button
+		       style={outline}
+		       variant={giode.VariantOutlined}
+		       icon={<icons.Icon path={icons.Upload} size={15} color="" />}
+		       onClick={v.pickFile}
+	       />
+}
+
+func panelClearButton(p *Page) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.muted", Background: "theme.text", Padding: 5, BorderRadius: 8}}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Close} size={14} color="" />}
+		       onClick={p.dropSource}
+	       />
+}
+
+func panelContentBox(bg string, icon giode.Element) *giode.BoxElement {
+	return <box style={{Width: 28, Height: 28, BorderRadius: 99, Background: bg,
+		       Align: "center", Justify: "center"}}>
+		       {icon}
+	       </box>
+}
+
+func panelPlayPressable(content func(s giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} onClick={onClick} />
+}
+
+func panelRunButton(p *Page) *giode.ButtonElement {
+	return <button onClick={p.start} />
+}
+
+func panelEjectButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.muted", Background: "theme.text", FontSize: 12,
+			       Padding: "4 8", BorderRadius: theme.RadiusSm}}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Eject} size={13} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func panelScroll(v *panel) *giode.ScrollElement {
+	return <Scroll content={v.content} style={theme.Scrolling(5)} />
+}

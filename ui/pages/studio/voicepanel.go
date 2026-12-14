@@ -1,10 +1,8 @@
 package studio
 
 import (
-	"fmt"
-
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/ui/components/badge"
@@ -13,7 +11,6 @@ import (
 	"github.com/mehran9675/sonora/ui/components/statuspill"
 	"github.com/mehran9675/sonora/ui/core"
 	"github.com/mehran9675/sonora/ui/format"
-	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
@@ -38,9 +35,7 @@ func newVoicePanel(p *Page) *voicePanel {
 		label, _ := statuspill.Describe(v.rt)
 		return v.rt.Manifest().Name, format.Join(format.Parts(v.rt.Manifest().Vendor), tr.T(label))
 	}, func() giode.Element { return badge.Engine(v.rt.Manifest(), 32) }, p.engines.Open)
-	v.install = giode.Button("", giode.Styles{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
-		Padding: giode.SymmetricInset(14, 8), BorderRadius: theme.RadiusSm}).
-		Icon(icons.Icon(icons.Download, 15, "")).OnClick(func() {
+	v.install = voicePanelInstallButton(func() {
 		rt := v.rt
 		done := func(err error) {
 			if err == nil {
@@ -53,15 +48,11 @@ func newVoicePanel(p *Page) *voicePanel {
 		c.Setup(rt, done)
 	})
 	// callout sets Install's text every frame (core.SetupLabel).
-	v.manage = giode.Button("", giode.Styles{Color: "theme.text", Background: "theme.border", BorderColor: "theme.border",
-		FontSize: 13, Padding: giode.SymmetricInset(14, 8), BorderRadius: theme.RadiusSm}).
-		Variant(giode.VariantOutlined).OnClick(func() { c.Go(core.PageEngines) })
+	v.manage = voicePanelManageButton(func() { c.Go(core.PageEngines) })
 	tr.Bind(func(s string) { v.manage.Label(s) }, "Open Engines")
 	// footer sets Generate's text every frame.
-	v.generate = giode.Button("", giode.Styles{}).OnClick(p.toggleGenerate)
-	v.eject = giode.Button("", giode.Styles{Color: "theme.muted", Background: "theme.text", FontSize: 12,
-		Padding: giode.SymmetricInset(8, 4), BorderRadius: theme.RadiusSm}).Variant(giode.VariantGhost).
-		Icon(icons.Icon(icons.Eject, 13, "")).OnClick(func() {
+	v.generate = voicePanelGenerateButton(p)
+	v.eject = voicePanelEjectButton(func() {
 		rt := v.rt
 		if err := c.Manager.Eject(rt); err != nil {
 			c.Error(err)
@@ -70,7 +61,7 @@ func newVoicePanel(p *Page) *voicePanel {
 		c.Info(tr.T("{name} unloaded — memory freed", "name", rt.Manifest().Name))
 	})
 	tr.Bind(func(s string) { v.eject.Label(s) }, "Eject")
-	v.scroll = giode.Scroll(v.content, theme.Scrolling(5))
+	v.scroll = voiceScroll(v)
 	return v
 }
 
@@ -79,11 +70,7 @@ func (v *voicePanel) element(rt *manager.Runtime) giode.Element {
 	card := theme.Card()
 	card.Width, card.Height, card.Gap = 340, -1, 0
 	card.Padding = giode.UniformInset(0)
-	return giode.Stack(card,
-		giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, v.scroll),
-		giode.Divider(giode.Styles{Color: "theme.border"}),
-		v.footer(),
-	)
+	return voicePanelStack(card, v)
 }
 
 // compactElement is the same panel for the phone layout: full width,
@@ -93,7 +80,7 @@ func (v *voicePanel) compactElement(rt *manager.Runtime) giode.Element {
 	card := theme.Card()
 	card.Width, card.Gap = -1, 0
 	card.Padding = giode.UniformInset(0)
-	return giode.Stack(card, v.content(), giode.Divider(giode.Styles{Color: "theme.border"}), v.footer())
+	return voicePanelCompactStack(card, v)
 }
 
 func (v *voicePanel) content() giode.Element {
@@ -107,22 +94,17 @@ func (v *voicePanel) content() giode.Element {
 	// The script card shows the hint on wide screens; a phone shows it
 	// here.
 	if giode.Compact() && m.Hint != "" && rt.State != manager.StateUnavailable {
-		els = append(els, giode.Text(tr.T(m.Hint), giode.Styles{Color: "theme.muted", FontSize: 12, LineHeight: 17}))
+		els = append(els, voicePanelContentText(m))
 	}
 	ready := rt.State == manager.StateReady || rt.State == manager.StateWorking
 	if ready {
 		els = append(els, group.New(tr.T("Voice"), voiceChoice(v.p.cloner, f)))
 		if m.Speed {
-			els = append(els, giode.Stack(giode.Styles{Width: -1, Gap: 8},
-				giode.Row(giode.Styles{Width: -1, Wrap: giode.WrapNoWrap},
-					giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(tr.T("Speed"), theme.Overline)),
-					giode.Text(fmt.Sprintf("%.2f×", f.speedValue()), giode.Styles{Color: "theme.text", FontSize: 12, FontWeight: giode.FontWeightBold})),
-				syncSlider(f),
-			))
+			els = append(els, speedControl(f))
 		}
 		for _, fl := range f.fields {
 			els = append(els, fl.Element())
 		}
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 22, Padding: giode.UniformInset(20)}, els...)
+	return voiceSettings(els)
 }

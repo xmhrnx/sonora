@@ -181,6 +181,108 @@
       "name": "Huayan",
       "group": "Chinese",
       "description": "Medium quality"
+    },
+    {
+      "id": "eu_ES-antton-medium",
+      "name": "Antton",
+      "group": "Basque",
+      "description": "Medium quality"
+    },
+    {
+      "id": "eu_ES-maider-medium",
+      "name": "Maider",
+      "group": "Basque",
+      "description": "Medium quality"
+    },
+    {
+      "id": "lt_LT-ingute-medium",
+      "name": "Ingutė",
+      "group": "Lithuanian",
+      "description": "Medium quality"
+    },
+    {
+      "id": "lt_LT-reginute1-medium",
+      "name": "Reginutė",
+      "group": "Lithuanian",
+      "description": "Medium quality"
+    },
+    {
+      "id": "sq_AL-edon-medium",
+      "name": "Edon",
+      "group": "Albanian",
+      "description": "Medium quality"
+    },
+    {
+      "id": "ku_TR-berfin_renas-medium",
+      "name": "Berfin Renas",
+      "group": "Kurdish",
+      "description": "Medium quality"
+    },
+    {
+      "id": "kk_KZ-iseke-x_low",
+      "name": "Iseke",
+      "group": "Kazakh",
+      "description": "Low quality"
+    },
+    {
+      "id": "kk_KZ-raya-x_low",
+      "name": "Raya",
+      "group": "Kazakh",
+      "description": "Low quality"
+    },
+    {
+      "id": "hi_IN-priyamvada-medium",
+      "name": "Priyamvada",
+      "group": "Hindi",
+      "description": "Medium quality"
+    },
+    {
+      "id": "hi_IN-rohan-medium",
+      "name": "Rohan",
+      "group": "Hindi",
+      "description": "Medium quality"
+    },
+    {
+      "id": "ml_IN-arjun-medium",
+      "name": "Arjun",
+      "group": "Malayalam",
+      "description": "Medium quality"
+    },
+    {
+      "id": "ml_IN-meera-medium",
+      "name": "Meera",
+      "group": "Malayalam",
+      "description": "Medium quality"
+    },
+    {
+      "id": "ne_NP-chitwan-medium",
+      "name": "Chitwan",
+      "group": "Nepali",
+      "description": "Medium quality"
+    },
+    {
+      "id": "ne_NP-google-medium",
+      "name": "Google",
+      "group": "Nepali",
+      "description": "Medium quality"
+    },
+    {
+      "id": "ur_PK-fasih-medium",
+      "name": "Fasih",
+      "group": "Urdu",
+      "description": "Medium quality"
+    },
+    {
+      "id": "id_ID-news_tts-medium",
+      "name": "News TTS",
+      "group": "Indonesian",
+      "description": "Medium quality"
+    },
+    {
+      "id": "sw_CD-lanfrica-medium",
+      "name": "Lanfrica",
+      "group": "Swahili",
+      "description": "Medium quality"
     }
   ],
   "options": [

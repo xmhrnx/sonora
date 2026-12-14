@@ -1,0 +1,21 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+)
+
+func engineFormVoiceTriggerBox() *giode.BoxElement {
+	return <box style={{Width: 30, Height: 30, BorderRadius: 99, Background: "theme.primary/0.15",
+		       Align: "center", Justify: "center"}}>
+		       <icons.Icon path={icons.Mic} size={15} color={"theme.primary"} />
+	       </box>
+}
+
+func engineFormSpeedSlider(onChange func(v float32)) *giode.SliderElement {
+	return <Input.Slider
+		       style={{Color: "theme.primary", Background: "theme.text/0.12", BorderColor: "theme.primary"}}
+		       onChange={onChange}
+	       />
+}

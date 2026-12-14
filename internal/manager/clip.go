@@ -34,25 +34,18 @@ func (m *Manager) TranscribeClip(rt *Runtime, path string, done func(text string
 	rt.State, rt.Err, rt.Progress, rt.Status = StateWorking, "", -1, "Reading the audio…"
 	m.TranscribeJob = &Job{Runtime: rt, Started: time.Now()}
 	sink := m.sink(rt)
+	opts := m.values(man)
 	go func() {
-		text, err := m.transcribeClip(ctx, tr, man, path, sink.Log)
-		m.post(func() {
-			rt.cancel, m.TranscribeJob = nil, nil
-			rt.State, rt.Progress = StateReady, -1
-			switch {
-			case errors.Is(err, context.Canceled):
-				rt.Status = "Stopped"
-			case err != nil:
-				rt.Err, rt.Status = err.Error(), "Transcription failed"
-			default:
-				rt.Status = "Done"
-			}
+		text, err := transcribeClip(ctx, tr, opts, path, sink.Log)
+		sink.finish(func() {
+			m.TranscribeJob = nil
+			rt.finishJob(err, "Transcription failed")
 			done(text, err)
 		})
 	}()
 }
 
-func (m *Manager) transcribeClip(ctx context.Context, tr engines.Transcriber, man *engines.Manifest, path string,
+func transcribeClip(ctx context.Context, tr engines.Transcriber, opts engines.Values, path string,
 	log engines.Logger) (string, error) {
 	log("Reading the audio…")
 	clip, err := decode.File(path, decode.SpeechRate)
@@ -64,7 +57,7 @@ func (m *Manager) transcribeClip(ctx context.Context, tr engines.Transcriber, ma
 		return "", err
 	}
 	defer os.Remove(input)
-	res, err := tr.Transcribe(ctx, engines.TranscribeRequest{Audio: input, Options: m.values(man)}, log)
+	res, err := tr.Transcribe(ctx, engines.TranscribeRequest{Audio: input, Options: opts}, log)
 	if err != nil {
 		return "", explain(err)
 	}

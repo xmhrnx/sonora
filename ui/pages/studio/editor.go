@@ -5,10 +5,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/ui/components/chip"
@@ -43,10 +43,7 @@ const expandedMargin = 150
 
 func newEditor(c *core.Ctx) *editor {
 	e := &editor{}
-	e.in = giode.Input.Text("", giode.Styles{
-		BorderColor: "transparent", Padding: giode.UniformInset(0), Color: "theme.text", FontSize: 17, Width: -1,
-		Height: -1, // fill the card so a tap anywhere in it starts typing
-	}).Multiline(true).OnChange(func(text string) {
+	e.in = editorInText(func(text string) {
 		e.mu.Lock()
 		e.draft = text
 		e.mu.Unlock()
@@ -57,17 +54,13 @@ func newEditor(c *core.Ctx) *editor {
 	e.in.SetText(e.draft)
 	// element sets the buttons' text every frame.
 	ghost := giode.Styles{Color: "theme.muted", Background: "theme.text", FontSize: 13, Padding: giode.SymmetricInset(10, 6), BorderRadius: 8}
-	e.sample = giode.Button("", ghost).Variant(giode.VariantGhost).
-		Icon(icons.Icon(icons.Sparkles, 15, "")).OnClick(func() {
+	e.sample = editorSampleButton(ghost, func() {
 		e.in.ChangeText(samples[e.next%len(samples)])
 		e.next++
 	})
-	e.clear = giode.Button("", ghost).Variant(giode.VariantGhost).
-		Icon(icons.Icon(icons.Trash, 15, "")).OnClick(func() { e.in.ChangeText("") })
-	e.expand = giode.Button("", ghost).Variant(giode.VariantGhost).
-		Icon(icons.Icon(icons.Expand, 15, "")).OnClick(func() { e.expanded = !e.expanded })
-	e.open = giode.Button("", ghost).Variant(giode.VariantGhost).
-		Icon(icons.Icon(icons.FileText, 15, "")).OnClick(func() { e.openFile(c) })
+	e.clear = editorClearButton(ghost, func() { e.in.ChangeText("") })
+	e.expand = editorExpandButton(ghost, func() { e.expanded = !e.expanded })
+	e.open = editorOpenButton(ghost, func() { e.openFile(c) })
 	return e
 }
 
@@ -90,7 +83,7 @@ func (e *editor) element(rt *manager.Runtime, height int) giode.Element {
 	secs := float64(words) / 2.6
 	stats := tr.N("{n} characters", len([]rune(text))) + " · " + tr.N("{n} words", words) + " · ≈ " +
 		format.Clock(time.Duration(secs*float64(time.Second)))
-	footer := []giode.Element{giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(stats, theme.Caption))}
+	footer := []giode.Element{editorFooterBox(stats)}
 	// On a phone the hint shows in the voice panel instead: beside the
 	// stats it squeezes them, and the text field, to nothing.
 	if hint := rt.Manifest().Hint; hint != "" && rt.State != manager.StateUnavailable && height == 0 {
@@ -98,7 +91,7 @@ func (e *editor) element(rt *manager.Runtime, height int) giode.Element {
 	}
 	card := theme.Card()
 	card.FlexGrow, card.Width, card.Gap = 1, -1, 12
-	header := []giode.Element{giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(tr.T("Script"), theme.Heading)), e.open, e.sample, e.clear}
+	header := []giode.Element{editorHeaderBox(), e.open, e.sample, e.clear}
 	if height > 0 {
 		if e.expanded {
 			// Fill the screen below the tab bar and page padding; Back
@@ -124,10 +117,5 @@ func (e *editor) element(rt *manager.Runtime, height int) giode.Element {
 		e.sample.Label(tr.T("Try a sample"))
 		e.clear.Label(tr.T("Clear"))
 	}
-	return giode.Stack(card,
-		giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap, Gap: 4}, header...),
-		giode.Box(giode.Styles{Width: -1, FlexGrow: 1, Padding: giode.Inset{Right: 8}, Overflow: giode.OverflowHidden}, e.in),
-		giode.Divider(giode.Styles{Color: "theme.border"}),
-		giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Gap: 8, Wrap: giode.WrapNoWrap}, footer...),
-	)
+	return editorStack(card, header, e, footer)
 }

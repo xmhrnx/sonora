@@ -4,8 +4,8 @@
 package engines
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/internal/manager"
@@ -13,8 +13,6 @@ import (
 	"github.com/mehran9675/sonora/ui/components/pagehead"
 	"github.com/mehran9675/sonora/ui/components/segmented"
 	"github.com/mehran9675/sonora/ui/core"
-	"github.com/mehran9675/sonora/ui/icons"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -37,11 +35,9 @@ func New(c *core.Ctx) *Page {
 	p.adder = newAddDialog(c)
 	p.config = newConfigDialog(c)
 	p.logs = logdialog.New()
-	p.add = giode.Button("", giode.Styles{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
-		Padding: giode.SymmetricInset(14, 9), BorderRadius: theme.RadiusSm + 2}).
-		Icon(icons.Icon(icons.Plus, 16, "")).OnClick(p.adder.show)
+	p.add = addButton(p)
 	tr.Bind(func(s string) { p.add.Label(s) }, "Add engine")
-	p.scroll = giode.Scroll(p.content, theme.Scrolling(6))
+	p.scroll = contentScroll(p)
 	p.tabs = segmented.New([]segmented.Option{
 		{Value: string(engines.TaskSpeak), Label: tr.Msg("Text to speech")},
 		{Value: string(engines.TaskTranscribe), Label: tr.Msg("Speech to text")},
@@ -89,7 +85,7 @@ func (p *Page) content() giode.Element {
 	}
 	els := []giode.Element{
 		pagehead.Head(giode.Compact(), tr.T("Engines"), subtitle, p.add),
-		giode.Box(giode.Styles{Width: -1, MaxWidth: 420}, p.tabs.Element()),
+		pageContentBox(p),
 	}
 	if len(ready) > 0 {
 		els = append(els, group(tr.T("Installed"), ready))
@@ -97,10 +93,5 @@ func (p *Page) content() giode.Element {
 	if len(rest) > 0 {
 		els = append(els, group(tr.T("Available"), rest))
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 26, Padding: giode.UniformInset(core.Gutter())}, els...)
-}
-
-// Element lays out the page.
-func (p *Page) Element() giode.Element {
-	return giode.Box(giode.Styles{Width: -1, Height: -1}, p.scroll)
+	return pageContentStack(els)
 }

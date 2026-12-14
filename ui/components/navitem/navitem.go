@@ -3,12 +3,9 @@
 package navitem
 
 import (
-	"cmp"
-
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/ui/icons"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -24,7 +21,7 @@ type Item struct {
 // label is English (tr.Msg); it shows in the current language.
 func New(icon, label string, active func() bool, badge func() string, onClick func()) *Item {
 	it := &Item{}
-	it.p = giode.Pressable(func(s giode.PressState) giode.Element {
+	it.p = pressTarget(func(s giode.PressState) giode.Element {
 		on := active()
 		bg, fg := "", "theme.muted"
 		switch {
@@ -40,29 +37,19 @@ func New(icon, label string, active func() bool, badge func() string, onClick fu
 		if it.compact {
 			// A bottom-bar tab: icon over a short label, no badge.
 			// Six tabs share a phone's width: the label keeps to one line.
-			return giode.Stack(giode.Styles{
-				Width: -1, Gap: 4, Align: giode.AlignCenter, Padding: giode.SymmetricInset(2, 8),
-				BorderRadius: theme.RadiusSm + 2, Background: bg,
-			}, icons.Icon(icon, 20, iconColor), giode.Text(tr.T(cmp.Or(it.tab, label)), giode.Styles{Color: fg, FontSize: 10, FontWeight: giode.FontWeightMedium,
-				MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis}))
+			return contentStack(bg, icon, iconColor, it, label, fg)
 		}
 		row := []giode.Element{
 			icons.Icon(icon, 18, iconColor),
-			giode.Box(giode.Styles{FlexGrow: 1},
-				giode.Text(tr.T(label), giode.Styles{Color: fg, FontSize: 14, FontWeight: giode.FontWeightMedium})),
+			rowBox(label, fg),
 		}
 		if badge != nil {
 			if b := badge(); b != "" {
-				row = append(row, giode.Box(giode.Styles{
-					Background: "theme.text/0.08", BorderRadius: 99, Padding: giode.SymmetricInset(7, 1),
-				}, giode.Text(b, giode.Styles{Color: "theme.muted", FontSize: 11, FontWeight: giode.FontWeightBold})))
+				row = append(row, navBadge(b))
 			}
 		}
-		return giode.Row(giode.Styles{
-			Width: -1, Gap: 12, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap,
-			Padding: giode.SymmetricInset(12, 10), BorderRadius: theme.RadiusSm + 2, Background: bg,
-		}, row...)
-	}).OnClick(func(giode.ClickEvent) { onClick() })
+		return contentRow(bg, row)
+	}, func(giode.ClickEvent) { onClick() })
 	tr.Bind(func(s string) { it.p.Label(s) }, label)
 	return it
 }
@@ -83,5 +70,5 @@ func (it *Item) Element() giode.Element {
 // Tab returns the item as an equal-width bottom-bar tab.
 func (it *Item) Tab() giode.Element {
 	it.compact = true
-	return giode.Box(giode.Styles{FlexGrow: 1}, it.p)
+	return itemTabBox(it)
 }

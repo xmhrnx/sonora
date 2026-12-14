@@ -1,0 +1,27 @@
+package chip
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+// Chip is a neutral pill.
+func Chip(text string) giode.Element {
+	return <box style={{
+		       Background:   "theme.text/0.06",
+		       BorderRadius: 99,
+		       Padding:      "3 9",
+	       }}>
+		       <text style={{Color: "theme.secondary", FontSize: 11, FontWeight: giode.FontWeightMedium}}>{text}</text>
+	       </box>
+}
+
+// Accent is a pill tinted with a theme color token ("theme.success").
+func Accent(text, color string) giode.Element {
+	return <box style={{
+		       Background:   color + "/0.14",
+		       BorderRadius: 99,
+		       Padding:      "3 9",
+	       }}>
+		       <text style={{Color: color, FontSize: 11, FontWeight: giode.FontWeightBold}}>{text}</text>
+	       </box>
+}

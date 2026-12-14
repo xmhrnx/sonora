@@ -5,7 +5,6 @@ import (
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/ui/components/optionfield"
 	"github.com/mehran9675/sonora/ui/format"
-
 	"github.com/mehran9675/sonora/ui/tr"
 )
 

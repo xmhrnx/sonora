@@ -5,14 +5,13 @@ import (
 	"compress/bzip2"
 	"context"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"path"
 	"path/filepath"
-	"strings"
 
 	"github.com/mehran9675/sonora/internal/engines"
+	"github.com/mehran9675/sonora/internal/engines/onnx/modelstore"
 )
 
 // extraPath is where a model's extra file from url is kept.
@@ -31,7 +30,7 @@ func fetchExtra(ctx context.Context, dir, url string, log engines.Logger) error 
 	defer resp.Body.Close()
 	tmp := dst + ".partial"
 	body := &progressReader{r: resp.Body, total: resp.ContentLength, label: "Downloading " + path.Base(url), log: log}
-	if err := writeFile(tmp, body); err != nil {
+	if err := modelstore.WriteFile(tmp, body); err != nil {
 		os.Remove(tmp)
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -63,6 +62,9 @@ func get(ctx context.Context, url string) (*http.Response, error) {
 // to a temporary folder that is renamed when complete, so an
 // interrupted download never looks installed.
 func fetch(ctx context.Context, dir string, m model, log engines.Logger) (string, error) {
+	if !filepath.IsLocal(m.ID) || filepath.Base(m.ID) != m.ID || m.ID == "." {
+		return "", fmt.Errorf("invalid model name %q", m.ID)
+	}
 	for _, url := range m.Extra {
 		if err := fetchExtra(ctx, dir, url, log); err != nil {
 			return "", err
@@ -72,102 +74,59 @@ func fetch(ctx context.Context, dir string, m model, log engines.Logger) (string
 	if _, err := os.Stat(dst); err == nil {
 		return dst, nil
 	}
-	if m.Repo != "" {
-		return fetchFiles(ctx, dst, m, log)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
 	}
-	tmp := dst + ".partial"
-	os.RemoveAll(tmp)
-	resp, err := get(ctx, m.url())
+	tmp, err := os.MkdirTemp(dir, ".partial-")
 	if err != nil {
 		return "", err
+	}
+	defer os.RemoveAll(tmp)
+	if m.Repo != "" {
+		err = fetchFiles(ctx, tmp, m, log)
+	} else {
+		err = fetchArchive(ctx, tmp, m, log)
+	}
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
+	if err != nil {
+		return "", err
+	}
+	if err := os.Rename(tmp, dst); err != nil {
+		return "", err
+	}
+	log(m.Label + " is ready.")
+	return dst, nil
+}
+
+func fetchArchive(ctx context.Context, tmp string, m model, log engines.Logger) error {
+	resp, err := get(ctx, m.url())
+	if err != nil {
+		return err
 	}
 	defer resp.Body.Close()
 	body := &progressReader{r: resp.Body, total: resp.ContentLength, label: "Downloading " + m.Label, log: log}
-	// Download and unpack in one pass; the bzip2 stream is decoded as it
-	// arrives.
 	tr := tar.NewReader(bzip2.NewReader(body))
-	for {
-		h, err := tr.Next()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			os.RemoveAll(tmp)
-			if ctx.Err() != nil {
-				return "", ctx.Err()
-			}
-			return "", fmt.Errorf("unpack %s: %w", m.ID, err)
-		}
-		// Archives hold <id>/...; drop that top folder.
-		_, rest, ok := strings.Cut(filepath.ToSlash(h.Name), "/")
-		if !ok || rest == "" || !m.keep(rest) {
-			continue
-		}
-		out := filepath.Join(tmp, filepath.FromSlash(rest))
-		if !strings.HasPrefix(out, tmp+string(os.PathSeparator)) {
-			continue // outside the folder
-		}
-		switch h.Typeflag {
-		case tar.TypeDir:
-			err = os.MkdirAll(out, 0o755)
-		case tar.TypeReg:
-			err = writeFile(out, tr)
-		}
-		if err != nil {
-			os.RemoveAll(tmp)
-			return "", err
-		}
+	if err := modelstore.Unpack(tmp, tr, m.keep); err != nil {
+		return fmt.Errorf("unpack %s: %w", m.ID, err)
 	}
-	if err := os.Rename(tmp, dst); err != nil {
-		os.RemoveAll(tmp)
-		return "", err
-	}
-	log(m.Label + " is ready.")
-	return dst, nil
+	return nil
 }
 
-func writeFile(path string, r io.Reader) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(f, r); err != nil {
-		f.Close()
-		return err
-	}
-	return f.Close()
-}
-
-// fetchFiles downloads a package published as separate files (see
-// model.Repo) into dst, through a temporary folder renamed when every
-// file is there.
-func fetchFiles(ctx context.Context, dst string, m model, log engines.Logger) (string, error) {
-	tmp := dst + ".partial"
-	os.RemoveAll(tmp)
+// fetchFiles downloads a package published as separate files.
+func fetchFiles(ctx context.Context, tmp string, m model, log engines.Logger) error {
 	for i, file := range m.Files {
 		resp, err := get(ctx, m.fileURL(file))
 		if err != nil {
-			os.RemoveAll(tmp)
-			return "", err
+			return err
 		}
 		label := fmt.Sprintf("Downloading %s (%d of %d)", m.Label, i+1, len(m.Files))
-		err = writeFile(filepath.Join(tmp, file), &progressReader{r: resp.Body, total: resp.ContentLength, label: label, log: log})
+		err = modelstore.WriteFile(filepath.Join(tmp, file), &progressReader{r: resp.Body, total: resp.ContentLength, label: label, log: log})
 		resp.Body.Close()
 		if err != nil {
-			os.RemoveAll(tmp)
-			if ctx.Err() != nil {
-				return "", ctx.Err()
-			}
-			return "", err
+			return err
 		}
 	}
-	if err := os.Rename(tmp, dst); err != nil {
-		os.RemoveAll(tmp)
-		return "", err
-	}
-	log(m.Label + " is ready.")
-	return dst, nil
+	return nil
 }

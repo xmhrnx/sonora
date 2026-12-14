@@ -1,0 +1,59 @@
+package actionsheet
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func closeButton(onClick func()) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.muted", Background: "theme.text", Padding: 6, BorderRadius: 8}}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Close} size={16} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func sheetDialog(s *Sheet) *giode.DialogElement {
+	return <Dialog open={&s.open} content={s.content} style={theme.Dialog()} />
+}
+
+func actionLabel(a Action) *giode.TextElement {
+	return <text style={{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightMedium}}>{tr.T(a.Label)}</text>
+}
+
+func actionDetail(a Action) *giode.TextElement {
+	return <text style={theme.Caption}>{tr.T(a.Detail)}</text>
+}
+
+func sheetShowContentRow(bg string, a Action, text []giode.Element) *giode.BoxElement {
+	return <row style={{Width: "fill", Align: "center", Gap: 12, Wrap: "nowrap",
+		       Padding: "11 12", BorderRadius: theme.RadiusSm + 2, Background: bg}}>
+		       <box style={{Width: 34, Height: 34, BorderRadius: 10, Background: "theme.primary/0.12",
+			       Align: "center", Justify: "center"}}>
+			       <icons.Icon path={a.Icon} size={16} color={"theme.primary"} />
+		       </box>
+		       <stack style={{FlexGrow: 1, Gap: 2}}>{...text}</stack>
+	       </row>
+}
+
+func sheetShowPressable(content func(ps giode.PressState) giode.Element, a Action, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} label={tr.T(a.Label)} onClick={onClick} />
+}
+
+func sheetContentRow(s *Sheet) *giode.BoxElement {
+	return <row style={{Width: "fill", Align: "center", Wrap: "nowrap", Padding: giode.Inset{Bottom: 4}}}>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={{Color: "theme.text", FontSize: 16, FontWeight: giode.FontWeightBold,
+				       MaxLines: 2, TextOverflow: "ellipsis"}}>{tr.T(s.title)}</text>
+		       </box>
+		       {s.close}
+	       </row>
+}
+
+func sheetContentStack(els []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", MaxWidth: 420, Gap: 2}}>{...els}</stack>
+}

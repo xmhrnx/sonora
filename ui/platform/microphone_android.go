@@ -7,7 +7,7 @@ import (
 	"gioui.org/app"
 	_ "gioui.org/app/permission/microphone" // RECORD_AUDIO in the manifest
 	"git.wow.st/gmp/jni"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // RequestMicrophone asks Android for the microphone permission, showing

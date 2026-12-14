@@ -1,0 +1,21 @@
+package transcribe
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func panelEngineSectionStack(v *panel) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 6}}>
+		       <v.engine.Element />
+		       <row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap", Padding: giode.Inset{Left: 4}}}>
+			       <box style={{Width: 8, Height: 8, BorderRadius: 99, Background: "theme.success"}} />
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Caption}>{tr.T("Model loaded in memory")}</text>
+			       </box>
+			       {v.eject}
+		       </row>
+	       </stack>
+}

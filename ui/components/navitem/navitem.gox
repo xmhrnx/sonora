@@ -1,0 +1,53 @@
+package navitem
+
+import (
+	"cmp"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func contentStack(bg string, icon string, iconColor string, it *Item, label string, fg string) *giode.BoxElement {
+	return <stack style={{
+		       Width: "fill", Gap: 4, Align: "center", Padding: "8 2",
+		       BorderRadius: theme.RadiusSm + 2, Background: bg,
+	       }}>
+		       <icons.Icon path={icon} size={20} color={iconColor} />
+		       <text style={{Color: fg, FontSize: 10, FontWeight: giode.FontWeightMedium,
+			       MaxLines: 1, TextOverflow: "ellipsis"}}>{tr.T(cmp.Or(it.tab, label))}</text>
+	       </stack>
+}
+
+func rowBox(label string, fg string) *giode.BoxElement {
+	return <box style={{FlexGrow: 1}}>
+		       <text style={{Color: fg, FontSize: 14, FontWeight: giode.FontWeightMedium}}>{tr.T(label)}</text>
+	       </box>
+}
+
+func navBadge(b string) *giode.BoxElement {
+	return <box style={{
+		       Background: "theme.text/0.08", BorderRadius: 99, Padding: "1 7",
+	       }}>
+		       <text style={{Color: "theme.muted", FontSize: 11, FontWeight: giode.FontWeightBold}}>{b}</text>
+	       </box>
+}
+
+func contentRow(bg string, row []giode.Element) *giode.BoxElement {
+	return <row style={{
+		       Width: "fill", Gap: 12, Align: "center", Wrap: "nowrap",
+		       Padding: "10 12", BorderRadius: theme.RadiusSm + 2, Background: bg,
+	       }}>
+		       {...row}
+	       </row>
+}
+
+func pressTarget(content func(s giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} onClick={onClick} />
+}
+
+func itemTabBox(it *Item) *giode.BoxElement {
+	return <box style={{FlexGrow: 1}}>{it.p}</box>
+}

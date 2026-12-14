@@ -1,0 +1,123 @@
+package profiledialog
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/profiles"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func nameText() *giode.InputElement {
+	return <Input.Text placeholder="" style={theme.Field()} />
+}
+
+func anotherButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Refresh} size={13} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func contentBox(icon string) *giode.BoxElement {
+	return <box style={{Width: 34, Height: 34, BorderRadius: 99, Background: "theme.primary/0.18",
+		       Align: "center", Justify: "center"}}>
+		       <icons.Solid path={icon} size={14} color={"theme.primary"} />
+	       </box>
+}
+
+func playPressable(content func(s giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} onClick={onClick} />
+}
+
+func redoButton(outline giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={outline}
+		       variant={giode.VariantOutlined}
+		       icon={<icons.Icon path={icons.Mic} size={14} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func cancelButton(outline giode.Styles, d *Dialog) *giode.ButtonElement {
+	return <button style={outline} variant={giode.VariantOutlined} onClick={d.Close} />
+}
+
+func saveButton(d *Dialog) *giode.ButtonElement {
+	return <button
+		       style={{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
+			       Padding: "8 16", BorderRadius: theme.RadiusSm}}
+		       icon={<icons.Icon path={icons.Check} size={15} color="" />}
+		       onClick={d.saveProfile}
+	       />
+}
+
+func closeButton(d *Dialog) *giode.ButtonElement {
+	return <button
+		       style={{Color: "theme.muted", Background: "theme.text", Padding: 6, BorderRadius: 8}}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Close} size={16} color="" />}
+		       onClick={d.Close}
+	       />
+}
+
+func profileDialog(d *Dialog) *giode.DialogElement {
+	return <Dialog open={&d.open} content={d.content} style={theme.Dialog()} />
+}
+
+func dialogContentTitleRow(d *Dialog) *giode.BoxElement {
+	return <row style={{Width: "fill", Align: "center", Wrap: "nowrap"}}>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Heading}>{tr.T("New voice profile")}</text>
+		       </box>
+		       {d.close}
+	       </row>
+}
+
+func dialogContentPassageStack(d *Dialog) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 8, Padding: 14,
+		       Background: "theme.primary/0.08", BorderRadius: theme.RadiusMd, BorderWidth: 1, BorderColor: "theme.primary/0.25"}}>
+		       <row style={{Width: "fill", Align: "center", Wrap: "nowrap"}}>
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Overline}>{tr.T("Read this aloud")}</text>
+			       </box>
+			       {d.another}
+		       </row>
+		       <text style={{Color: "theme.text", FontSize: 16, LineHeight: 25}}>{profiles.Passages[d.passage]}</text>
+	       </stack>
+}
+
+func dialogContentTakeRow(d *Dialog) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 10, Align: "center", Wrap: "nowrap",
+		       Padding: "8 10", Background: "theme.primary/0.1", BorderRadius: theme.RadiusSm + 2}}>
+		       {d.play}
+		       <box style={{FlexGrow: 1}}>
+			       <text style={{Color: "theme.text", FontSize: 13}}>{tr.T("Recording ready")}</text>
+		       </box>
+		       {d.redo}
+	       </row>
+}
+
+func recordActions(d *Dialog) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 10, Align: "center"}}>
+		       <d.recorder.Button />
+		       <text style={theme.Caption}>{tr.T("Then press Stop. 5 to 30 seconds is enough.")}</text>
+	       </row>
+}
+
+func dialogContentStack(title *giode.BoxElement, d *Dialog, passage *giode.BoxElement, take giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", MaxWidth: 520, Gap: 16}}>
+		       {title}
+		       <text style={{Color: "theme.secondary", FontSize: 13, LineHeight: 19}}>{tr.T("Record yourself reading the text below in a quiet room. Sonora gives the engine the recording and the words, so there's nothing to type.")}</text>
+		       <box style={{Width: "fill"}}>{d.name}</box>
+		       {passage}
+		       {take}
+		       <row style={{Width: "fill", Gap: 8, Justify: "end"}}>
+			       {d.cancel}
+			       {d.save}
+		       </row>
+	       </stack>
+}

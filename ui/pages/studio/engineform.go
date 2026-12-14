@@ -1,8 +1,8 @@
 package studio
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/slider"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/slider"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/internal/manager"
@@ -12,7 +12,6 @@ import (
 	"github.com/mehran9675/sonora/ui/components/segmented"
 	"github.com/mehran9675/sonora/ui/core"
 	"github.com/mehran9675/sonora/ui/format"
-	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -59,18 +58,16 @@ func newEngineForm(c *core.Ctx, rt *manager.Runtime) *engineForm {
 		}
 		return v.Label(), detail
 	}, func() giode.Element {
-		return giode.Box(giode.Styles{Width: 30, Height: 30, BorderRadius: 99, Background: "theme.primary/0.15",
-			Align: giode.AlignCenter, Justify: giode.JustifyCenter}, icons.Icon(icons.Mic, 15, "theme.primary"))
+		return engineFormVoiceTriggerBox()
 	}, func() {
 		if !rt.VoicesBusy {
 			f.voices.Open()
 		}
 	})
 
-	f.speed = giode.Input.Slider(giode.Styles{Color: "theme.primary", Background: "theme.text/0.12", BorderColor: "theme.primary"}).
-		OnChange(func(v float32) {
-			c.Settings.Update(func(s *settings.Settings) { s.Speed[m.ID] = sliderToSpeed(v) })
-		})
+	f.speed = engineFormSpeedSlider(func(v float32) {
+		c.Settings.Update(func(s *settings.Settings) { s.Speed[m.ID] = sliderToSpeed(v) })
+	})
 	f.speed.SetValue(speedToSlider(f.speedValue()))
 
 	f.cloneMode = m.Clone == engines.CloneRequired

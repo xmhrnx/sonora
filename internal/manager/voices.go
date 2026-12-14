@@ -26,7 +26,7 @@ func (m *Manager) LoadVoices(rt *Runtime, force bool) {
 	sink := m.sink(rt)
 	go func() {
 		vs, err := rt.Engine.Voices(context.Background(), opts, sink.Log)
-		m.post(func() {
+		sink.finish(func() {
 			rt.VoicesBusy, rt.VoicesLoaded = false, true
 			if err != nil {
 				rt.Err = explain(err).Error()

@@ -1,0 +1,97 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/engines"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func clonerContentBox(bg string, icon giode.Element) *giode.BoxElement {
+	return <box style={{Width: 36, Height: 36, BorderRadius: 99, Background: bg,
+		       Align: "center", Justify: "center"}}>
+		       {icon}
+	       </box>
+}
+
+func clonerPlayPressable(content func(s giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} onClick={onClick} />
+}
+
+func clonerCreateButton(ghost giode.Styles, cl *cloner) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Plus} size={13} color="" />}
+		       onClick={cl.dialog.Open}
+	       />
+}
+
+func clonerManageButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.UserVoice} size={13} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func clonerFillButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Captions} size={13} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func clonerLinksRow(cl *cloner) *giode.BoxElement {
+	return <row style={{Gap: 4, Wrap: "nowrap"}}>
+		       {cl.create}
+		       {cl.manage}
+	       </row>
+}
+
+func noProfiles(note giode.Styles, links *giode.BoxElement) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 10}}>
+		       <text style={note}>{tr.T("Clone a voice from a profile: record yourself reading a short text, or import a recording of one person. " +
+			       "Sonora gives the engine the words that are said.")}</text>
+		       {links}
+	       </stack>
+}
+
+func clonerBodyRow(cl *cloner) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap"}}>
+		       {cl.play}
+		       <box style={{FlexGrow: 1}}>
+			       <cl.trigger.Element />
+		       </box>
+	       </row>
+}
+
+func clonerRowBox(msg string, style giode.Styles) *giode.BoxElement {
+	return <box style={{FlexGrow: 1}}>
+		       <text style={style}>{msg}</text>
+	       </box>
+}
+
+func clonerRowText() *giode.TextElement {
+	return <text style={theme.Caption}>{tr.T("Finding out what is said…")}</text>
+}
+
+func clonerBox(m *engines.Manifest, style giode.Styles) *giode.BoxElement {
+	return <box style={{FlexGrow: 1}}>
+		       <text style={style}>{tr.T("{engine} needs to know what is said in this recording. Install a transcription engine, such as Whisper, to fill it in.",
+			       "engine", m.Name)}</text>
+	       </box>
+}
+
+func cloneTranscriptRow(row []giode.Element) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 8, Align: "center"}}>{...row}</row>
+}
+
+func cloneSettings(body []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 10}}>{...body}</stack>
+}

@@ -1,0 +1,29 @@
+package toggle
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func swBox(track string, knobLeft int) *giode.BoxElement {
+	return <box style={{Width: 38, Height: 22, BorderRadius: 99, Background: track}}>
+		       <box style={{
+			       Position: "absolute", Top: 3, Left: properties.Left(knobLeft),
+			       Width: 16, Height: 16, BorderRadius: 99, Background: "#ffffff",
+			       BoxShadow: giode.BoxShadow{Y: 1, Blur: 3, Color: "#00000040"},
+		       }} />
+	       </box>
+}
+
+func contentRow(sw *giode.BoxElement, label string) *giode.BoxElement {
+	return <row style={{Gap: 10, Align: "center", Wrap: "nowrap"}}>
+		       {sw}
+		       <text style={{Color: "theme.text", FontSize: 13}}>{tr.T(label)}</text>
+	       </row>
+}
+
+func pressTarget(content func(s giode.PressState) giode.Element, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} onClick={onClick} />
+}

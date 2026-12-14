@@ -1,0 +1,9 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func syncSliderBox(f *engineForm) *giode.BoxElement {
+	return <box style={{Width: "fill"}}>{f.speed}</box>
+}

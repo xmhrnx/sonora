@@ -1,0 +1,9 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func toastLayer() *giode.ToasterElement {
+	return <Toaster placement={giode.ToastBottomRight} />
+}

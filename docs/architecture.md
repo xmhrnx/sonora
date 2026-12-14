@@ -1,8 +1,10 @@
 # Architecture
 
-Sonora is a Go desktop app built with [giode](https://github.com/Mehran9675/giode) (a
-retained-style UI library on [Gio](https://gioui.org)). Models run out of process, so the
-app stays small, starts instantly, and one misbehaving model can't take the UI down.
+Sonora uses [Giode v2](https://github.com/xmhrnx/giode) on top of [Gio](https://gioui.org).
+GOX files define the views for desktop and Android. Go controllers own state and
+event handlers. The Giode CLI compiles the markup into a temporary build overlay.
+Desktop Python models run in isolated worker processes. On-device engines use
+Sherpa ONNX in the app process.
 
 ```
 ┌───────────────────────────── Sonora (Go) ─────────────────────────────┐

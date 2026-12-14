@@ -1,0 +1,12 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func voiceChoiceStack(f *engineForm, body giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 12}}>
+		       <f.modes.Element />
+		       {body}
+	       </stack>
+}

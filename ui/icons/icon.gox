@@ -1,0 +1,24 @@
+package icons
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+// Icon strokes path at size dp in color (empty follows the parent's
+// text color).
+func Icon(path string, size int, color string) giode.Element {
+	return <IconSVGStroke
+		       pathData={path}
+		       width={2}
+		       style={{Width: properties.Width(size), Height: properties.Height(size), Color: color}}
+	       />
+}
+
+// Solid fills path instead of stroking it (used for the play glyph).
+func Solid(path string, size int, color string) giode.Element {
+	return <IconSVG
+		       pathData={path}
+		       style={{Width: properties.Width(size), Height: properties.Height(size), Color: color}}
+	       />
+}

@@ -1,0 +1,32 @@
+package optionfield
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func textInText(onChange func(s string)) *giode.InputElement {
+	return <Input.Text placeholder="" style={theme.Field()} onChange={onChange} />
+}
+
+func textContentBox(bg string, s string) *giode.BoxElement {
+	return <box style={{Background: bg, BorderRadius: 99, Padding: "3 9"}}>
+		       <text style={{Color: "theme.secondary", FontSize: 11, FontFamily: theme.Mono}}>{s}</text>
+	       </box>
+}
+
+func textSuggPressable(content func(ps giode.PressState) giode.Element, s string, onClick func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable content={content} label={s} onClick={onClick} />
+}
+
+func textBox(t *text) *giode.BoxElement {
+	return <box style={{Width: "fill"}}>{t.in}</box>
+}
+
+func textStack(t *text, chips []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 8}}>
+		       <box style={{Width: "fill"}}>{t.in}</box>
+		       <row style={{Width: "fill", Gap: 6}}>{...chips}</row>
+	       </stack>
+}

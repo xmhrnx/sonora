@@ -2,6 +2,7 @@ package manager
 
 import (
 	"fmt"
+	"maps"
 	"time"
 
 	"github.com/mehran9675/sonora/internal/engines"
@@ -13,7 +14,7 @@ func (m *Manager) AddCustom(kind engines.Kind, name string, values engines.Value
 	id := fmt.Sprintf("%s-%d", kind, time.Now().UnixNano())
 	m.settings.Update(func(s *settings.Settings) {
 		s.Custom = append(s.Custom, &engines.Manifest{ID: id, Name: name, Kind: kind, Custom: true})
-		s.Values[id] = values
+		s.Values[id] = maps.Clone(values)
 	})
 	m.Reload()
 	return id

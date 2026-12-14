@@ -1,0 +1,42 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func sidebarTabsRow(tabs []giode.Element) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 4, Wrap: "nowrap", Padding: "6 8",
+		       Background: "theme.surface"}}>
+		       {...tabs}
+	       </row>
+}
+
+func sidebarBox() *giode.BoxElement {
+	return <box style={{Height: 18}} />
+}
+
+func sidebarSpacer() *giode.BoxElement {
+	return <box style={{FlexGrow: 1}} />
+}
+
+func sidebarStack(els []giode.Element) *giode.BoxElement {
+	return <stack style={{
+		       Width: 232, Height: "fill", Gap: 4, Padding: giode.Inset{Top: 18, Left: 14, Right: 14, Bottom: 14},
+		       Background: "theme.surface", BorderWidth: 0,
+	       }}>
+		       {...els}
+	       </stack>
+}
+
+func sidebarEngineSummaryRow(msg string) *giode.BoxElement {
+	return <row style={{Width: "fill", Gap: 10, Align: "center", Wrap: "nowrap",
+		       Padding: 12, Margin: giode.Inset{Bottom: 6},
+		       Background: "theme.text/0.04", BorderRadius: theme.RadiusMd}}>
+		       <box style={{Width: 8, Height: 8, BorderRadius: 99, Background: "theme.success"}} />
+		       <box style={{FlexGrow: 1}}>
+			       <text style={{Color: "theme.secondary", FontSize: 12, MaxLines: 2}}>{msg}</text>
+		       </box>
+	       </row>
+}

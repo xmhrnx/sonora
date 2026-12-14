@@ -3,11 +3,8 @@
 package logview
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
-	"github.com/xmhrnx/giode/styles/properties"
-
-	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 )
 
 // View is a stateful log panel. Create it once per log.
@@ -20,14 +17,14 @@ type View struct {
 // New returns a panel showing lines().
 func New(lines func() []string) *View {
 	v := &View{lines: lines}
-	v.scroll = giode.Scroll(func() giode.Element {
+	v.scroll = contentScroll(func() giode.Element {
 		ls := v.lines()
 		rows := make([]giode.Element, 0, len(ls))
 		for _, l := range ls {
-			rows = append(rows, giode.Text(l, theme.MonoText))
+			rows = append(rows, logviewText(l))
 		}
-		return giode.Stack(giode.Styles{Width: -1, Gap: 2, Padding: giode.UniformInset(12)}, rows...)
-	}, theme.Scrolling(6))
+		return contentStack(rows)
+	})
 	return v
 }
 
@@ -37,8 +34,5 @@ func (v *View) Element(height int) giode.Element {
 		v.seen = n
 		v.scroll.ScrollTo(1e9) // follow the tail
 	}
-	return giode.Box(giode.Styles{
-		Width: -1, Height: properties.Height(height), Background: "theme.background", BorderRadius: theme.RadiusSm + 2,
-		BorderWidth: 1, BorderColor: "theme.border", Overflow: giode.OverflowHidden,
-	}, v.scroll)
+	return viewBox(height, v)
 }

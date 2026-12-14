@@ -31,7 +31,7 @@ func TestEngines(t *testing.T) {
 		}
 		t.Run(e.m.ID, func(t *testing.T) {
 			log := func(line string) { t.Log(line) }
-			if err := e.Install(context.Background(), log); err != nil {
+			if err := e.InstallModel(t.Context(), e.Models()[0].Value, log); err != nil {
 				t.Fatal(err)
 			}
 			if !e.Installed() {

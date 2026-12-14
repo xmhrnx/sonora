@@ -1,0 +1,54 @@
+package library
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func recRowTranscribeButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Captions} size={16} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func recRowExportButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Share} size={16} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func recRowRemoveButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={ghost}
+		       variant={giode.VariantGhost}
+		       icon={<icons.Icon path={icons.Trash} size={16} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func recRowMetaText(info string) *giode.TextElement {
+	return <text style={theme.Caption}>{info}</text>
+}
+
+func recRowRow(card giode.Styles, row *recRow, r recording, meta []giode.Element) *giode.BoxElement {
+	return <row style={card}>
+		       {row.play}
+		       <stack style={{FlexGrow: 1, Gap: 8}}>
+			       <text style={{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightMedium, TextOverflow: "ellipsis"}}>{r.Name}</text>
+			       <row style={{Gap: 8, Align: "center"}}>{...meta}</row>
+		       </stack>
+		       <row style={{Gap: 2, Wrap: "nowrap"}}>
+			       {row.transcribe}
+			       {row.export}
+			       {row.remove}
+		       </row>
+	       </row>
+}

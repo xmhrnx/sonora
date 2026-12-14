@@ -1,0 +1,24 @@
+package emptystate
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+// New returns a centered icon, title and hint, plus optional actions.
+func New(icon, title, hint string, actions ...giode.Element) giode.Element {
+	return <stack style={{Width: "fill", Align: "center", Gap: 10, Padding: 40}}>
+		       <box style={{
+			       Width: 64, Height: 64, BorderRadius: 20, Align: "center", Justify: "center",
+			       Background: "theme.primary/0.12",
+		       }}>
+			       <icons.Icon path={icon} size={28} color={"theme.primary"} />
+		       </box>
+		       <box style={{Height: 4}} />
+		       <text style={theme.Heading}>{title}</text>
+		       <text style={{Color: "theme.muted", FontSize: 13, TextAlign: "center", MaxWidth: 380}}>{hint}</text>
+		       <row style={{Gap: 8, Margin: giode.Inset{Top: 8}}}>{...actions}</row>
+	       </stack>
+}

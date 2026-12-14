@@ -3,11 +3,10 @@ package optionfield
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 
 	"github.com/mehran9675/sonora/internal/engines"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -20,7 +19,7 @@ type text struct {
 
 func newText(opt engines.Option, st Store) *text {
 	t := &text{opt: opt}
-	t.in = giode.Input.Text("", theme.Field()).OnChange(func(s string) { st.Set(opt.ID, s) })
+	t.in = textInText(func(s string) { st.Set(opt.ID, s) })
 	if opt.Type == engines.OptionSecret {
 		t.in.Password(true)
 	}
@@ -30,14 +29,13 @@ func newText(opt engines.Option, st Store) *text {
 	t.in.SetText(fmt.Sprint(valueOr(st.Get(opt.ID), valueOr(opt.Default, ""))))
 	for _, s := range opt.Suggestions {
 		s := s
-		t.sugg = append(t.sugg, giode.Pressable(func(ps giode.PressState) giode.Element {
+		t.sugg = append(t.sugg, textSuggPressable(func(ps giode.PressState) giode.Element {
 			bg := "theme.text/0.05"
 			if ps.Hovered {
 				bg = "theme.primary/0.18"
 			}
-			return giode.Box(giode.Styles{Background: bg, BorderRadius: 99, Padding: giode.SymmetricInset(9, 3)},
-				giode.Text(s, giode.Styles{Color: "theme.secondary", FontSize: 11, FontFamily: theme.Mono}))
-		}).Label(s).OnClick(func(giode.ClickEvent) { t.in.ChangeText(s) }))
+			return textContentBox(bg, s)
+		}, s, func(giode.ClickEvent) { t.in.ChangeText(s) }))
 	}
 	return t
 }
@@ -52,16 +50,13 @@ func (t *text) Element() giode.Element {
 	}
 	t.in.Label(tr.T(t.opt.Label)).Placeholder(placeholder)
 	if len(t.sugg) == 0 {
-		return giode.Box(giode.Styles{Width: -1}, t.in)
+		return textBox(t)
 	}
 	chips := make([]giode.Element, len(t.sugg))
 	for i, s := range t.sugg {
 		chips[i] = s
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 8},
-		giode.Box(giode.Styles{Width: -1}, t.in),
-		giode.Row(giode.Styles{Width: -1, Gap: 6}, chips...),
-	)
+	return textStack(t, chips)
 }
 
 // keyboards maps an option's "keyboard" to giode's on-screen keyboards.

@@ -1,4 +1,5 @@
-# Build settings for the giode CLI (https://github.com/xmhrnx/giode-cli):
+# Build settings for the giode CLI (https://github.com/xmhrnx/giode/tree/main/cli):
+#   giode test ./...          compile GOX views and run tests
 #   giode run                 run on this computer
 #   giode run android         build, install and run on a connected phone
 #   giode build android aab   dist/android: the APK and the Play bundle
@@ -15,6 +16,8 @@ version = "1.1.0"
 build = 1
 icon = "assets/icon/icon.png"
 package = "./cmd/sonora"
+# For local Linux on-device testing after fetching the native libraries.
+# tags = "sherpa"
 # Not iOS: the build has no on-device engines or recording there (no
 # sherpa-onnx libraries for iOS, and record/capture_mobile.go is a stub),
 # leaving only API servers the user runs elsewhere. See RELEASING.md.

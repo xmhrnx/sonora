@@ -8,13 +8,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/audio/record"
 	"github.com/mehran9675/sonora/ui/core"
 	"github.com/mehran9675/sonora/ui/format"
 	"github.com/mehran9675/sonora/ui/platform"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -107,7 +106,7 @@ func (r *Recorder) finish(keep bool) {
 // Element is the live recording panel; lay it out while Recording.
 func (r *Recorder) Element() giode.Element {
 	if r.rec == nil {
-		return giode.Box(giode.Styles{})
+		return recorderBox()
 	}
 	giode.HandleBack(func() { r.finish(false) }) // Back discards the take
 	elapsed := r.rec.Elapsed()
@@ -116,18 +115,5 @@ func (r *Recorder) Element() giode.Element {
 	if elapsed >= r.opts.Min {
 		hint = tr.T(r.opts.Ready)
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 10, Padding: giode.UniformInset(12),
-		Background: "theme.danger/0.08", BorderRadius: theme.RadiusMd, BorderWidth: 1, BorderColor: "theme.danger/0.3"},
-		giode.Row(giode.Styles{Width: -1, Gap: 8, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			giode.Box(giode.Styles{Width: 9, Height: 9, BorderRadius: 99, Background: "theme.danger"}),
-			giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(tr.T("Recording"), giode.Styles{Color: "theme.text", FontSize: 13, FontWeight: giode.FontWeightBold})),
-			giode.Text(clock, giode.Styles{Color: "theme.secondary", FontSize: 12, FontFamily: theme.Mono}),
-			r.cancel,
-		),
-		giode.Box(giode.Styles{Width: -1}, r.meter),
-		giode.Row(giode.Styles{Width: -1, Gap: 8, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(hint, giode.Styles{Color: "theme.muted", FontSize: 12})),
-			r.stop,
-		),
-	)
+	return recorderStack(clock, r, hint)
 }

@@ -1,0 +1,28 @@
+package pagehead
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func headTextStack(textStyle giode.Styles, title string, titleStyle giode.Styles, subtitle string) *giode.BoxElement {
+	return <stack style={textStyle}>
+		       <text style={titleStyle}>{title}</text>
+		       <text style={theme.Subtle}>{subtitle}</text>
+	       </stack>
+}
+
+func headStack(text *giode.BoxElement, actions []giode.Element) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 12}}>
+		       {text}
+		       <row style={{Width: "fill", Gap: 8}}>{...actions}</row>
+	       </stack>
+}
+
+func headRow(text *giode.BoxElement, actions []giode.Element) *giode.BoxElement {
+	return <row style={{Width: "fill", Align: "center", Gap: 10, Wrap: "nowrap"}}>
+		       {text}
+		       {...actions}
+	       </row>
+}

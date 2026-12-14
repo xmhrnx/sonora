@@ -1,0 +1,36 @@
+package settings
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/core"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func pageRecordingControlsFolderText(onChange func(v string)) *giode.InputElement {
+	return <Input.Text placeholder={core.DefaultRecordingsDir()} style={theme.Field()} onChange={onChange} />
+}
+
+func pageRecordingControlsOpenFolderButton(outline giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button
+		       style={outline}
+		       variant={giode.VariantOutlined}
+		       icon={<icons.Icon path={icons.Folder} size={14} color="" />}
+		       onClick={onClick}
+	       />
+}
+
+func pageRecordingControlsDefaultsButton(outline giode.Styles, onClick func()) *giode.ButtonElement {
+	return <button style={outline} variant={giode.VariantOutlined} onClick={onClick} />
+}
+
+func pageRecordingSectionStack(p *Page) *giode.BoxElement {
+	return <stack style={{Width: "fill", Gap: 8}}>
+		       <box style={{Width: "fill"}}>{p.folder}</box>
+		       <row style={{Gap: 8}}>
+			       {p.openFolder}
+			       {p.defaults}
+		       </row>
+	       </stack>
+}

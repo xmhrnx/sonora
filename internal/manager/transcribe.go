@@ -8,9 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mehran9675/sonora/internal/audio"
 	"github.com/mehran9675/sonora/internal/audio/decode"
-	"github.com/mehran9675/sonora/internal/audio/opusfile"
 	"github.com/mehran9675/sonora/internal/audio/wav"
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/internal/paths"
@@ -46,29 +44,22 @@ func (m *Manager) Transcribe(rt *Runtime, in TranscribeInput, done func(transcri
 	m.TranscribeJob = &Job{Runtime: rt, Started: time.Now()}
 	sink := m.sink(rt)
 	id, audioPath := m.transcripts.NewFile()
+	opts := m.values(man)
 	go func() {
-		entry, err := m.transcribe(ctx, tr, man, id, audioPath, in, sink.Log)
+		entry, err := m.transcribe(ctx, tr, man, id, audioPath, in, opts, sink.Log)
 		if err != nil {
 			os.Remove(audioPath)
 		}
-		m.post(func() {
-			rt.cancel, m.TranscribeJob = nil, nil
-			rt.State, rt.Progress = StateReady, -1
-			switch {
-			case errors.Is(err, context.Canceled):
-				rt.Status = "Stopped"
-			case err != nil:
-				rt.Err, rt.Status = err.Error(), "Transcription failed"
-			default:
-				rt.Status = "Done"
-			}
+		sink.finish(func() {
+			m.TranscribeJob = nil
+			rt.finishJob(err, "Transcription failed")
 			done(entry, err)
 		})
 	}()
 }
 
 func (m *Manager) transcribe(ctx context.Context, tr engines.Transcriber, man *engines.Manifest, id, audioPath string,
-	in TranscribeInput, log engines.Logger) (transcripts.Entry, error) {
+	in TranscribeInput, opts engines.Values, log engines.Logger) (transcripts.Entry, error) {
 	log("Reading the audio…")
 	clip, err := decode.File(in.Source, decode.SpeechRate)
 	if err != nil {
@@ -88,7 +79,7 @@ func (m *Manager) transcribe(ctx context.Context, tr engines.Transcriber, man *e
 		return transcripts.Entry{}, ctx.Err()
 	}
 	req := engines.TranscribeRequest{Audio: input, Language: in.Language, Translate: in.Translate && man.Translate,
-		Options: m.values(man)}
+		Options: opts}
 	res, err := tr.Transcribe(ctx, req, log)
 	if err != nil {
 		return transcripts.Entry{}, explain(err)
@@ -112,20 +103,4 @@ func (m *Manager) transcribe(ctx context.Context, tr engines.Transcriber, man *e
 	}
 	m.transcripts.Add(e)
 	return e, nil
-}
-
-// transcriptBitrate keeps transcribed speech clear at 16 kHz.
-const transcriptBitrate = 24000
-
-// saveOpus writes a 16 kHz clip as Opus.
-func saveOpus(path string, clip *audio.Clip) error {
-	w, err := opusfile.Create(path, clip.SampleRate, transcriptBitrate)
-	if err != nil {
-		return err
-	}
-	if err := w.Write(clip.Samples); err != nil {
-		w.Close()
-		return err
-	}
-	return w.Close()
 }

@@ -1,10 +1,9 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/manager"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -14,25 +13,21 @@ func (s *Sidebar) Tabs() giode.Element {
 	for i, it := range s.items {
 		tabs[i] = it.Tab()
 	}
-	return giode.Row(giode.Styles{Width: -1, Gap: 4, Wrap: giode.WrapNoWrap, Padding: giode.SymmetricInset(8, 6),
-		Background: "theme.surface"}, tabs...)
+	return sidebarTabsRow(tabs)
 }
 
 // Element lays out the sidebar.
 func (s *Sidebar) Element() giode.Element {
-	els := []giode.Element{logo(), giode.Box(giode.Styles{Height: 18})}
+	els := []giode.Element{logo(), sidebarBox()}
 	for _, it := range s.items {
 		els = append(els, it.Element())
 	}
 	els = append(els,
-		giode.Box(giode.Styles{FlexGrow: 1}),
+		sidebarSpacer(),
 		s.engineSummary(),
 		s.theme,
 	)
-	return giode.Stack(giode.Styles{
-		Width: 232, Height: -1, Gap: 4, Padding: giode.Inset{Top: 18, Left: 14, Right: 14, Bottom: 14},
-		Background: "theme.surface", BorderWidth: 0,
-	}, els...)
+	return sidebarStack(els)
 }
 
 func (s *Sidebar) engineSummary() giode.Element {
@@ -50,10 +45,5 @@ func (s *Sidebar) engineSummary() giode.Element {
 	if j := m.Job; j != nil {
 		msg = tr.T("Generating with {name}", "name", j.Runtime.Manifest().Name)
 	}
-	return giode.Row(giode.Styles{Width: -1, Gap: 10, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap,
-		Padding: giode.UniformInset(12), Margin: giode.Inset{Bottom: 6},
-		Background: "theme.text/0.04", BorderRadius: theme.RadiusMd},
-		giode.Box(giode.Styles{Width: 8, Height: 8, BorderRadius: 99, Background: "theme.success"}),
-		giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(msg, giode.Styles{Color: "theme.secondary", FontSize: 12, MaxLines: 2})),
-	)
+	return sidebarEngineSummaryRow(msg)
 }

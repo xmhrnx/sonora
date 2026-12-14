@@ -1,0 +1,15 @@
+package group
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+// New returns body under title.
+func New(title string, body giode.Element) giode.Element {
+	return <stack style={{Width: "fill", Gap: 8}}>
+		       <text style={theme.Overline}>{title}</text>
+		       {body}
+	       </stack>
+}

@@ -4,8 +4,8 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/slider"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/slider"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/ui/tr"
@@ -20,8 +20,7 @@ type number struct {
 
 func newNumber(opt engines.Option, st Store) *number {
 	n := &number{opt: opt, st: st}
-	n.s = giode.Input.Slider(giode.Styles{Color: "theme.primary", Background: "theme.text/0.12", BorderColor: "theme.primary"}).
-		OnChange(func(v float32) { st.Set(opt.ID, n.fromUnit(v)) })
+	n.s = numberSSlider(func(v float32) { st.Set(opt.ID, n.fromUnit(v)) })
 	return n
 }
 
@@ -55,5 +54,5 @@ func (n *number) Element() giode.Element {
 	if !n.s.Dragging() && n.opt.Max > n.opt.Min {
 		n.s.SetValue(float32((n.value() - n.opt.Min) / (n.opt.Max - n.opt.Min)))
 	}
-	return giode.Box(giode.Styles{Width: -1}, n.s)
+	return numberBox(n)
 }

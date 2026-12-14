@@ -1,7 +1,7 @@
 package core
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/audio/decode"
 	"github.com/mehran9675/sonora/internal/textfile"

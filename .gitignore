@@ -5,9 +5,8 @@ __pycache__/
 /dist/
 third_party/
 
-# Left behind by the giode CLI's windows and msix targets (the release's
-# Windows zips use go build and cmd/sonora/winres instead)
-/cmd/sonora/Sonora*_windows_*.syso
+# Giode generates Windows resources next to main.go for zip and MSIX builds.
+/cmd/sonora/[Ss]onora*_windows_*.syso
 
 # Android release keystore (written by the release workflow from a secret)
 /release.keystore

@@ -8,37 +8,27 @@ import (
 	"time"
 
 	"gioui.org/f32"
-	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
-	"gioui.org/unit"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 	"github.com/mehran9675/sonora/ui/theme"
 )
 
-// Bar is stateless; build it every frame.
-type Bar struct {
-	// Value is the fraction done in [0, 1], or negative when unknown.
-	Value float32
-}
+type fraction float32
 
-// New returns a bar showing v (negative for indeterminate).
-func New(v float32) *Bar { return &Bar{Value: v} }
-
-// Layout implements giode.Element.
-func (b *Bar) Layout(gtx layout.Context) layout.Dimensions {
-	h := gtx.Dp(unit.Dp(6))
-	w := gtx.Constraints.Max.X
-	size := image.Pt(w, h)
+func (b fraction) draw(p *giode.Painter) {
+	gtx := p.Context()
+	w, h := gtx.Constraints.Max.X, gtx.Constraints.Max.Y
 	r := h / 2
 	track := properties.CalcColor("theme.text/0.08")
 	paint.FillShape(gtx.Ops, track, clip.UniformRRect(image.Rect(0, 0, w, h), r).Op(gtx.Ops))
 
 	var lo, hi int
-	if b.Value >= 0 {
-		lo, hi = 0, int(float32(w)*min(1, b.Value))
+	if float32(b) >= 0 {
+		lo, hi = 0, int(float32(w)*min(1, float32(b)))
 	} else {
 		// A stripe a third of the width, gliding across every 1.4 s.
 		t := math.Mod(float64(gtx.Now.UnixMilli())/1400, 1)
@@ -54,5 +44,4 @@ func (b *Bar) Layout(gtx layout.Context) layout.Dimensions {
 		defer clip.UniformRRect(image.Rect(lo, 0, hi, h), r).Push(gtx.Ops).Pop()
 		paint.PaintOp{}.Add(gtx.Ops)
 	}
-	return layout.Dimensions{Size: size}
 }

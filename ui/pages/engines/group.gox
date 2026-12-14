@@ -1,0 +1,14 @@
+package engines
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+func group(title string, cards []giode.Element) giode.Element {
+	return <stack style={{Width: "fill", Gap: 14}}>
+		       <text style={theme.Overline}>{title}</text>
+		       <row style={{Width: "fill", Gap: 16}}>{...cards}</row>
+	       </stack>
+}

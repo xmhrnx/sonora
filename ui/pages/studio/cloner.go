@@ -1,7 +1,7 @@
 package studio
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/internal/profiles"
@@ -47,7 +47,7 @@ func newCloner(c *core.Ctx) *cloner {
 		}
 		return p.Name, profileDetail(p)
 	}, nil, cl.list.Open)
-	cl.play = giode.Pressable(func(s giode.PressState) giode.Element {
+	cl.play = clonerPlayPressable(func(s giode.PressState) giode.Element {
 		p, _ := cl.selected()
 		icon := icons.Solid(icons.Play, 13, "theme.primary")
 		if c.IsPlaying(c.Profiles.Path(p)) {
@@ -57,9 +57,8 @@ func newCloner(c *core.Ctx) *cloner {
 		if s.Hovered {
 			bg = "theme.primary/0.26"
 		}
-		return giode.Box(giode.Styles{Width: 36, Height: 36, BorderRadius: 99, Background: bg,
-			Align: giode.AlignCenter, Justify: giode.JustifyCenter}, icon)
-	}).OnClick(func(giode.ClickEvent) {
+		return clonerContentBox(bg, icon)
+	}, func(giode.ClickEvent) {
 		if p, ok := cl.selected(); ok {
 			c.PlayPause(c.Profiles.Path(p), p.Name, tr.T("Voice profile"))
 		}
@@ -67,12 +66,11 @@ func newCloner(c *core.Ctx) *cloner {
 	tr.Bind(func(s string) { cl.play.Label(s) }, "Play recording")
 	ghost := giode.Styles{Color: "theme.primary", Background: "theme.primary", FontSize: 12,
 		Padding: giode.SymmetricInset(8, 5), BorderRadius: theme.RadiusSm}
-	cl.create = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.Plus, 13, "")).OnClick(cl.dialog.Open)
+	cl.create = clonerCreateButton(ghost, cl)
 	tr.Bind(func(s string) { cl.create.Label(s) }, "New profile")
-	cl.manage = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.UserVoice, 13, "")).
-		OnClick(func() { c.Go(core.PageProfiles) })
+	cl.manage = clonerManageButton(ghost, func() { c.Go(core.PageProfiles) })
 	tr.Bind(func(s string) { cl.manage.Label(s) }, "All profiles")
-	cl.fill = giode.Button("", ghost).Variant(giode.VariantGhost).Icon(icons.Icon(icons.Captions, 13, "")).OnClick(func() {
+	cl.fill = clonerFillButton(ghost, func() {
 		if p, ok := cl.selected(); ok {
 			cl.filling = true
 			c.FillTranscript(p, func(error) { cl.filling = false })
@@ -96,17 +94,13 @@ func (cl *cloner) selected() (profiles.Profile, bool) {
 // element lays out the tab for an engine described by m.
 func (cl *cloner) element(m *engines.Manifest) giode.Element {
 	note := giode.Styles{Color: "theme.muted", FontSize: 12, LineHeight: 17}
-	links := giode.Row(giode.Styles{Gap: 4, Wrap: giode.WrapNoWrap}, cl.create, cl.manage)
+	links := clonerLinksRow(cl)
 	p, ok := cl.selected()
 	if !ok {
-		return giode.Stack(giode.Styles{Width: -1, Gap: 10},
-			giode.Text(tr.T("Clone a voice from a profile: record yourself reading a short text, or import a recording of one person. "+
-				"Sonora gives the engine the words that are said."), note),
-			links)
+		return noProfiles(note, links)
 	}
 	body := []giode.Element{
-		giode.Row(giode.Styles{Width: -1, Gap: 8, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			cl.play, giode.Box(giode.Styles{FlexGrow: 1}, cl.trigger.Element())),
+		clonerBodyRow(cl),
 		links,
 	}
 	if p.Transcript == "" && m.Transcript != engines.CloneNone {
@@ -116,18 +110,16 @@ func (cl *cloner) element(m *engines.Manifest) giode.Element {
 			msg = tr.T("{engine} needs to know what is said in this recording.", "engine", m.Name)
 			style.Color = "theme.danger"
 		}
-		row := []giode.Element{giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(msg, style))}
+		row := []giode.Element{clonerRowBox(msg, style)}
 		switch {
 		case cl.filling:
-			row = append(row, giode.Text(tr.T("Finding out what is said…"), theme.Caption))
+			row = append(row, clonerRowText())
 		case cl.c.CanFillTranscripts():
 			row = append(row, cl.fill)
 		case m.Transcript == engines.CloneRequired:
-			row[0] = giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(
-				tr.T("{engine} needs to know what is said in this recording. Install a transcription engine, such as Whisper, to fill it in.",
-					"engine", m.Name), style))
+			row[0] = clonerBox(m, style)
 		}
-		body = append(body, giode.Row(giode.Styles{Width: -1, Gap: 8, Align: giode.AlignCenter}, row...))
+		body = append(body, cloneTranscriptRow(row))
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 10}, body...)
+	return cloneSettings(body)
 }

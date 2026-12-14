@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/ui/components/emptystate"
@@ -46,11 +46,9 @@ func New(c *core.Ctx) *Page {
 	p.history = newHistory(p)
 	p.player = playerbar.New(c)
 	bar := theme.Scrolling(5)
-	p.left = giode.Scroll(p.leftColumn, bar)
-	p.column = giode.Scroll(p.compactColumn, bar)
-	p.addEngine = giode.Button("", giode.Styles{BackgroundGradient: theme.Brand(90), Color: "#ffffff", FontSize: 13,
-		Padding: giode.SymmetricInset(16, 9), BorderRadius: theme.RadiusSm + 2}).
-		Icon(icons.Icon(icons.Chip, 15, "")).OnClick(func() { c.ShowEngines(engines.TaskTranscribe) })
+	p.left = leftScroll(p, bar)
+	p.column = columnScroll(p, bar)
+	p.addEngine = addEngineButton(func() { c.ShowEngines(engines.TaskTranscribe) })
 	tr.Bind(func(s string) { p.addEngine.Label(s) }, "Open Engines")
 	c.Transcribe = func(path, title string) {
 		p.setSource(path, title, false)
@@ -81,22 +79,9 @@ func (p *Page) Element() giode.Element {
 			p.addEngine)
 	}
 	if giode.Compact() {
-		return giode.Box(giode.Styles{Width: -1, Height: -1}, p.column)
+		return compactPage(p)
 	}
-	return giode.Row(giode.Styles{Width: -1, Height: -1, Gap: 20, Padding: giode.UniformInset(24), Wrap: giode.WrapNoWrap},
-		giode.Stack(giode.Styles{FlexGrow: 1, Height: -1, Gap: 16},
-			giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, p.left),
-			p.player.Element(),
-		),
-		p.panel.element(rt),
-	)
-}
-
-func (p *Page) leftColumn() giode.Element {
-	return giode.Stack(giode.Styles{Width: -1, Gap: 16, Padding: giode.Inset{Right: 10}},
-		p.result.element(0),
-		p.history.element(),
-	)
+	return widePage(p, rt)
 }
 
 // compactColumn stacks everything for narrow screens: settings with
@@ -104,12 +89,7 @@ func (p *Page) leftColumn() giode.Element {
 func (p *Page) compactColumn() giode.Element {
 	rt := p.engine()
 	if rt == nil {
-		return giode.Box(giode.Styles{})
+		return emptyColumn()
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 14, Padding: giode.UniformInset(core.Gutter())},
-		p.panel.compactElement(rt),
-		p.result.element(320),
-		p.player.Element(),
-		p.history.element(),
-	)
+	return compactContent(p, rt)
 }

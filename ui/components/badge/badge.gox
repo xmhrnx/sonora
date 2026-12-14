@@ -1,0 +1,28 @@
+package badge
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/sonora/internal/engines"
+	"github.com/mehran9675/sonora/ui/theme"
+)
+
+// Engine returns the avatar of m at size dp.
+func Engine(m *engines.Manifest, size int) giode.Element {
+	return <box style={{
+		       Width:              properties.Width(size),
+		       Height:             properties.Height(size),
+		       BorderRadius:       properties.BorderRadius(size * 3 / 10),
+		       BackgroundGradient: theme.Gradient(135, m.Accent),
+		       Align:              "center",
+		       Justify:            "center",
+		       BoxShadow:          giode.BoxShadow{Y: 4, Blur: 12, Color: "#00000033"},
+	       }}>
+		       <text style={{
+			       Color:      "#ffffff",
+			       FontSize:   properties.FontSize(float32(size) * 0.36),
+			       FontWeight: giode.FontWeightExtraBold,
+		       }}>{Initials(m.Name)}</text>
+	       </box>
+}

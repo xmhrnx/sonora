@@ -3,14 +3,12 @@ package engines
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/ui/components/logdialog"
 	"github.com/mehran9675/sonora/ui/components/picker"
 	"github.com/mehran9675/sonora/ui/format"
-	"github.com/mehran9675/sonora/ui/icons"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -42,7 +40,7 @@ func (cd *card) initChooser(primary, outline giode.Styles, logs *logdialog.Dialo
 		}
 		return cd.modelLabel(cd.choice), detail
 	}, nil, cd.models.Open)
-	cd.download = giode.Button("", primary).Icon(icons.Icon(icons.Download, 15, "")).OnClick(func() {
+	cd.download = cardInitChooserDownloadButton(primary, func() {
 		cd.choosing = false
 		c.InstallModel(rt, cd.choice, func(err error) {
 			if err != nil {
@@ -53,10 +51,8 @@ func (cd *card) initChooser(primary, outline giode.Styles, logs *logdialog.Dialo
 			c.Success(tr.T("{engine} is ready with {model}", "engine", m.Name, "model", shortLabel(cd.modelLabel(cd.choice))))
 		})
 	})
-	cd.back = giode.Button("", outline).Variant(giode.VariantOutlined).OnClick(func() { cd.choosing = false })
-	cd.addModel = giode.Button("", giode.Styles{Color: "theme.primary", Background: "theme.primary", FontSize: 12,
-		Padding: giode.SymmetricInset(8, 5), BorderRadius: theme.RadiusSm}).Variant(giode.VariantGhost).
-		Icon(icons.Icon(icons.Plus, 13, "")).OnClick(cd.choose)
+	cd.back = cardInitChooserBackButton(outline, func() { cd.choosing = false })
+	cd.addModel = cardInitChooserAddModelButton(cd)
 	tr.Bind(func(s string) { cd.download.Label(s) }, "Download")
 	tr.Bind(func(s string) { cd.back.Label(s) }, "Cancel")
 	tr.Bind(func(s string) { cd.addModel.Label(s) }, "Add model")
@@ -77,11 +73,7 @@ func (cd *card) chooser() giode.Element {
 		msg = tr.T("You can add others later, or switch models on the Transcribe page.")
 	}
 	cd.download.Disabled(cd.choice == "" || cd.c.Manager.Downloaded(m.ID)[cd.choice])
-	return giode.Stack(giode.Styles{Width: -1, Gap: 10},
-		giode.Text(tr.T("Choose a model to download"), giode.Styles{Color: "theme.text", FontSize: 14, FontWeight: giode.FontWeightBold}),
-		giode.Text(msg, giode.Styles{Color: "theme.secondary", FontSize: 12, LineHeight: 17, MaxLines: 3, TextOverflow: giode.TextOverflowEllipsis}),
-		cd.model.Element(),
-	)
+	return cardChooserStack(msg, cd)
 }
 
 // downloadedModels names the engine's downloaded models, or "" when

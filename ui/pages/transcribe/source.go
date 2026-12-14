@@ -5,11 +5,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/audio/decode"
 	"github.com/mehran9675/sonora/ui/core"
-	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
@@ -53,16 +52,7 @@ func (v *panel) sourceSection() giode.Element {
 	case v.recorder.Recording():
 		return v.recorder.Element()
 	case p.source == "":
-		return giode.Stack(giode.Styles{Width: -1, Gap: 10},
-			giode.Text(tr.T("Pick a recording or video, or record right here."), giode.Styles{Color: "theme.muted", FontSize: 12, LineHeight: 17}),
-			giode.Row(giode.Styles{Width: -1, Gap: 8}, v.pick, v.recorder.Button()),
-		)
+		return panelSourceSectionStack(v)
 	}
-	return giode.Row(giode.Styles{Width: -1, Gap: 10, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap,
-		Padding: giode.SymmetricInset(10, 8), Background: "theme.primary/0.1", BorderRadius: theme.RadiusSm + 2},
-		v.play,
-		giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(p.sourceName,
-			giode.Styles{Color: "theme.text", FontSize: 13, TextOverflow: giode.TextOverflowEllipsis})),
-		v.clear,
-	)
+	return panelSourceSectionRow(v, p)
 }

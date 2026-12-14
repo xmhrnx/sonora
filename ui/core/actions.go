@@ -4,7 +4,6 @@ import (
 	"github.com/mehran9675/sonora/internal/transcripts"
 	"github.com/mehran9675/sonora/ui/components/actionsheet"
 	"github.com/mehran9675/sonora/ui/icons"
-
 	"github.com/mehran9675/sonora/ui/tr"
 )
 

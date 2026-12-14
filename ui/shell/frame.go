@@ -1,7 +1,7 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/ui/components/overlay"
 	"github.com/mehran9675/sonora/ui/core"
@@ -10,28 +10,17 @@ import (
 // Element lays out the whole window, choosing the layout by width.
 func (s *Shell) Element() giode.Element {
 	s.shortcuts()
-	return giode.Responsive(
-		giode.Breakpoint{MaxWidth: compactBelow, Name: "compact", View: s.compact},
-		giode.Breakpoint{View: s.wide},
-	)
+	return responsiveFrame(s)
 }
 
 // wide is the desktop layout: sidebar beside the page.
 func (s *Shell) wide() giode.Element {
-	return s.frame(giode.Row(giode.Styles{Width: -1, FlexGrow: 1, Wrap: giode.WrapNoWrap},
-		s.sidebar.Element(),
-		giode.Box(giode.Styles{Width: 1, Height: -1, Background: "theme.border"}),
-		giode.Box(giode.Styles{FlexGrow: 1, Height: -1, Background: "theme.background"}, s.page()),
-	))
+	return s.frame(shellWideRow(s))
 }
 
 // compact is the phone layout: the page above a bottom tab bar.
 func (s *Shell) compact() giode.Element {
-	return s.frame(giode.Stack(giode.Styles{Width: -1, FlexGrow: 1},
-		giode.Box(giode.Styles{Width: -1, FlexGrow: 1, Background: "theme.background"}, s.page()),
-		giode.Box(giode.Styles{Width: -1, Height: 1, Background: "theme.border"}),
-		s.sidebar.Tabs(),
-	))
+	return s.frame(shellCompactStack(s))
 }
 
 // page builds the current page. Back on any page but the Studio returns
@@ -51,14 +40,12 @@ func (s *Shell) frame(body giode.Element) giode.Element {
 		main = append(main, s.bar)
 	}
 	main = append(main, body)
-	layers := []giode.Element{giode.Stack(giode.Styles{Width: -1, Height: -1}, main...)}
+	layers := []giode.Element{shellFrameStack(main)}
 	// Toasts and modal layers cover the whole window, above the page.
 	for _, el := range append([]giode.Element{s.c.Toasts}, overlay.All()...) {
-		layers = append(layers, giode.Box(giode.Styles{
-			Position: giode.PositionAbsolute, Top: 0, Left: 0, Width: -1, Height: -1, ZIndex: 10,
-		}, el))
+		layers = append(layers, overlayLayer(el))
 	}
-	return giode.Box(giode.Styles{Width: -1, Height: -1, Background: "theme.background"}, layers...)
+	return windowLayers(layers)
 }
 
 // shortcuts switches pages from the keyboard on desktops: Mod+1 to
