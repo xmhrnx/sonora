@@ -11,7 +11,6 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 	"github.com/mehran9675/sonora/internal/manager"
-	"github.com/mehran9675/sonora/ui/components/chip"
 	"github.com/mehran9675/sonora/ui/core"
 	"github.com/mehran9675/sonora/ui/format"
 	"github.com/mehran9675/sonora/ui/icons"
@@ -38,7 +37,7 @@ type editor struct {
 }
 
 // expandedMargin is the room, in dp, an expanded script card leaves for
-// the tab bar, the title bar and page padding.
+// the tab bar and page padding.
 const expandedMargin = 150
 
 func newEditor(c *core.Ctx) *editor {
@@ -53,14 +52,13 @@ func newEditor(c *core.Ctx) *editor {
 	e.draft = c.Settings.Get().Draft
 	e.in.SetText(e.draft)
 	// element sets the buttons' text every frame.
-	ghost := giode.Styles{Color: "theme.muted", Background: "theme.text", FontSize: 13, Padding: giode.SymmetricInset(10, 6), BorderRadius: 8}
-	e.sample = editorSampleButton(ghost, func() {
+	e.sample = editorButton(icons.Sparkles, func() {
 		e.in.ChangeText(samples[e.next%len(samples)])
 		e.next++
 	})
-	e.clear = editorClearButton(ghost, func() { e.in.ChangeText("") })
-	e.expand = editorExpandButton(ghost, func() { e.expanded = !e.expanded })
-	e.open = editorOpenButton(ghost, func() { e.openFile(c) })
+	e.clear = editorButton(icons.Trash, func() { e.in.ChangeText("") })
+	e.expand = editorButton(icons.Expand, func() { e.expanded = !e.expanded })
+	e.open = editorButton(icons.FileText, func() { e.openFile(c) })
 	return e
 }
 
@@ -83,27 +81,24 @@ func (e *editor) element(rt *manager.Runtime, height int) giode.Element {
 	secs := float64(words) / 2.6
 	stats := tr.N("{n} characters", len([]rune(text))) + " · " + tr.N("{n} words", words) + " · ≈ " +
 		format.Clock(time.Duration(secs*float64(time.Second)))
-	footer := []giode.Element{editorFooterBox(stats)}
-	// On a phone the hint shows in the voice panel instead: beside the
-	// stats it squeezes them, and the text field, to nothing.
-	if hint := rt.Manifest().Hint; hint != "" && rt.State != manager.StateUnavailable && height == 0 {
-		footer = append(footer, chip.Chip(tr.T(hint)))
+	hint := ""
+	if height == 0 && rt.State != manager.StateUnavailable {
+		hint = rt.Manifest().Hint
 	}
 	card := theme.Card()
 	card.FlexGrow, card.Width, card.Gap = 1, -1, 12
-	header := []giode.Element{editorHeaderBox(), e.open, e.sample, e.clear}
+
 	if height > 0 {
 		if e.expanded {
 			// Fill the screen below the tab bar and page padding; Back
 			// shrinks it again.
 			giode.HandleBack(func() { e.expanded = false })
 			height = max(height, int(float32(elements.WindowSize().Y)/giode.DisplayScale())-expandedMargin)
-			e.expand.Icon(icons.Icon(icons.Collapse, 15, ""))
+			e.expand.Icon(editorIcon(icons.Collapse))
 		} else {
-			e.expand.Icon(icons.Icon(icons.Expand, 15, ""))
+			e.expand.Icon(editorIcon(icons.Expand))
 		}
 		card.FlexGrow, card.Height = 0, properties.Height(height)
-		header = append(header, e.expand)
 	}
 	card.Padding = giode.Inset{Top: 16, Left: 24, Right: 16, Bottom: 16}
 	// A phone has room for the buttons' icons only.
@@ -117,5 +112,5 @@ func (e *editor) element(rt *manager.Runtime, height int) giode.Element {
 		e.sample.Label(tr.T("Try a sample"))
 		e.clear.Label(tr.T("Clear"))
 	}
-	return editorStack(card, header, e, footer)
+	return e.view(card, stats, hint, height > 0)
 }

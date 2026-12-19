@@ -22,6 +22,7 @@
        {"value": "large-v3-turbo", "label": "Large v3 Turbo · 1.6 GB"}, {"value": "large-v3", "label": "Large v3 · 3 GB"},
        {"value": "distil-whisper/distil-large-v3.5-ct2", "label": "Distil Large v3.5 (English) · 1.5 GB"}, {"value": "distil-large-v2", "label": "Distil Large v2 (English) · 1.5 GB"},
        {"value": "distil-large-v3", "label": "Distil Large v3 (English) · 1.5 GB"}, {"value": "large-v2", "label": "Large v2 · 3 GB"},
+       {"value": "large-v1", "label": "Large v1 · 3 GB"},
        {"value": "tiny.en", "label": "Tiny (English) · 75 MB"}, {"value": "base.en", "label": "Base (English) · 145 MB"},
        {"value": "small.en", "label": "Small (English) · 480 MB"}, {"value": "distil-small.en", "label": "Distil Small (English) · 330 MB"},
        {"value": "medium.en", "label": "Medium (English) · 1.5 GB"}, {"value": "distil-medium.en", "label": "Distil Medium (English) · 790 MB"}

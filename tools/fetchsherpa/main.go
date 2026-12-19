@@ -2,6 +2,7 @@
 // the on-device engines link against into third_party/sherpa-onnx.
 //
 //	go run ./tools/fetchsherpa android     # all Android ABIs, and android.aar
+//	go run ./tools/fetchsherpa ios         # static libraries for arm64 devices
 //	go run ./tools/fetchsherpa linux-x64   # for developing on Linux
 //
 // Android builds link against them automatically, and giode packs

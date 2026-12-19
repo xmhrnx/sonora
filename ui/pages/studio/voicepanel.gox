@@ -6,6 +6,8 @@ import (
 	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/engines"
+	"github.com/mehran9675/sonora/internal/manager"
+	"github.com/mehran9675/sonora/ui/components/group"
 	"github.com/mehran9675/sonora/ui/icons"
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
@@ -63,10 +65,6 @@ func voicePanelCompactStack(card giode.Styles, v *voicePanel) *giode.BoxElement 
 	       </stack>
 }
 
-func voicePanelContentText(m *engines.Manifest) *giode.TextElement {
-	return <text style={{Color: "theme.muted", FontSize: 12, LineHeight: 17}}>{tr.T(m.Hint)}</text>
-}
-
 func speedControl(f *engineForm) *giode.BoxElement {
 	return <stack style={{Width: "fill", Gap: 8}}>
 		       <row style={{Width: "fill", Wrap: "nowrap"}}>
@@ -79,6 +77,23 @@ func speedControl(f *engineForm) *giode.BoxElement {
 	       </stack>
 }
 
-func voiceSettings(els []giode.Element) *giode.BoxElement {
-	return <stack style={{Width: "fill", Gap: 22, Padding: 20}}>{...els}</stack>
+func (v *voicePanel) settings(f *engineForm, m *engines.Manifest, ready bool, callout giode.Element, fields []giode.Element) giode.Element {
+	return <stack style={{Width: "fill", Gap: 22, Padding: 20}}>
+		       <group.New title={tr.T("Engine")}>
+			       <v.engineSection />
+		       </group.New>
+		       <visible if={callout != nil}>{callout}</visible>
+		       <visible if={giode.Compact() && m.Hint != "" && v.rt.State != manager.StateUnavailable}>
+			       <engineNotice hint={m.Hint} />
+		       </visible>
+		       <visible if={ready}>
+			       <group.New title={tr.T("Voice")}>
+				       <voiceChoice cl={v.p.cloner} f={f} />
+			       </group.New>
+			       <visible if={m.Speed}>
+				       <speedControl f={f} />
+			       </visible>
+			       {...fields}
+		       </visible>
+	       </stack>
 }

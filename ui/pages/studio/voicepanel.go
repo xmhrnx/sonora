@@ -6,7 +6,6 @@ import (
 
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/ui/components/badge"
-	"github.com/mehran9675/sonora/ui/components/group"
 	"github.com/mehran9675/sonora/ui/components/picker"
 	"github.com/mehran9675/sonora/ui/components/statuspill"
 	"github.com/mehran9675/sonora/ui/core"
@@ -85,26 +84,13 @@ func (v *voicePanel) compactElement(rt *manager.Runtime) giode.Element {
 
 func (v *voicePanel) content() giode.Element {
 	rt := v.rt
-	m := rt.Manifest()
 	f := v.p.form(rt)
-	els := []giode.Element{group.New(tr.T("Engine"), v.engineSection())}
-	if callout := v.callout(); callout != nil {
-		els = append(els, callout)
-	}
-	// The script card shows the hint on wide screens; a phone shows it
-	// here.
-	if giode.Compact() && m.Hint != "" && rt.State != manager.StateUnavailable {
-		els = append(els, voicePanelContentText(m))
-	}
 	ready := rt.State == manager.StateReady || rt.State == manager.StateWorking
+	var fields []giode.Element
 	if ready {
-		els = append(els, group.New(tr.T("Voice"), voiceChoice(v.p.cloner, f)))
-		if m.Speed {
-			els = append(els, speedControl(f))
-		}
 		for _, fl := range f.fields {
-			els = append(els, fl.Element())
+			fields = append(fields, fl.Element())
 		}
 	}
-	return voiceSettings(els)
+	return v.settings(f, rt.Manifest(), ready, v.callout(), fields)
 }

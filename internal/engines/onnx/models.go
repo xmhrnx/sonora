@@ -35,6 +35,10 @@ type model struct {
 	Steps int
 	// Int8 unpacks only the int8 models of a package that ships both.
 	Int8 bool
+	// EnglishOnly marks Whisper models without language selection or translation.
+	EnglishOnly bool
+	// MergedDecoder selects the two-file Moonshine v2 format.
+	MergedDecoder bool
 	// Extra are single files the model also needs, downloaded once
 	// next to the packages and shared.
 	Extra []string

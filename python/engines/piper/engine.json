@@ -26,264 +26,199 @@
   "speed": true,
   "default_voice": "en_US-lessac-medium",
   "voices": [
-    {
-      "id": "en_US-lessac-medium",
-      "name": "Lessac",
-      "group": "English (US)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "en_US-lessac-high",
-      "name": "Lessac",
-      "group": "English (US)",
-      "description": "High quality"
-    },
-    {
-      "id": "en_US-amy-medium",
-      "name": "Amy",
-      "group": "English (US)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "en_US-ryan-high",
-      "name": "Ryan",
-      "group": "English (US)",
-      "description": "High quality"
-    },
-    {
-      "id": "en_US-joe-medium",
-      "name": "Joe",
-      "group": "English (US)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "en_US-kristin-medium",
-      "name": "Kristin",
-      "group": "English (US)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "en_US-hfc_female-medium",
-      "name": "Hfc Female",
-      "group": "English (US)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "en_US-hfc_male-medium",
-      "name": "Hfc Male",
-      "group": "English (US)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "en_US-libritts_r-medium",
-      "name": "Libritts R",
-      "group": "English (US)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "en_GB-alba-medium",
-      "name": "Alba",
-      "group": "English (UK)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "en_GB-cori-high",
-      "name": "Cori",
-      "group": "English (UK)",
-      "description": "High quality"
-    },
-    {
-      "id": "en_GB-northern_english_male-medium",
-      "name": "Northern English Male",
-      "group": "English (UK)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "de_DE-thorsten-high",
-      "name": "Thorsten",
-      "group": "German",
-      "description": "High quality"
-    },
-    {
-      "id": "de_DE-thorsten-medium",
-      "name": "Thorsten",
-      "group": "German",
-      "description": "Medium quality"
-    },
-    {
-      "id": "fr_FR-siwis-medium",
-      "name": "Siwis",
-      "group": "French",
-      "description": "Medium quality"
-    },
-    {
-      "id": "fr_FR-upmc-medium",
-      "name": "Upmc",
-      "group": "French",
-      "description": "Medium quality"
-    },
-    {
-      "id": "es_ES-davefx-medium",
-      "name": "Davefx",
-      "group": "Spanish (Spain)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "es_MX-claude-high",
-      "name": "Claude",
-      "group": "Spanish (Mexico)",
-      "description": "High quality"
-    },
-    {
-      "id": "it_IT-paola-medium",
-      "name": "Paola",
-      "group": "Italian",
-      "description": "Medium quality"
-    },
-    {
-      "id": "pt_BR-faber-medium",
-      "name": "Faber",
-      "group": "Portuguese (Brazil)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "nl_BE-nathalie-medium",
-      "name": "Nathalie",
-      "group": "Dutch (Belgium)",
-      "description": "Medium quality"
-    },
-    {
-      "id": "pl_PL-gosia-medium",
-      "name": "Gosia",
-      "group": "Polish",
-      "description": "Medium quality"
-    },
-    {
-      "id": "ru_RU-irina-medium",
-      "name": "Irina",
-      "group": "Russian",
-      "description": "Medium quality"
-    },
-    {
-      "id": "uk_UA-ukrainian_tts-medium",
-      "name": "Ukrainian Tts",
-      "group": "Ukrainian",
-      "description": "Medium quality"
-    },
-    {
-      "id": "tr_TR-dfki-medium",
-      "name": "Dfki",
-      "group": "Turkish",
-      "description": "Medium quality"
-    },
-    {
-      "id": "zh_CN-huayan-medium",
-      "name": "Huayan",
-      "group": "Chinese",
-      "description": "Medium quality"
-    },
-    {
-      "id": "eu_ES-antton-medium",
-      "name": "Antton",
-      "group": "Basque",
-      "description": "Medium quality"
-    },
-    {
-      "id": "eu_ES-maider-medium",
-      "name": "Maider",
-      "group": "Basque",
-      "description": "Medium quality"
-    },
-    {
-      "id": "lt_LT-ingute-medium",
-      "name": "Ingutė",
-      "group": "Lithuanian",
-      "description": "Medium quality"
-    },
-    {
-      "id": "lt_LT-reginute1-medium",
-      "name": "Reginutė",
-      "group": "Lithuanian",
-      "description": "Medium quality"
-    },
-    {
-      "id": "sq_AL-edon-medium",
-      "name": "Edon",
-      "group": "Albanian",
-      "description": "Medium quality"
-    },
-    {
-      "id": "ku_TR-berfin_renas-medium",
-      "name": "Berfin Renas",
-      "group": "Kurdish",
-      "description": "Medium quality"
-    },
-    {
-      "id": "kk_KZ-iseke-x_low",
-      "name": "Iseke",
-      "group": "Kazakh",
-      "description": "Low quality"
-    },
-    {
-      "id": "kk_KZ-raya-x_low",
-      "name": "Raya",
-      "group": "Kazakh",
-      "description": "Low quality"
-    },
-    {
-      "id": "hi_IN-priyamvada-medium",
-      "name": "Priyamvada",
-      "group": "Hindi",
-      "description": "Medium quality"
-    },
-    {
-      "id": "hi_IN-rohan-medium",
-      "name": "Rohan",
-      "group": "Hindi",
-      "description": "Medium quality"
-    },
-    {
-      "id": "ml_IN-arjun-medium",
-      "name": "Arjun",
-      "group": "Malayalam",
-      "description": "Medium quality"
-    },
-    {
-      "id": "ml_IN-meera-medium",
-      "name": "Meera",
-      "group": "Malayalam",
-      "description": "Medium quality"
-    },
-    {
-      "id": "ne_NP-chitwan-medium",
-      "name": "Chitwan",
-      "group": "Nepali",
-      "description": "Medium quality"
-    },
-    {
-      "id": "ne_NP-google-medium",
-      "name": "Google",
-      "group": "Nepali",
-      "description": "Medium quality"
-    },
-    {
-      "id": "ur_PK-fasih-medium",
-      "name": "Fasih",
-      "group": "Urdu",
-      "description": "Medium quality"
-    },
-    {
-      "id": "id_ID-news_tts-medium",
-      "name": "News TTS",
-      "group": "Indonesian",
-      "description": "Medium quality"
-    },
-    {
-      "id": "sw_CD-lanfrica-medium",
-      "name": "Lanfrica",
-      "group": "Swahili",
-      "description": "Medium quality"
-    }
+    {"id": "en_US-lessac-medium", "name": "Lessac", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-lessac-high", "name": "Lessac", "group": "English (US)", "description": "High quality"},
+    {"id": "en_US-amy-medium", "name": "Amy", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-ryan-high", "name": "Ryan", "group": "English (US)", "description": "High quality"},
+    {"id": "en_US-joe-medium", "name": "Joe", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-kristin-medium", "name": "Kristin", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-hfc_female-medium", "name": "Hfc Female", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-hfc_male-medium", "name": "Hfc Male", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-libritts_r-medium", "name": "Libritts R", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-amy-low", "name": "Amy", "group": "English (US)", "description": "Low quality"},
+    {"id": "en_US-arctic-medium", "name": "Arctic", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-bryce-medium", "name": "Bryce", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-danny-low", "name": "Danny", "group": "English (US)", "description": "Low quality"},
+    {"id": "en_US-hifi_tts_92-medium", "name": "HiFi TTS 92", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-john-medium", "name": "John", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-kathleen-low", "name": "Kathleen", "group": "English (US)", "description": "Low quality"},
+    {"id": "en_US-kathleen-medium", "name": "Kathleen", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-kusal-medium", "name": "Kusal", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-l2arctic-medium", "name": "L2-ARCTIC", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-lessac-low", "name": "Lessac", "group": "English (US)", "description": "Low quality"},
+    {"id": "en_US-libritts-high", "name": "LibriTTS", "group": "English (US)", "description": "High quality"},
+    {"id": "en_US-ljspeech-high", "name": "LJSpeech", "group": "English (US)", "description": "High quality"},
+    {"id": "en_US-ljspeech-medium", "name": "LJSpeech", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-mike-medium", "name": "Mike", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-norman-medium", "name": "Norman", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-reza_ibrahim-medium", "name": "Reza Ibrahim", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-ryan-low", "name": "Ryan", "group": "English (US)", "description": "Low quality"},
+    {"id": "en_US-ryan-medium", "name": "Ryan", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_US-sam-medium", "name": "Sam", "group": "English (US)", "description": "Medium quality"},
+    {"id": "en_GB-alba-medium", "name": "Alba", "group": "English (UK)", "description": "Medium quality"},
+    {"id": "en_GB-cori-high", "name": "Cori", "group": "English (UK)", "description": "High quality"},
+    {"id": "en_GB-northern_english_male-medium", "name": "Northern English Male", "group": "English (UK)", "description": "Medium quality"},
+    {"id": "en_GB-alan-low", "name": "Alan", "group": "English (UK)", "description": "Low quality"},
+    {"id": "en_GB-alan-medium", "name": "Alan", "group": "English (UK)", "description": "Medium quality"},
+    {"id": "en_GB-aru-medium", "name": "ARU", "group": "English (UK)", "description": "Medium quality"},
+    {"id": "en_GB-cori-medium", "name": "Cori", "group": "English (UK)", "description": "Medium quality"},
+    {"id": "en_GB-jenny_dioco-medium", "name": "Jenny", "group": "English (UK)", "description": "Medium quality"},
+    {"id": "en_GB-semaine-medium", "name": "Semaine", "group": "English (UK)", "description": "Medium quality"},
+    {"id": "en_GB-southern_english_female-low", "name": "Southern English Female", "group": "English (UK)", "description": "Low quality"},
+    {"id": "en_GB-vctk-medium", "name": "VCTK", "group": "English (UK)", "description": "Medium quality"},
+    {"id": "de_DE-thorsten-high", "name": "Thorsten", "group": "German", "description": "High quality"},
+    {"id": "de_DE-thorsten-medium", "name": "Thorsten", "group": "German", "description": "Medium quality"},
+    {"id": "de_DE-eva_k-x_low", "name": "Eva", "group": "German", "description": "Low quality"},
+    {"id": "de_DE-karlsson-low", "name": "Karlsson", "group": "German", "description": "Low quality"},
+    {"id": "de_DE-kerstin-low", "name": "Kerstin", "group": "German", "description": "Low quality"},
+    {"id": "de_DE-kerstin-medium", "name": "Kerstin", "group": "German", "description": "Medium quality"},
+    {"id": "de_DE-mls-medium", "name": "MLS", "group": "German", "description": "Medium quality"},
+    {"id": "de_DE-pavoque-low", "name": "Pavoque", "group": "German", "description": "Low quality"},
+    {"id": "de_DE-ramona-low", "name": "Ramona", "group": "German", "description": "Low quality"},
+    {"id": "de_DE-thorsten-low", "name": "Thorsten", "group": "German", "description": "Low quality"},
+    {"id": "de_DE-thorsten_emotional-medium", "name": "Thorsten Emotional", "group": "German", "description": "Medium quality"},
+    {"id": "fr_FR-siwis-medium", "name": "Siwis", "group": "French", "description": "Medium quality"},
+    {"id": "fr_FR-upmc-medium", "name": "Upmc", "group": "French", "description": "Medium quality"},
+    {"id": "fr_FR-gilles-low", "name": "Gilles", "group": "French", "description": "Low quality"},
+    {"id": "fr_FR-mls-medium", "name": "MLS", "group": "French", "description": "Medium quality"},
+    {"id": "fr_FR-mls_1840-low", "name": "MLS 1840", "group": "French", "description": "Low quality"},
+    {"id": "fr_FR-siwis-low", "name": "Siwis", "group": "French", "description": "Low quality"},
+    {"id": "fr_FR-tom-medium", "name": "Tom", "group": "French", "description": "Medium quality"},
+    {"id": "es_ES-davefx-medium", "name": "Davefx", "group": "Spanish (Spain)", "description": "Medium quality"},
+    {"id": "es_ES-carlfm-x_low", "name": "Carlfm", "group": "Spanish (Spain)", "description": "Low quality"},
+    {"id": "es_ES-mls_10246-low", "name": "MLS 10246", "group": "Spanish (Spain)", "description": "Low quality"},
+    {"id": "es_ES-mls_9972-low", "name": "MLS 9972", "group": "Spanish (Spain)", "description": "Low quality"},
+    {"id": "es_ES-sharvard-medium", "name": "Sharvard", "group": "Spanish (Spain)", "description": "Medium quality"},
+    {"id": "es_MX-claude-high", "name": "Claude", "group": "Spanish (Mexico)", "description": "High quality"},
+    {"id": "es_MX-ald-medium", "name": "Ald", "group": "Spanish (Mexico)", "description": "Medium quality"},
+    {"id": "es_MX-ald-x_low", "name": "Ald", "group": "Spanish (Mexico)", "description": "Low quality"},
+    {"id": "it_IT-paola-medium", "name": "Paola", "group": "Italian", "description": "Medium quality"},
+    {"id": "it_IT-riccardo-x_low", "name": "Riccardo", "group": "Italian", "description": "Low quality"},
+    {"id": "it_IT-serena-high", "name": "Serena", "group": "Italian", "description": "High quality"},
+    {"id": "it_IT-serena-medium", "name": "Serena", "group": "Italian", "description": "Medium quality"},
+    {"id": "pt_BR-faber-medium", "name": "Faber", "group": "Portuguese (Brazil)", "description": "Medium quality"},
+    {"id": "pt_BR-cadu-medium", "name": "Cadu", "group": "Portuguese (Brazil)", "description": "Medium quality"},
+    {"id": "pt_BR-edresson-low", "name": "Edresson", "group": "Portuguese (Brazil)", "description": "Low quality"},
+    {"id": "pt_BR-jeff-medium", "name": "Jeff", "group": "Portuguese (Brazil)", "description": "Medium quality"},
+    {"id": "nl_BE-nathalie-medium", "name": "Nathalie", "group": "Dutch (Belgium)", "description": "Medium quality"},
+    {"id": "nl_BE-flemishguy-medium", "name": "Flemishguy", "group": "Dutch (Belgium)", "description": "Medium quality"},
+    {"id": "nl_BE-nathalie-x_low", "name": "Nathalie", "group": "Dutch (Belgium)", "description": "Low quality"},
+    {"id": "nl_BE-rdh-medium", "name": "RDH", "group": "Dutch (Belgium)", "description": "Medium quality"},
+    {"id": "nl_BE-rdh-x_low", "name": "RDH", "group": "Dutch (Belgium)", "description": "Low quality"},
+    {"id": "pl_PL-gosia-medium", "name": "Gosia", "group": "Polish", "description": "Medium quality"},
+    {"id": "pl_PL-bass-high", "name": "Bass", "group": "Polish", "description": "High quality"},
+    {"id": "pl_PL-darkman-medium", "name": "Darkman", "group": "Polish", "description": "Medium quality"},
+    {"id": "pl_PL-mc_speech-medium", "name": "MC Speech", "group": "Polish", "description": "Medium quality"},
+    {"id": "pl_PL-mls_6892-low", "name": "MLS 6892", "group": "Polish", "description": "Low quality"},
+    {"id": "ru_RU-irina-medium", "name": "Irina", "group": "Russian", "description": "Medium quality"},
+    {"id": "ru_RU-denis-medium", "name": "Denis", "group": "Russian", "description": "Medium quality"},
+    {"id": "ru_RU-dmitri-medium", "name": "Dmitri", "group": "Russian", "description": "Medium quality"},
+    {"id": "ru_RU-ruslan-medium", "name": "Ruslan", "group": "Russian", "description": "Medium quality"},
+    {"id": "uk_UA-ukrainian_tts-medium", "name": "Ukrainian Tts", "group": "Ukrainian", "description": "Medium quality"},
+    {"id": "uk_UA-lada-medium", "name": "Lada", "group": "Ukrainian", "description": "Medium quality"},
+    {"id": "uk_UA-lada-x_low", "name": "Lada", "group": "Ukrainian", "description": "Low quality"},
+    {"id": "uk_UA-mykyta-high", "name": "Mykyta", "group": "Ukrainian", "description": "High quality"},
+    {"id": "uk_UA-oleksa-high", "name": "Oleksa", "group": "Ukrainian", "description": "High quality"},
+    {"id": "uk_UA-tetiana-high", "name": "Tetiana", "group": "Ukrainian", "description": "High quality"},
+    {"id": "tr_TR-dfki-medium", "name": "Dfki", "group": "Turkish", "description": "Medium quality"},
+    {"id": "zh_CN-huayan-medium", "name": "Huayan", "group": "Chinese", "description": "Medium quality"},
+    {"id": "zh_CN-chaowen-medium", "name": "Chaowen", "group": "Chinese", "description": "Medium quality"},
+    {"id": "zh_CN-huayan-x_low", "name": "Huayan", "group": "Chinese", "description": "Low quality"},
+    {"id": "zh_CN-xiao_ya-medium", "name": "Xiao Ya", "group": "Chinese", "description": "Medium quality"},
+    {"id": "eu_ES-antton-medium", "name": "Antton", "group": "Basque", "description": "Medium quality"},
+    {"id": "eu_ES-maider-medium", "name": "Maider", "group": "Basque", "description": "Medium quality"},
+    {"id": "lt_LT-ingute-medium", "name": "Ingutė", "group": "Lithuanian", "description": "Medium quality"},
+    {"id": "lt_LT-reginute1-medium", "name": "Reginutė", "group": "Lithuanian", "description": "Medium quality"},
+    {"id": "sq_AL-edon-medium", "name": "Edon", "group": "Albanian", "description": "Medium quality"},
+    {"id": "ku_TR-berfin_renas-medium", "name": "Berfin Renas", "group": "Kurdish", "description": "Medium quality"},
+    {"id": "kk_KZ-iseke-x_low", "name": "Iseke", "group": "Kazakh", "description": "Low quality"},
+    {"id": "kk_KZ-raya-x_low", "name": "Raya", "group": "Kazakh", "description": "Low quality"},
+    {"id": "kk_KZ-issai-high", "name": "ISSAI", "group": "Kazakh", "description": "High quality"},
+    {"id": "hi_IN-priyamvada-medium", "name": "Priyamvada", "group": "Hindi", "description": "Medium quality"},
+    {"id": "hi_IN-rohan-medium", "name": "Rohan", "group": "Hindi", "description": "Medium quality"},
+    {"id": "hi_IN-pratham-medium", "name": "Pratham", "group": "Hindi", "description": "Medium quality"},
+    {"id": "ml_IN-arjun-medium", "name": "Arjun", "group": "Malayalam", "description": "Medium quality"},
+    {"id": "ml_IN-meera-medium", "name": "Meera", "group": "Malayalam", "description": "Medium quality"},
+    {"id": "ml_IN-google-medium", "name": "Google", "group": "Malayalam", "description": "Medium quality"},
+    {"id": "ne_NP-chitwan-medium", "name": "Chitwan", "group": "Nepali", "description": "Medium quality"},
+    {"id": "ne_NP-google-medium", "name": "Google", "group": "Nepali", "description": "Medium quality"},
+    {"id": "ne_NP-google-x_low", "name": "Google", "group": "Nepali", "description": "Low quality"},
+    {"id": "ur_PK-fasih-medium", "name": "Fasih", "group": "Urdu", "description": "Medium quality"},
+    {"id": "ur_PK-aegis_female-medium", "name": "Aegis Female", "group": "Urdu", "description": "Medium quality"},
+    {"id": "id_ID-news_tts-medium", "name": "News TTS", "group": "Indonesian", "description": "Medium quality"},
+    {"id": "sw_CD-lanfrica-medium", "name": "Lanfrica", "group": "Swahili", "description": "Medium quality"},
+    {"id": "af_ZA-google-medium", "name": "Google", "group": "Afrikaans", "description": "Medium quality"},
+    {"id": "ar_JO-clartts-medium", "name": "Clartts", "group": "Arabic", "description": "Medium quality"},
+    {"id": "ar_JO-kareem-low", "name": "Kareem", "group": "Arabic", "description": "Low quality"},
+    {"id": "ar_JO-kareem-medium", "name": "Kareem", "group": "Arabic", "description": "Medium quality"},
+    {"id": "bg_BG-dimitar-medium", "name": "Dimitar", "group": "Bulgarian", "description": "Medium quality"},
+    {"id": "bn_BD-google-medium", "name": "Google", "group": "Bengali", "description": "Medium quality"},
+    {"id": "ca_ES-upc_ona-medium", "name": "Ona", "group": "Catalan", "description": "Medium quality"},
+    {"id": "ca_ES-upc_ona-x_low", "name": "Ona", "group": "Catalan", "description": "Low quality"},
+    {"id": "ca_ES-upc_pau-x_low", "name": "UPC Pau", "group": "Catalan", "description": "Low quality"},
+    {"id": "cs_CZ-jirka-low", "name": "Jirka", "group": "Czech", "description": "Low quality"},
+    {"id": "cs_CZ-jirka-medium", "name": "Jirka", "group": "Czech", "description": "Medium quality"},
+    {"id": "cs_CZ-kasandra-medium", "name": "Kasandra", "group": "Czech", "description": "Medium quality"},
+    {"id": "cy_GB-bu_tts-medium", "name": "BU TTS", "group": "Welsh", "description": "Medium quality"},
+    {"id": "cy_GB-gwryw_gogleddol-medium", "name": "Gwryw Gogleddol", "group": "Welsh", "description": "Medium quality"},
+    {"id": "da_DK-talesyntese-medium", "name": "Talesyntese", "group": "Danish", "description": "Medium quality"},
+    {"id": "el_GR-joy-medium", "name": "Joy", "group": "Greek", "description": "Medium quality"},
+    {"id": "el_GR-rapunzelina-low", "name": "Rapunzelina", "group": "Greek", "description": "Low quality"},
+    {"id": "el_GR-rapunzelina-medium", "name": "Rapunzelina", "group": "Greek", "description": "Medium quality"},
+    {"id": "es_AR-daniela-high", "name": "Daniela", "group": "Spanish (Argentina)", "description": "High quality"},
+    {"id": "et_EE-news-medium", "name": "News", "group": "Estonian", "description": "Medium quality"},
+    {"id": "fa_IR-amir-medium", "name": "Amir", "group": "Persian", "description": "Medium quality"},
+    {"id": "fa_IR-ganji-medium", "name": "Ganji", "group": "Persian", "description": "Medium quality"},
+    {"id": "fa_IR-ganji_adabi-medium", "name": "Ganji Adabi", "group": "Persian", "description": "Medium quality"},
+    {"id": "fa_IR-gyro-medium", "name": "Gyro", "group": "Persian", "description": "Medium quality"},
+    {"id": "fa_IR-magnoliasis-medium", "name": "Magnoliasis", "group": "Persian", "description": "Medium quality"},
+    {"id": "fa_IR-reza_ibrahim-medium", "name": "Reza Ibrahim", "group": "Persian", "description": "Medium quality"},
+    {"id": "fi_FI-harri-low", "name": "Harri", "group": "Finnish", "description": "Low quality"},
+    {"id": "fi_FI-harri-medium", "name": "Harri", "group": "Finnish", "description": "Medium quality"},
+    {"id": "gu_IN-google-medium", "name": "Google", "group": "Gujarati", "description": "Medium quality"},
+    {"id": "he_IL-saspeech-medium", "name": "Saspeech", "group": "Hebrew", "description": "Medium quality"},
+    {"id": "hu_HU-anna-medium", "name": "Anna", "group": "Hungarian", "description": "Medium quality"},
+    {"id": "hu_HU-berta-medium", "name": "Berta", "group": "Hungarian", "description": "Medium quality"},
+    {"id": "hu_HU-imre-medium", "name": "Imre", "group": "Hungarian", "description": "Medium quality"},
+    {"id": "hy_AM-gor-medium", "name": "Gor", "group": "Armenian", "description": "Medium quality"},
+    {"id": "is_IS-bui-medium", "name": "Búi", "group": "Icelandic", "description": "Medium quality"},
+    {"id": "is_IS-salka-medium", "name": "Salka", "group": "Icelandic", "description": "Medium quality"},
+    {"id": "is_IS-steinn-medium", "name": "Steinn", "group": "Icelandic", "description": "Medium quality"},
+    {"id": "is_IS-ugla-medium", "name": "Ugla", "group": "Icelandic", "description": "Medium quality"},
+    {"id": "ja_JP-hi_fi_captain-medium", "name": "Hi-Fi Captain", "group": "Japanese", "description": "Medium quality"},
+    {"id": "ka_GE-natia-medium", "name": "Natia", "group": "Georgian", "description": "Medium quality"},
+    {"id": "kn_IN-google-medium", "name": "Google", "group": "Kannada", "description": "Medium quality"},
+    {"id": "ko_KR-kss-medium", "name": "KSS", "group": "Korean", "description": "Medium quality"},
+    {"id": "lb_LU-marylux-medium", "name": "Marylux", "group": "Luxembourgish", "description": "Medium quality"},
+    {"id": "lv_LV-aivars-medium", "name": "Aivars", "group": "Latvian", "description": "Medium quality"},
+    {"id": "mr_IN-google-medium", "name": "Google", "group": "Marathi", "description": "Medium quality"},
+    {"id": "nl_NL-alex-medium", "name": "Alex", "group": "Dutch", "description": "Medium quality"},
+    {"id": "nl_NL-mls-medium", "name": "MLS", "group": "Dutch", "description": "Medium quality"},
+    {"id": "nl_NL-mls_5809-low", "name": "MLS 5809", "group": "Dutch", "description": "Low quality"},
+    {"id": "nl_NL-mls_7432-low", "name": "MLS 7432", "group": "Dutch", "description": "Low quality"},
+    {"id": "nl_NL-pim-medium", "name": "Pim", "group": "Dutch", "description": "Medium quality"},
+    {"id": "nl_NL-ronnie-medium", "name": "Ronnie", "group": "Dutch", "description": "Medium quality"},
+    {"id": "no_NO-nvcc-medium", "name": "NVCC", "group": "Norwegian", "description": "Medium quality"},
+    {"id": "no_NO-talesyntese-medium", "name": "Talesyntese", "group": "Norwegian", "description": "Medium quality"},
+    {"id": "pt_PT-tugão-medium", "name": "Tugão", "group": "Portuguese (Portugal)", "description": "Medium quality"},
+    {"id": "ro_RO-mihai-medium", "name": "Mihai", "group": "Romanian", "description": "Medium quality"},
+    {"id": "si_LK-google-medium", "name": "Google", "group": "Sinhala", "description": "Medium quality"},
+    {"id": "sk_SK-lili-medium", "name": "Lili", "group": "Slovak", "description": "Medium quality"},
+    {"id": "sl_SI-artur-medium", "name": "Artur", "group": "Slovenian", "description": "Medium quality"},
+    {"id": "sr_RS-serbski_institut-medium", "name": "Serbski Institut", "group": "Serbian", "description": "Medium quality"},
+    {"id": "sv_SE-alma-medium", "name": "Alma", "group": "Swedish", "description": "Medium quality"},
+    {"id": "sv_SE-lisa-medium", "name": "Lisa", "group": "Swedish", "description": "Medium quality"},
+    {"id": "sv_SE-nst-medium", "name": "NST", "group": "Swedish", "description": "Medium quality"},
+    {"id": "ta_IN-google-medium", "name": "Google", "group": "Tamil", "description": "Medium quality"},
+    {"id": "te_IN-google-medium", "name": "Google", "group": "Telugu", "description": "Medium quality"},
+    {"id": "te_IN-maya-medium", "name": "Maya", "group": "Telugu", "description": "Medium quality"},
+    {"id": "te_IN-padmavathi-medium", "name": "Padmavathi", "group": "Telugu", "description": "Medium quality"},
+    {"id": "te_IN-venkatesh-medium", "name": "Venkatesh", "group": "Telugu", "description": "Medium quality"},
+    {"id": "th_TH-tsync2-medium", "name": "Tsync2", "group": "Thai", "description": "Medium quality"},
+    {"id": "uz_UZ-cv30fd02-medium", "name": "CV30fd02", "group": "Uzbek", "description": "Medium quality"},
+    {"id": "vi_VN-25hours_single-low", "name": "25Hours Single", "group": "Vietnamese", "description": "Low quality"},
+    {"id": "vi_VN-vais1000-medium", "name": "VAIS1000", "group": "Vietnamese", "description": "Medium quality"},
+    {"id": "vi_VN-vivos-x_low", "name": "Vivos", "group": "Vietnamese", "description": "Low quality"}
   ],
   "options": [
     {

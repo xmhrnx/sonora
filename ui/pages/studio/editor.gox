@@ -20,59 +20,46 @@ func editorInText(onChange func(text string)) *giode.InputElement {
 	       />
 }
 
-func editorSampleButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
+func editorIcon(path string) giode.Element {
+	return <icons.Icon path={path} size={15} color="" />
+}
+
+func editorButton(path string, onClick func()) *giode.ButtonElement {
 	return <button
-		       style={ghost}
+		       style={{Color: "theme.muted", Background: "theme.text", FontSize: 13, Padding: "6 10", BorderRadius: 8}}
 		       variant={giode.VariantGhost}
-		       icon={<icons.Icon path={icons.Sparkles} size={15} color="" />}
+		       icon={<editorIcon path={path} />}
 		       onClick={onClick}
 	       />
 }
 
-func editorClearButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
-	return <button
-		       style={ghost}
-		       variant={giode.VariantGhost}
-		       icon={<icons.Icon path={icons.Trash} size={15} color="" />}
-		       onClick={onClick}
-	       />
+func engineNotice(hint string) giode.Element {
+	return <text style={{Width: "fill", Color: "theme.secondary", FontSize: 12, LineHeight: 17}}>{tr.T(hint)}</text>
 }
 
-func editorExpandButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
-	return <button
-		       style={ghost}
-		       variant={giode.VariantGhost}
-		       icon={<icons.Icon path={icons.Expand} size={15} color="" />}
-		       onClick={onClick}
-	       />
-}
-
-func editorOpenButton(ghost giode.Styles, onClick func()) *giode.ButtonElement {
-	return <button
-		       style={ghost}
-		       variant={giode.VariantGhost}
-		       icon={<icons.Icon path={icons.FileText} size={15} color="" />}
-		       onClick={onClick}
-	       />
-}
-
-func editorFooterBox(stats string) *giode.BoxElement {
-	return <box style={{FlexGrow: 1}}>
+// Keep both lines at full width, even when the license spans several lines.
+func scriptFooter(stats, hint string) giode.Element {
+	return <stack style={{Width: "fill", Gap: 6}}>
 		       <text style={theme.Caption}>{stats}</text>
-	       </box>
+		       <visible if={hint != ""}>
+			       <engineNotice hint={hint} />
+		       </visible>
+	       </stack>
 }
 
-func editorHeaderBox() *giode.BoxElement {
-	return <box style={{FlexGrow: 1}}>
-		       <text style={theme.Heading}>{tr.T("Script")}</text>
-	       </box>
-}
-
-func editorStack(card giode.Styles, header []giode.Element, e *editor, footer []giode.Element) *giode.BoxElement {
+func (e *editor) view(card giode.Styles, stats, hint string, expandable bool) giode.Element {
 	return <stack style={card}>
-		       <row style={{Width: "fill", Align: "center", Wrap: "nowrap", Gap: 4}}>{...header}</row>
-		       <box style={{Width: "fill", FlexGrow: 1, Padding: giode.Inset{Right: 8}, Overflow: "hidden"}}>{e.in}</box>
+		       <row style={{Width: "fill", Align: "center", Wrap: "nowrap", Gap: 4}}>
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Heading}>{tr.T("Script")}</text>
+			       </box>
+			       {e.open}
+			       {e.sample}
+			       {e.clear}
+			       <visible if={expandable}>{e.expand}</visible>
+		       </row>
+		       <box style={{Width: "fill", FlexGrow: 1, Padding: "0 8 0 0", Overflow: "hidden"}}>{e.in}</box>
 		       <divider style={{Color: "theme.border"}} />
-		       <row style={{Width: "fill", Align: "center", Gap: 8, Wrap: "nowrap"}}>{...footer}</row>
+		       <scriptFooter stats={stats} hint={hint} />
 	       </stack>
 }

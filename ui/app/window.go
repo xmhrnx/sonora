@@ -5,6 +5,7 @@ import (
 	"image"
 	"log"
 	"os"
+	"runtime"
 
 	gioapp "gioui.org/app"
 	"gioui.org/io/event"
@@ -19,13 +20,19 @@ import (
 func windowConfig(c *core.Ctx, saveDraft func()) giode.Config {
 	store := c.Settings
 	cfg := giode.Config{
-		Title:      "Sonora",
-		Icon:       assets.Icon,
-		Size:       image.Pt(1280, 820),
-		MinWidth:   360, // narrow windows get the phone layout
-		MinHeight:  560,
-		Resizable:  true,
-		Frameless:  true,
+		Title:     "Sonora",
+		Icon:      assets.Icon,
+		Size:      image.Pt(1280, 820),
+		MinWidth:  360, // narrow windows get the phone layout
+		MinHeight: 560,
+		Resizable: true,
+		NativeFrame: giode.NativeFrame{
+			Appearance: giode.FrameAppearanceTheme,
+			TitleBar:   "theme.surface",
+			TitleText:  "theme.text",
+			Border:     "theme.border",
+			Corners:    giode.FrameCornersRound,
+		},
 		Center:     true,
 		Background: "theme.background",
 		// The chosen language, or the system's when Sonora has it.
@@ -55,7 +62,7 @@ func windowConfig(c *core.Ctx, saveDraft func()) giode.Config {
 		// instead: the next launch starts clean. Work in progress keeps
 		// it alive to finish.
 		OnEvent: func(ev event.Event) {
-			if v, ok := ev.(gioapp.ViewEvent); ok && core.Mobile && !v.Valid() && !c.Busy() {
+			if v, ok := ev.(gioapp.ViewEvent); ok && runtime.GOOS == "android" && !v.Valid() && !c.Busy() {
 				saveDraft()
 				log.Print("sonora: the screen was destroyed while idle; exiting so the next launch starts clean")
 				os.Exit(0)
@@ -82,7 +89,7 @@ func windowConfig(c *core.Ctx, saveDraft func()) giode.Config {
 	}
 	if core.Mobile {
 		// The OS owns the window and runs one instance.
-		cfg.Frameless, cfg.Center = false, false
+		cfg.Center = false
 	} else {
 		cfg.SingleInstanceLock = &giode.SingleInstanceLock{UniqueID: "com.sonora.app"}
 	}

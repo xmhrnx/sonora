@@ -30,6 +30,11 @@ func recognizerConfig(dir string, m model) (sherpa.RecognizerConfig, error) {
 	case sherpa.SenseVoice:
 		errs = append(errs, find(&cfg.Model, "model*.onnx"), find(&cfg.Tokens, "tokens.txt"))
 	case sherpa.Moonshine:
+		if m.MergedDecoder {
+			errs = append(errs, find(&cfg.Encoder, "encoder_model.ort"),
+				find(&cfg.MergedDecoder, "decoder_model_merged.ort"), find(&cfg.Tokens, "tokens.txt"))
+			break
+		}
 		errs = append(errs, find(&cfg.Preprocessor, "preprocess*.onnx"), find(&cfg.Encoder, "encode*.onnx"),
 			find(&cfg.Decoder, "uncached_decode*.onnx"), find(&cfg.CachedDecoder, "cached_decode*.onnx"),
 			find(&cfg.Tokens, "tokens.txt"))

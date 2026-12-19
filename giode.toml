@@ -18,10 +18,7 @@ icon = "assets/icon/icon.png"
 package = "./cmd/sonora"
 # For local Linux on-device testing after fetching the native libraries.
 # tags = "sherpa"
-# Not iOS: the build has no on-device engines or recording there (no
-# sherpa-onnx libraries for iOS, and record/capture_mobile.go is a stub),
-# leaving only API servers the user runs elsewhere. See RELEASING.md.
-platforms = ["windows", "macos", "linux", "android"]
+platforms = ["windows", "macos", "linux", "android", "ios"]
 publisher = "Sonora"
 description = "A speech studio: text to speech and speech to text."
 website = "https://xmhrnx.github.io/sonora/"
@@ -82,8 +79,9 @@ icon_foreground = "assets/icon/android-foreground.png"
 icon_background = "#15163a"
 icon_monochrome = "assets/icon/android-monochrome.png"
 
-# iOS isn't in app.platforms (see above); kept for a future iOS build.
+# Experimental arm64 device build. Run go run ./tools/fetchsherpa ios first.
 [ios]
+min_os = 15
 # Opaque and square: iOS rounds the corners itself (tools/makeicon).
 icon = "assets/icon/icon-ios.png"
 

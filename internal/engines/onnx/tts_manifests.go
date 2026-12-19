@@ -59,7 +59,7 @@ func piperManifest() *engines.Manifest {
 		Description: "Fast neural voices in many languages that run offline on this device. Each voice downloads the first time you use it; high-quality voices are larger and slower.",
 		Tags:        []string{"Offline", "43 languages", "Fast"},
 		License:     "GPL-3.0 · voices vary", Homepage: "https://github.com/OHF-Voice/piper1-gpl",
-		Size: "26–116 MB per voice", Accent: []string{"#a3e635", "#10b981"},
+		Size: "26–131 MB per voice", Accent: []string{"#a3e635", "#10b981"},
 		Kind: engines.KindOnDevice, Speed: true, Voices: voices, DefaultVoice: piperVoices[0].ID,
 	}
 }

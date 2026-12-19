@@ -22,7 +22,7 @@ permissions:
 
 env:
   # Keep the view compiler in sync with the framework in go.mod.
-  GIODE_CLI: v2.0.23-alpha.1
+  GIODE_CLI: v2.0.26-alpha.1
 
 jobs:
   build:

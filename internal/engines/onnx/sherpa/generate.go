@@ -1,14 +1,8 @@
-//go:build sherpa || android
+//go:build sherpa || android || (ios && arm64)
 
 package sherpa
 
 /*
-#cgo CFLAGS: -I${SRCDIR}
-#cgo LDFLAGS: -lsherpa-onnx-c-api -lonnxruntime
-#cgo android,arm64 LDFLAGS: -L${SRCDIR}/../../../../third_party/sherpa-onnx/android/arm64-v8a
-#cgo android,arm LDFLAGS: -L${SRCDIR}/../../../../third_party/sherpa-onnx/android/armeabi-v7a
-#cgo android,amd64 LDFLAGS: -L${SRCDIR}/../../../../third_party/sherpa-onnx/android/x86_64
-#cgo linux,!android,amd64 LDFLAGS: -L${SRCDIR}/../../../../third_party/sherpa-onnx/linux-x64
 #include <stdlib.h>
 #include <string.h>
 #include "c-api.h"

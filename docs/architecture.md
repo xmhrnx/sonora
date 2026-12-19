@@ -1,7 +1,7 @@
 # Architecture
 
 Sonora uses [Giode v2](https://github.com/xmhrnx/giode) on top of [Gio](https://gioui.org).
-GOX files define the views for desktop and Android. Go controllers own state and
+GOX files define the views for desktop, Android and iOS. Go controllers own state and
 event handlers. The Giode CLI compiles the markup into a temporary build overlay.
 Desktop Python models run in isolated worker processes. On-device engines use
 Sherpa ONNX in the app process.
@@ -45,9 +45,14 @@ on the next launch. User plugins live in `<data>/plugins`.
 
 `internal/engines/onnx` runs Kitten, Kokoro, Piper and ZipVoice models inside the app through
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)'s C API (`onnx/sherpa`, cgo). It is
-compiled in on Android, and on desktops with the `sherpa` build tag; without it the
+included on Android and iOS arm64 devices. Desktop builds opt in with the `sherpa` build tag. Without it the
 package reports `Available = false` and the engines are hidden. `tools/fetchsherpa`
-downloads the prebuilt libraries into `third_party/sherpa-onnx/`.
+downloads the prebuilt libraries into `third_party/sherpa-onnx/`. Android packages
+shared libraries in an AAR. iOS uses the verified device slices from static XCFrameworks.
+
+The same binding transcribes with Whisper, Parakeet, Underdog Bark, SenseVoice
+and Moonshine. Moonshine v2 uses two ORT files, including a merged decoder.
+Older English packages keep their preprocessor and separate decoders.
 
 Models are sherpa-onnx's self-contained packages (model, tokens, espeak-ng data, voices),
 downloaded on first use to `<data>/models/ondevice/<package>/`. Each Piper voice is its own
@@ -103,7 +108,7 @@ WebVTT (`transcripts/export.go`).
 
 ## UI
 
-- `ui/app` wires services and pages; `ui/shell` is the frame (title bar, sidebar).
+- `ui/app` wires services and pages and configures the native frame. `ui/shell` switches between the sidebar and bottom tabs at 1100 dp.
 - `ui/pages/transcribe` is the speech-to-text page; the Engines page shows voice and
   transcription engines on two tabs.
 - `ui/pages/*` are the six screens (Studio, Transcribe, Library, Profiles, Engines,

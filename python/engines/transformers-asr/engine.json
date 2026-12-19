@@ -18,7 +18,9 @@
      "suggestions": ["openai/whisper-large-v3-turbo", "openai/whisper-small", "distil-whisper/distil-large-v3.5",
       "UsefulSensors/moonshine-base", "facebook/wav2vec2-base-960h", "openai/whisper-large-v3",
       "openai/whisper-medium", "openai/whisper-base", "distil-whisper/distil-small.en",
-      "UsefulSensors/moonshine-tiny"],
+      "UsefulSensors/moonshine-tiny", "openai/whisper-tiny", "openai/whisper-large-v2",
+      "openai/whisper-tiny.en", "openai/whisper-base.en", "openai/whisper-small.en", "openai/whisper-medium.en",
+      "distil-whisper/distil-medium.en", "distil-whisper/distil-large-v2", "distil-whisper/distil-large-v3"],
      "help": "Any automatic-speech-recognition model ID from huggingface.co"}
   ]
 }

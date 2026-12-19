@@ -44,12 +44,12 @@ func senseVoiceManifest() *engines.Manifest {
 
 func moonshineManifest() *engines.Manifest {
 	return &engines.Manifest{
-		ID: "ondevice-moonshine", Name: "Moonshine", Vendor: "Useful Sensors · on device",
-		Description: "Small, fast English speech recognition that runs offline even on older phones.",
-		Tags:        []string{"Offline", "Fast", "English"},
-		License:     "MIT", Homepage: "https://github.com/usefulsensors/moonshine",
-		Size: "108–251 MB", Accent: []string{"#fbbf24", "#a855f7"},
-		Kind: engines.KindOnDevice, Task: engines.TaskTranscribe, Languages: []string{"", "en"},
+		ID: "ondevice-moonshine", Name: "Moonshine", Vendor: "Moonshine AI · on device",
+		Description: "Fast offline speech recognition in eight languages. Choose a model for your language.",
+		Tags:        []string{"Offline", "Fast"},
+		License:     "MIT (English) · Moonshine Community License (other languages)", Homepage: "https://github.com/moonshine-ai/moonshine",
+		Size: "29–251 MB", Accent: []string{"#fbbf24", "#a855f7"},
+		Kind: engines.KindOnDevice, Task: engines.TaskTranscribe, Languages: []string{""},
 		Options: []engines.Option{modelOption(moonshineModels, "Base is more accurate; Tiny is faster.")},
 	}
 }

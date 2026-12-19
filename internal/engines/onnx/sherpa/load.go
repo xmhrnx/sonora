@@ -1,9 +1,11 @@
-//go:build sherpa || android
+//go:build sherpa || android || (ios && arm64)
 
 package sherpa
 
 /*
 #cgo CFLAGS: -I${SRCDIR}
+#cgo ios,arm64 LDFLAGS: -L${SRCDIR}/../../../../third_party/sherpa-onnx/ios-arm64
+#cgo ios,arm64 LDFLAGS: -lc++ -framework CoreFoundation -framework Foundation -framework CoreML -framework Accelerate
 #cgo LDFLAGS: -lsherpa-onnx-c-api -lonnxruntime
 #cgo android,arm64 LDFLAGS: -L${SRCDIR}/../../../../third_party/sherpa-onnx/android/arm64-v8a
 #cgo android,arm LDFLAGS: -L${SRCDIR}/../../../../third_party/sherpa-onnx/android/armeabi-v7a

@@ -18,8 +18,8 @@ single scrolling column with a bottom tab bar.
 **Underdog Bark**, **SenseVoice** or **Moonshine** to transcribe, from the Engines page. Sonora downloads the
 model you pick (from 26 MB to about 2 GB; nothing downloads until you choose) and runs it
 with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). ZipVoice clones a voice profile
-right on the phone. Piper has 91 voices in 43 languages. Kokoro has a full-precision model
-for phones with memory to spare. Whisper includes Distil Large v3.5 for English. API servers
+right on the phone. Piper has 145 voices in 43 languages. Kokoro has a full-precision model
+for phones with memory to spare. Whisper has 17 variants. Moonshine covers eight languages. API servers
 work too — run a server such as [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI)
 on your computer, or use a cloud speech or transcription API, and add it under
 *Engines → Add engine*. The Python engines (IndexTTS, Chatterbox, faster-whisper…) are
@@ -82,7 +82,7 @@ Studio; your script is kept when you switch away.
   Norwegian, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish,
   Turkish and Ukrainian. It follows the system language, or pick one in *Settings →
   Appearance*; the app switches at once.
-- **Modern design.** Dark and light themes (or follow the system), a frameless window with a custom title bar,
+- **Modern design.** Dark and light themes (or follow the system), a themed native desktop frame,
   the Inter typeface, a violet-to-cyan accent.
 
 ## Engines
@@ -95,7 +95,7 @@ Studio; your script is kept when you switch away.
 | **Kitten TTS Lite** | 15–80M models, tiny and fast | – | CPU |
 | **Kokoro** | Natural voices in 8 languages, 82M | – | CPU · GPU |
 | **Chatterbox** (Resemble AI) | Strong cloning, emotion control | ✓ | GPU recommended |
-| **Piper** | Real-time voices in 40+ languages | – | CPU |
+| **Piper** | 193 voices in 59 languages | – | CPU |
 | **Underdog Woof** (Conway Research) | Tiny (40 MB) English voices that read numbers, dates and codes naturally; non-commercial license, credit "Voice by Underdog Woof" | – | CPU |
 | **Coqui TTS** | XTTS-v2 or any of 100+ Coqui models by name | ✓ | CPU · GPU |
 | **Hugging Face models** | Any Transformers TTS model by ID (MMS, Bark, VITS…) | – | CPU · GPU |
@@ -111,12 +111,16 @@ Speech to text:
 | --- | --- | --- |
 | **Whisper** (OpenAI, via faster-whisper) | ~100 languages, timestamps, translation to English; Tiny to Large v3 | CPU · NVIDIA GPU |
 | **Hugging Face speech recognition** | Any Transformers ASR model by ID (Whisper variants, Moonshine, wav2vec 2.0, MMS…) | CPU · GPU |
-| **Whisper** *(on device)* | Tiny, Base, Small, Medium, Large v3 or Large v3 Turbo inside the app | Android |
+| **Whisper** *(on device)* | Tiny through Large v3, Turbo and English-only Distil models | Android |
 | **Parakeet** (NVIDIA) *(on device)* | Fast and accurate, English + 24 European languages (v3) or English (v2), punctuated | Android |
 | **Underdog Bark** (Conway Research) *(on device)* | Parakeet fine-tune for English, more accurate; lowercase, no punctuation | Android |
 | **SenseVoice** *(on device)* | Very fast Chinese, Cantonese, English, Japanese, Korean | Android |
-| **Moonshine** *(on device)* | Small, fast English recognition for older phones | Android |
+| **Moonshine** *(on device)* | Arabic, Chinese, English, Japanese, Korean, Spanish, Ukrainian and Vietnamese | Android |
 | **Transcription API** *(add your own)* | OpenAI, Groq, a local Whisper server… | remote |
+
+The experimental iOS device build uses the Android on-device catalog.
+Moonshine English models use the MIT license. Other Moonshine languages use
+the [Moonshine Community License](https://github.com/moonshine-ai/moonshine/blob/main/LICENSE).
 
 Each model has its own license (some, like XTTS-v2, are non-commercial). The engine card
 shows it; check it before commercial use.
@@ -151,7 +155,7 @@ Builds use the [giode CLI](https://github.com/xmhrnx/giode/tree/main/cli), which
 [`giode.toml`](giode.toml):
 
 ```sh
-go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.26-alpha.1
 giode doctor          # what's installed and what each target still needs
 giode run             # run on this computer
 giode build linux     # dist/linux: the executable, a .desktop entry and the icon
@@ -190,7 +194,7 @@ models.
 cmd/sonora/            entry point
 ui/
   app/                 wiring: services, pages, window
-  shell/               title bar, sidebar, frame
+  shell/               responsive navigation and overlays
   pages/               studio/ transcribe/ library/ profiles/ engines/ settings/ (one file per part)
   components/          one package per component (picker, waveform, playerbar, profiledialog, …)
   core/                shared context: services, navigation, saving, sharing, receiving files
@@ -247,6 +251,23 @@ sherpa-onnx, so `giode.toml` lists `third_party/sherpa-onnx/android.aar` (writte
 and the bundle. `tools/packapk` still adds them to an APK built without it. Android builds
 always include the on-device engines; on desktops they need the `sherpa` build tag.
 
+### Experimental iOS device build
+
+Use a Mac with Xcode and an arm64 device running iOS 15 or later. Set
+`GIODE_IOS_PROFILE` and `GIODE_IOS_SHARE_PROFILE` to the app and share extension
+provisioning profiles. Both need the `group.com.sonora.app` App Group.
+
+```sh
+go run ./tools/fetchsherpa ios
+giode build ios
+```
+
+The fetcher verifies the static Sherpa and ONNX Runtime archives against the
+upstream Swift package checksums. This path targets physical devices only.
+Use existing audio files for transcription. Microphone capture is unavailable on iOS.
+
+### Linux on-device testing
+
 The on-device engines can also be built into the Linux desktop app for testing:
 
 ```sh
@@ -254,6 +275,15 @@ go run ./tools/fetchsherpa linux-x64
 # Uncomment tags = "sherpa" in the [app] section of giode.toml for this build.
 giode build -o dist/sonora linux
 LD_LIBRARY_PATH=third_party/sherpa-onnx/linux-x64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} ./dist/sonora
+```
+
+To check recognition against the audio shipped with the upstream archives,
+unpack Moonshine or Whisper packages into a folder, keeping their top-level
+directories and `test_wavs`. Then run the following from the repository root.
+
+```sh
+SONORA_ASR_PACKAGES=/path/to/packages LD_LIBRARY_PATH=third_party/sherpa-onnx/linux-x64 \
+  go test -tags sherpa -count=1 -run TestRecognizerPackages ./internal/engines/onnx
 ```
 
 ## Development

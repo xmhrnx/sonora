@@ -1,4 +1,4 @@
-//go:build sherpa || android
+//go:build sherpa || android || (ios && arm64)
 
 package sherpa
 
@@ -60,6 +60,7 @@ func NewRecognizer(cfg RecognizerConfig) (*Recognizer, error) {
 		m.moonshine.encoder = s.str(cfg.Encoder)
 		m.moonshine.uncached_decoder = s.str(cfg.Decoder)
 		m.moonshine.cached_decoder = s.str(cfg.CachedDecoder)
+		m.moonshine.merged_decoder = s.str(cfg.MergedDecoder)
 	default:
 		return nil, errors.New("unknown model family " + string(cfg.Family))
 	}

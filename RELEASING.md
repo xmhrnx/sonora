@@ -36,13 +36,10 @@ Giode apps.
   Without them the store version would keep only the system voices and API
   servers the user runs elsewhere; the on-device sherpa-onnx engines aren't
   built for macOS. That isn't Sonora. macOS users get the notarized `.dmg`.
-- **Apple App Store (iOS).** iOS isn't one of Sonora's platforms
-  (`app.platforms` in `giode.toml`). On iOS the build has no on-device
-  engines (there are no sherpa-onnx libraries for iOS in the build) and no
-  recording (`internal/audio/record/capture_mobile.go` is a stub), so it
-  would only talk to API servers the user runs elsewhere, which App Review
-  rejects as minimum functionality (guideline 4.2). The `[ios]` sections
-  stay in `giode.toml` for a future port.
+- **Apple App Store (iOS).** The experimental arm64 device build links
+  Sherpa and ONNX Runtime statically. See the [device build instructions](README.md#experimental-ios-device-build).
+  iOS has no microphone capture yet. Test speech synthesis and imported
+  audio on a signed device before adding iOS to the release workflow.
 - **Snap Store / Flathub.** Linux users download from the GitHub release.
 
 Sonora has no `LICENSE` file yet. Microsoft and Google don't require one,
@@ -196,7 +193,7 @@ Accurate to the current code; copy as is.
 > On-device engines run on your phone, offline, after a one-time download
 > of the model you choose (from 26 MB to about 2 GB; nothing downloads
 > until you pick one):
-> • Speak with Kitten TTS Lite, Kokoro or Piper (91 voices in 43 languages).
+> • Speak with Kitten TTS Lite, Kokoro or Piper (145 voices in 43 languages).
 > • Clone a voice with ZipVoice, from a short recording of yourself.
 > • Transcribe with Whisper (up to Large v3), Parakeet, Underdog Bark,
 >   SenseVoice or Moonshine.

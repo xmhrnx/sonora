@@ -1,4 +1,4 @@
-//go:build sherpa || android
+//go:build sherpa || android || (ios && arm64)
 
 package sherpa
 

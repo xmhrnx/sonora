@@ -1,12 +1,12 @@
 // Package sherpa is a minimal binding to sherpa-onnx's C API
 // (https://github.com/k2-fsa/sherpa-onnx, Apache-2.0) for offline text
 // to speech (VITS/Piper, Kitten, Kokoro and ZipVoice models) and speech
-// recognition (Whisper, NeMo transducers such as Parakeet, SenseVoice)
+// recognition (Whisper, NeMo transducers such as Parakeet, SenseVoice, Moonshine)
 // on the CPU, with Silero voice activity detection to cut long
 // recordings into utterances.
 //
-// The binding is compiled on Android, and on desktops with the
-// "sherpa" build tag; it links against libsherpa-onnx-c-api.so from
+// Android and iOS arm64 devices include the binding by default. Desktop
+// builds opt in with the "sherpa" tag. The native libraries live under
 // third_party/sherpa-onnx (see tools/fetchsherpa). Without it,
 // Available is false and New fails, so normal desktop builds need no
 // native library. c-api.h is the header of the release named in
@@ -56,7 +56,9 @@ type RecognizerConfig struct {
 	// and a Decoder for the first token and CachedDecoder for the rest.
 	Encoder, Decoder, Joiner, Model string
 	Preprocessor, CachedDecoder     string
-	Tokens                          string
+	// Moonshine v2 uses an encoder and a single merged decoder.
+	MergedDecoder string
+	Tokens        string
 	// Language is a language code, or empty to detect it (Whisper,
 	// SenseVoice).
 	Language string

@@ -14,8 +14,14 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "ios" {
+		if err := fetchIOS(); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if len(os.Args) != 2 || (os.Args[1] != "android" && os.Args[1] != "linux-x64") {
-		log.Fatal("usage: fetchsherpa android|linux-x64")
+		log.Fatal("usage: fetchsherpa android|ios|linux-x64")
 	}
 	target := os.Args[1]
 	asset := "sherpa-onnx-v" + Version + "-android.tar.bz2"

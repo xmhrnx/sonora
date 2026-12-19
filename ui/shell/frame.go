@@ -13,16 +13,6 @@ func (s *Shell) Element() giode.Element {
 	return responsiveFrame(s)
 }
 
-// wide is the desktop layout: sidebar beside the page.
-func (s *Shell) wide() giode.Element {
-	return s.frame(shellWideRow(s))
-}
-
-// compact is the phone layout: the page above a bottom tab bar.
-func (s *Shell) compact() giode.Element {
-	return s.frame(shellCompactStack(s))
-}
-
 // page builds the current page. Back on any page but the Studio returns
 // to the Studio; it's registered first, so a page or an open dialog
 // that handles Back itself takes precedence.
@@ -33,19 +23,13 @@ func (s *Shell) page() giode.Element {
 	return s.pages[s.c.Page()]()
 }
 
-// frame adds the title bar and the layers that cover the whole window.
-func (s *Shell) frame(body giode.Element) giode.Element {
-	main := []giode.Element{}
-	if s.bar != nil {
-		main = append(main, s.bar)
-	}
-	main = append(main, body)
-	layers := []giode.Element{shellFrameStack(main)}
-	// Toasts and modal layers cover the whole window, above the page.
-	for _, el := range append([]giode.Element{s.c.Toasts}, overlay.All()...) {
+// Modal layers cover the whole window above the page and toasts.
+func (s *Shell) overlays() []giode.Element {
+	layers := []giode.Element{overlayLayer(s.c.Toasts)}
+	for _, el := range overlay.All() {
 		layers = append(layers, overlayLayer(el))
 	}
-	return windowLayers(layers)
+	return layers
 }
 
 // shortcuts switches pages from the keyboard on desktops: Mod+1 to

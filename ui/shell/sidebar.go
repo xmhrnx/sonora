@@ -1,5 +1,4 @@
-// Package shell is the window frame: title bar, sidebar navigation and
-// the page area.
+// Package shell provides desktop and compact navigation around the current page.
 package shell
 
 import (

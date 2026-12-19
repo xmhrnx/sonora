@@ -17,13 +17,13 @@ var whisperLanguages = strings.Fields(`en zh de es ru ko fr ja pt tr pl ca nl ar
 // senseVoiceLanguages are the language hints SenseVoice accepts.
 var senseVoiceLanguages = []string{"zh", "en", "yue", "ja", "ko"}
 
-// supportedLanguage selects English for Distil Whisper, a supported
+// supportedLanguage selects English for English-only Whisper, a supported
 // language hint for multilingual models, or "" for auto detection.
 func supportedLanguage(m model, lang string) string {
 	var known []string
 	switch m.Family {
 	case sherpa.Whisper:
-		if m.ID == whisperDistilV35 {
+		if m.EnglishOnly {
 			return "en"
 		}
 		if lang == "yue" && (m.ID == whisperTurbo || m.ID == whisperLargeV3) {

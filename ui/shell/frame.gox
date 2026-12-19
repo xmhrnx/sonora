@@ -5,7 +5,7 @@ import (
 )
 
 func shellWideRow(s *Shell) *giode.BoxElement {
-	return <row style={{Width: "fill", FlexGrow: 1, Wrap: "nowrap"}}>
+	return <row style={{Width: "fill", Height: "fill", Wrap: "nowrap"}}>
 		       <s.sidebar.Element />
 		       <box style={{Width: 1, Height: "fill", Background: "theme.border"}} />
 		       <box style={{FlexGrow: 1, Height: "fill", Background: "theme.background"}}>
@@ -15,17 +15,13 @@ func shellWideRow(s *Shell) *giode.BoxElement {
 }
 
 func shellCompactStack(s *Shell) *giode.BoxElement {
-	return <stack style={{Width: "fill", FlexGrow: 1}}>
+	return <stack style={{Width: "fill", Height: "fill"}}>
 		       <box style={{Width: "fill", FlexGrow: 1, Background: "theme.background"}}>
 			       <s.page />
 		       </box>
 		       <box style={{Width: "fill", Height: 1, Background: "theme.border"}} />
 		       <s.sidebar.Tabs />
 	       </stack>
-}
-
-func shellFrameStack(main []giode.Element) *giode.BoxElement {
-	return <stack style={{Width: "fill", Height: "fill"}}>{...main}</stack>
 }
 
 func overlayLayer(el giode.Element) *giode.BoxElement {
@@ -36,13 +32,16 @@ func overlayLayer(el giode.Element) *giode.BoxElement {
 	       </box>
 }
 
-func windowLayers(layers []giode.Element) *giode.BoxElement {
-	return <box style={{Width: "fill", Height: "fill", Background: "theme.background"}}>{...layers}</box>
-}
-
 func responsiveFrame(s *Shell) giode.Element {
-	return <Responsive>
-		       <breakpoint maxWidth={compactBelow} name="compact" view={s.compact} />
-		       <breakpoint view={s.wide} />
-	       </Responsive>
+	return <box style={{Width: "fill", Height: "fill", Background: "theme.background"}}>
+		       <Responsive>
+			       <breakpoint maxWidth={compactBelow} name="compact">
+				       <shellCompactStack s={s} />
+			       </breakpoint>
+			       <breakpoint>
+				       <shellWideRow s={s} />
+			       </breakpoint>
+		       </Responsive>
+		       {...s.overlays()}
+	       </box>
 }
