@@ -5,7 +5,8 @@
 //
 //	go run ./tools/makeicon assets/icon
 //
-// writes icon.png (full bleed, for Windows, Linux and the window),
+// writes icon.png (full bleed, for Windows and Linux packages),
+// icon-window.png (small runtime icon for the sidebar and title bar),
 // icon-macos.png (inset with a shadow, on macOS's icon grid),
 // icon-ios.png (an opaque square: iOS rounds the corners itself) and the
 // layers of Android's adaptive icon: android-foreground.png (the S on a
@@ -15,9 +16,12 @@
 package main
 
 import (
+	"image"
 	"image/color"
 	"os"
 	"path/filepath"
+
+	"golang.org/x/image/draw"
 )
 
 const (
@@ -39,7 +43,11 @@ func main() {
 	if len(os.Args) > 1 {
 		out = os.Args[1]
 	}
-	save(filepath.Join(out, "icon.png"), render(tile{margin: 0}))
+	icon := render(tile{margin: 0})
+	save(filepath.Join(out, "icon.png"), icon)
+	small := image.NewNRGBA(image.Rect(0, 0, 128, 128))
+	draw.CatmullRom.Scale(small, small.Bounds(), icon, icon.Bounds(), draw.Src, nil)
+	save(filepath.Join(out, "icon-window.png"), small)
 	// macOS icons sit on an 824px body inside the 1024px canvas.
 	save(filepath.Join(out, "icon-macos.png"), render(tile{margin: 100, shadow: true}))
 	// iOS masks the icon itself and shows transparent pixels white.

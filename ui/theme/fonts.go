@@ -4,9 +4,9 @@ import (
 	"log"
 
 	"gioui.org/font"
-	"gioui.org/font/gofont"
 	"gioui.org/font/opentype"
 	"github.com/xmhrnx/giode/v2"
+	"golang.org/x/image/font/gofont/gomono"
 
 	"github.com/mehran9675/sonora/assets"
 )
@@ -14,43 +14,26 @@ import (
 // Mono is the typeface used for logs and paths.
 const Mono = "Go Mono"
 
-// LoadFonts registers Inter for the interface and Go Mono for logs.
-// Inter is registered first, so it is the default typeface.
+// LoadFonts registers only the faces the UI uses. Inter is registered
+// first so it is the default. System fallback still handles other scripts.
 func LoadFonts() {
-	faces := []struct {
-		file   string
-		weight font.Weight
-		style  font.Style
-	}{
-		{"Inter-Regular.ttf", font.Normal, font.Regular},
-		{"Inter-Medium.ttf", font.Medium, font.Regular},
-		// giode's "bold" maps to SemiBold, which reads cleaner at UI
-		// sizes; "extrabold" gets the real Bold.
-		{"Inter-SemiBold.ttf", font.Bold, font.Regular},
-		{"Inter-Bold.ttf", font.ExtraBold, font.Regular},
-		{"Inter-Italic.ttf", font.Normal, font.Italic},
-	}
 	var coll []font.FontFace
-	for _, f := range faces {
-		data, err := assets.Fonts.ReadFile("fonts/" + f.file)
-		if err != nil {
-			log.Printf("font %s: %v", f.file, err)
-			continue
-		}
+	add := func(family font.Typeface, weight font.Weight, data []byte) {
 		face, err := opentype.Parse(data)
 		if err != nil {
-			log.Printf("font %s: %v", f.file, err)
-			continue
+			log.Printf("font %s (%v): %v", family, weight, err)
+			return
 		}
 		coll = append(coll, font.FontFace{
-			Font: font.Font{Typeface: "Inter", Weight: f.weight, Style: f.style},
+			Font: font.Font{Typeface: family, Weight: weight},
 			Face: face,
 		})
 	}
-	for _, ff := range gofont.Collection() {
-		if ff.Font.Typeface == Mono {
-			coll = append(coll, ff)
-		}
-	}
+	add("Inter", font.Normal, assets.InterRegular)
+	add("Inter", font.Medium, assets.InterMedium)
+	// Giode's bold maps to SemiBold at UI sizes.
+	add("Inter", font.Bold, assets.InterSemiBold)
+	add("Inter", font.ExtraBold, assets.InterBold)
+	add(Mono, font.Normal, gomono.TTF)
 	giode.RegisterFonts(coll)
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -50,12 +51,25 @@ func (m *Manager) Generate(rt *Runtime, in Input, done func(library.Entry, error
 	rt.cancel = cancel
 	rt.State, rt.Err, rt.Progress, rt.Status = StateWorking, "", -1, "Generating…"
 	m.Job = &Job{Runtime: rt, Started: time.Now()}
+	// The user may generate without opening the voice picker first.
+	discover := rt.needsVoiceModel() && req.Reference == ""
 	sink := m.sink(rt)
 	go func() {
 		// Engines read WAV; recordings are Opus.
 		ref, cleanup, err := wavReference(req.Reference)
 		defer cleanup()
 		req.Reference = ref
+		var voices []engines.Voice
+		var loadOpts engines.Values
+		if err == nil && discover {
+			loadOpts = engines.Subset(man.Options, req.Options, engines.ScopeLoad)
+			voices, err = rt.Engine.Voices(ctx, loadOpts, sink.Log)
+			if err == nil && len(voices) > 0 {
+				idx := slices.IndexFunc(voices, func(v engines.Voice) bool { return v.ID == req.Voice })
+				in.Voice = voices[max(0, idx)]
+				req.Voice = in.Voice.ID
+			}
+		}
 		if err == nil {
 			err = explain(rt.Engine.Synthesize(ctx, req, sink.Log))
 		}
@@ -67,6 +81,9 @@ func (m *Manager) Generate(rt *Runtime, in Input, done func(library.Entry, error
 			os.Remove(out)
 		}
 		sink.finish(func() {
+			if len(voices) > 0 && m.sameVoiceOptions(rt, loadOpts) {
+				rt.Voices, rt.VoicesLoaded = voices, true
+			}
 			m.Job = nil
 			rt.finishJob(err, "Generation failed")
 			done(entry, err)

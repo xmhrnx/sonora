@@ -32,7 +32,7 @@ func (m *Manager) Install(rt *Runtime, done func(error)) {
 				}
 			} else {
 				rt.State, rt.Status = StateReady, "Installed"
-				rt.VoicesLoaded = false
+				rt.Voices, rt.VoicesLoaded = nil, false
 			}
 			if done != nil {
 				done(err)
@@ -72,7 +72,7 @@ func (m *Manager) InstallModel(rt *Runtime, model string, done func(error)) {
 					m.settings.SetValue(rt.Manifest().ID, o.ID, model)
 				}
 				rt.State, rt.Status = StateReady, "Model downloaded"
-				rt.VoicesLoaded = false
+				rt.Voices, rt.VoicesLoaded = nil, false
 			case errors.Is(err, context.Canceled):
 				rt.Status = "Download cancelled"
 			default:

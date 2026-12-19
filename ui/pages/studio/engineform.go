@@ -30,12 +30,13 @@ type engineForm struct {
 	modes     *segmented.Control
 }
 
-func newEngineForm(c *core.Ctx, rt *manager.Runtime) *engineForm {
+func newEngineForm(p *Page, rt *manager.Runtime) *engineForm {
+	c := p.c
 	f := &engineForm{c: c, rt: rt}
 	m := rt.Manifest()
 	store := c.OptionStore(m, func(id string) {
 		if o := m.Option(id); o != nil && o.Scope == engines.ScopeLoad && len(m.Voices) == 0 {
-			rt.VoicesLoaded = false
+			rt.Voices, rt.VoicesLoaded = nil, false
 		}
 	})
 	for _, o := range m.Options {
@@ -60,9 +61,11 @@ func newEngineForm(c *core.Ctx, rt *manager.Runtime) *engineForm {
 	}, func() giode.Element {
 		return engineFormVoiceTriggerBox()
 	}, func() {
-		if !rt.VoicesBusy {
-			f.voices.Open()
-		}
+		c.Manager.PrepareVoicePicker(rt, func() {
+			if c.Page() == core.PageStudio && p.engine() == rt && !f.cloneMode {
+				f.voices.Open()
+			}
+		})
 	})
 
 	f.speed = engineFormSpeedSlider(func(v float32) {

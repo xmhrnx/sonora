@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"runtime"
+	"runtime/debug"
 
 	gioapp "gioui.org/app"
 	"gioui.org/io/event"
@@ -21,7 +22,6 @@ func windowConfig(c *core.Ctx, saveDraft func()) giode.Config {
 	store := c.Settings
 	cfg := giode.Config{
 		Title:     "Sonora",
-		Icon:      assets.Icon,
 		Size:      image.Pt(1280, 820),
 		MinWidth:  360, // narrow windows get the phone layout
 		MinHeight: 560,
@@ -82,10 +82,19 @@ func windowConfig(c *core.Ctx, saveDraft func()) giode.Config {
 				go c.ContextMenu(true)
 			}
 		},
+		// Font indexing allocates large temporary tables, especially on
+		// systems with many fonts. An idle window may allocate too little
+		// to trigger another GC. Return those pages once, off the UI thread.
+		OnReady: func() { go debug.FreeOSMemory() },
 		OnShutdown: func() {
 			saveDraft()
 			c.Manager.Shutdown()
 		},
+	}
+	// Other platforms use the packaged icon. Giode would still decode
+	// and retain a separate image if we passed it there.
+	if runtime.GOOS == "windows" {
+		cfg.Icon = assets.Icon
 	}
 	if core.Mobile {
 		// The OS owns the window and runs one instance.

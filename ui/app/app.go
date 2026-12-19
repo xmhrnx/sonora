@@ -2,6 +2,8 @@
 package app
 
 import (
+	"sync"
+
 	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/sonora/internal/audio/playback"
@@ -66,18 +68,22 @@ func Run() error {
 
 	studioPage = studio.New(c)
 	transcribePage := transcribe.New(c)
-	libraryPage := librarypage.New(c)
-	profilesPage := profilespage.New(c)
 	enginesPage := enginespage.New(c)
-	settingsPage := settingspage.New(c, applyTheme)
 	frame := shell.New(c, map[core.Page]func() giode.Element{
 		core.PageStudio:     studioPage.Element,
 		core.PageTranscribe: transcribePage.Element,
-		core.PageLibrary:    libraryPage.Element,
-		core.PageProfiles:   profilesPage.Element,
+		core.PageLibrary:    lazyPage(func() *librarypage.Page { return librarypage.New(c) }),
+		core.PageProfiles:   lazyPage(func() *profilespage.Page { return profilespage.New(c) }),
 		core.PageEngines:    enginesPage.Element,
-		core.PageSettings:   settingsPage.Element,
+		core.PageSettings:   lazyPage(func() *settingspage.Page { return settingspage.New(c, applyTheme) }),
 	}, toggleTheme)
 
 	return c.App.Run(frame.Element)
+}
+
+// Pages without startup hooks can wait until first navigation to build
+// their controls, register dialogs and query local tools.
+func lazyPage[P interface{ Element() giode.Element }](build func() P) func() giode.Element {
+	page := sync.OnceValue(build)
+	return func() giode.Element { return page().Element() }
 }

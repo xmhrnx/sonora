@@ -2,6 +2,7 @@ package manager
 
 import (
 	"context"
+	"reflect"
 
 	"github.com/mehran9675/sonora/internal/engines"
 )
@@ -21,20 +22,75 @@ func (m *Manager) LoadVoices(rt *Runtime, force bool) {
 		rt.Voices, rt.VoicesLoaded = man.Voices, true
 		return
 	}
+	// A Python adapter returns dynamic voices from load(), which can
+	// download weights and start a long-lived worker. Rendering Studio,
+	// installing or ejecting a model must never trigger that work.
+	if man.Kind == engines.KindPython {
+		return
+	}
+	m.fetchVoices(rt, nil)
+}
+
+// PrepareVoicePicker loads dynamic Python voices only on an explicit
+// picker request. A previously fetched list survives model ejection.
+func (m *Manager) PrepareVoicePicker(rt *Runtime, open func()) {
+	if rt.VoicesBusy {
+		return
+	}
+	if !rt.needsVoiceModel() {
+		open()
+		return
+	}
+	if rt.State == StateReady && !rt.Busy() {
+		m.fetchVoices(rt, open)
+	}
+}
+
+func (rt *Runtime) needsVoiceModel() bool {
+	man := rt.Manifest()
+	return man.Kind == engines.KindPython && !man.Transcribes() && len(man.Voices) == 0 && !rt.VoicesLoaded
+}
+
+func (m *Manager) fetchVoices(rt *Runtime, open func()) {
 	rt.VoicesBusy = true
+	man := rt.Manifest()
 	opts := engines.Subset(man.Options, m.values(man), engines.ScopeLoad)
 	sink := m.sink(rt)
+	ctx := context.Background()
+	if open != nil {
+		// Model loading must not overlap a generation or an uninstall.
+		ctx, rt.cancel = context.WithCancel(ctx)
+	}
 	go func() {
-		vs, err := rt.Engine.Voices(context.Background(), opts, sink.Log)
+		vs, err := rt.Engine.Voices(ctx, opts, sink.Log)
 		sink.finish(func() {
-			rt.VoicesBusy, rt.VoicesLoaded = false, true
+			if open != nil {
+				rt.cancel()
+				rt.cancel = nil
+			}
+			rt.VoicesBusy = false
+			if !m.sameVoiceOptions(rt, opts) {
+				return
+			}
+			// Allow a failed picker request to be retried. Background
+			// lookups must not retry on every frame.
+			rt.VoicesLoaded = err == nil || open == nil
 			if err != nil {
 				rt.Err = explain(err).Error()
 				return
 			}
 			rt.Voices = vs
+			if open != nil {
+				rt.Err = ""
+				open()
+			}
 		})
 	}()
+}
+
+func (m *Manager) sameVoiceOptions(rt *Runtime, opts engines.Values) bool {
+	man := rt.Manifest()
+	return reflect.DeepEqual(opts, engines.Subset(man.Options, m.values(man), engines.ScopeLoad))
 }
 
 // values returns an engine's option values with defaults filled in.

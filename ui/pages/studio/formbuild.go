@@ -10,7 +10,7 @@ func (p *Page) form(rt *manager.Runtime) *engineForm {
 	id := rt.Manifest().ID
 	f := p.forms[id]
 	if f == nil || f.rt != rt {
-		f = newEngineForm(p.c, rt)
+		f = newEngineForm(p, rt)
 		p.forms[id] = f
 	}
 	return f

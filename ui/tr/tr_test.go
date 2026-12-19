@@ -124,3 +124,14 @@ func TestSwitch(t *testing.T) {
 		t.Errorf(`N("{n} words", 1) = %q`, got)
 	}
 }
+
+func TestCatalogOnlyExposesRequestedLanguage(t *testing.T) {
+	for _, lang := range Languages {
+		name := lang.Code + ".json"
+		selected := catalog{files, name}
+		entries, err := selected.ReadDir("locales")
+		if err != nil || len(entries) != 1 || entries[0].Name() != name {
+			t.Fatalf("loading %s exposed %v, %v", name, entries, err)
+		}
+	}
+}

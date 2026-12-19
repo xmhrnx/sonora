@@ -33,9 +33,11 @@ Sherpa ONNX in the app process.
    `synthesize`, and `transcribe` for speech-to-text engines; the worker sends
    `log`/`progress` events. The worker moves stdout to
    stderr at startup so library prints can't corrupt the protocol.
-3. The model stays loaded until a load-scope option changes, the device setting changes,
-   or the user presses Stop (which kills the worker - a generating model can't be
-   interrupted any other way).
+3. Studio reads static voices from the manifest. For adapters that return speakers
+   from `load`, the first picker request or generation starts the worker. Opening
+   Studio or selecting the engine leaves it unloaded. Eject stops the worker and
+   keeps the speaker list available for the same model. Changing load options
+   invalidates the list.
 
 The Python sources and built-in engine definitions are embedded in the binary
 (`python/embed.go`) and unpacked to `<data>/runtime` at startup, so updates take effect
@@ -112,7 +114,8 @@ WebVTT (`transcripts/export.go`).
 - `ui/pages/transcribe` is the speech-to-text page; the Engines page shows voice and
   transcription engines on two tabs.
 - `ui/pages/*` are the six screens (Studio, Transcribe, Library, Profiles, Engines,
-  Settings), each split into one file per part.
+  Settings), each split into one file per part. Library, Profiles and Settings
+  create their controls on the first visit.
 - `ui/components/*` are reusable pieces, one per package: picker, waveform, player bar,
   option fields (which render any engine's settings from its manifest), segmented
   control, toggle, badges, chips, log view, the profile recorder, the play button.
@@ -126,7 +129,8 @@ WebVTT (`transcripts/export.go`).
   `tr.Bind`, which sets it again when the language changes; English kept in tables is
   marked `tr.Msg` and translated where it's shown. Engine descriptions, option labels and
   the manager's status messages are English data, translated where they're shown.
-  Catalogs are `ui/tr/locales/<code>.json` (English needs only plural forms).
+  Catalogs are `ui/tr/locales/<code>.json`. Startup loads English plural forms
+  and the selected language. Other catalogs load on first use.
   `go run ./tools/i18nkeys -missing de` lists what a catalog lacks, and `ui/tr`'s test fails
   when a catalog misses a key, changes a placeholder or lacks a plural form.
 - Background work never touches UI state directly: the manager applies results with

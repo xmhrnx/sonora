@@ -25,7 +25,7 @@ func (v *voicePanel) footer() giode.Element {
 	} else {
 		v.generate.Label(tr.T("Generate speech")).Icon(icons.Icon(icons.Sparkles, 18, ""))
 	}
-	v.generate.Styles(st).Disabled(!busy && (!ready || v.p.editor.text() == ""))
+	v.generate.Styles(st).Disabled(!busy && (!ready || rt.Busy() || v.p.editor.text() == ""))
 
 	var status giode.Element
 	switch {

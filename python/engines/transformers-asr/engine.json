@@ -1,7 +1,7 @@
 {
   "id": "transformers-asr",
   "name": "Hugging Face Speech Recognition",
-  "vendor": "Any 🤗 Transformers model",
+  "vendor": "Hugging Face Transformers",
   "task": "transcribe",
   "description": "Run any speech recognition model on the Hugging Face Hub that works with the Transformers pipeline: Whisper variants, Moonshine, wav2vec 2.0, MMS (1,100+ languages) and more. Enter a model ID and go.",
   "tags": ["Any model", "Timestamps"],

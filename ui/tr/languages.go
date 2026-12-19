@@ -49,6 +49,7 @@ func Use(code string) {
 	if code == "" {
 		code = System()
 	}
+	loadCatalog(code)
 	i18n.SetLocale(code)
 }
 

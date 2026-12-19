@@ -1,7 +1,7 @@
 {
   "id": "transformers",
   "name": "Hugging Face Models",
-  "vendor": "Any 🤗 Transformers model",
+  "vendor": "Hugging Face Transformers",
   "description": "Run any text-to-speech model on the Hugging Face Hub that works with the Transformers pipeline: Meta MMS (1,100+ languages), Bark, VITS and more. Enter a model ID and go.",
   "tags": ["Any model", "1,100+ languages"],
   "license": "Varies by model",
