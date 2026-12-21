@@ -14,7 +14,7 @@ Sherpa ONNX in the app process.
 │            (+ Transcriber)   ├─ openai   → /v1/audio/speech, …/trans… │
 │                              ├─ command  → any CLI writing a WAV      │
 │                              ├─ system   → SAPI / say / eSpeak NG     │
-│                              └─ onnx     → sherpa-onnx, in process    │
+│                              └─ onnx     → sherpa-onnx and ggml       │
 │ pyenv/     uv: downloads Python, one virtualenv per engine            │
 │ audio/     WAV + Opus codecs, decoding (MP3/FLAC/Ogg/ffmpeg), playback│
 │ textfile/  documents → script text;  transcripts/ the transcript store│
@@ -52,11 +52,16 @@ package reports `Available = false` and the engines are hidden. `tools/fetchsher
 downloads the prebuilt libraries into `third_party/sherpa-onnx/`. Android packages
 shared libraries in an AAR. iOS uses the verified device slices from static XCFrameworks.
 
-The same binding transcribes with Whisper, Parakeet, Underdog Bark, SenseVoice
-and Moonshine. Moonshine v2 uses two ORT files, including a merged decoder.
+The same binding transcribes with Whisper, Parakeet, Underdog Bark, SenseVoice,
+Qwen3-ASR and Moonshine. Moonshine v2 uses two ORT files, including a merged decoder.
 Older English packages keep their preprocessor and separate decoders.
 
-Models are sherpa-onnx's self-contained packages (model, tokens, espeak-ng data, voices),
+Qwen3-ASR uses a convolutional frontend, int8 encoder and decoder and a tokenizer
+directory. Qwen3-TTS uses the qwen3-tts.cpp C API with ggml. Its two GGUF
+files share the on-device model store. The app loads weights on first synthesis,
+checks cancellation between audio chunks and releases the model on Eject.
+
+Most models are sherpa-onnx's self-contained packages (model, tokens, espeak-ng data, voices),
 downloaded on first use to `<data>/models/ondevice/<package>/`. Each Piper voice is its own
 package; Kitten, Kokoro and ZipVoice offer their packages through a load-scope "model"
 option. ZipVoice also needs the Vocos vocoder, downloaded once next to the packages, and

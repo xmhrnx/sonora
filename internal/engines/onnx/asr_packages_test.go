@@ -20,7 +20,7 @@ func TestRecognizerPackages(t *testing.T) {
 		t.Skip("set SONORA_ASR_PACKAGES to the directory with unpacked recognition packages")
 	}
 	found := false
-	for _, list := range [][]model{moonshineModels, whisperModels} {
+	for _, list := range [][]model{moonshineModels, whisperModels, qwenASRModels} {
 		for _, m := range list {
 			dir := filepath.Join(root, m.ID)
 			if _, err := os.Stat(dir); os.IsNotExist(err) {
@@ -38,7 +38,11 @@ func TestRecognizerPackages(t *testing.T) {
 					t.Fatal(err)
 				}
 				defer rec.Close()
-				clip, err := wav.Read(filepath.Join(dir, "test_wavs", "0.wav"))
+				sample := "0.wav"
+				if m.Family == sherpa.Qwen3ASR {
+					sample = "de.wav"
+				}
+				clip, err := wav.Read(filepath.Join(dir, "test_wavs", sample))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -54,6 +58,6 @@ func TestRecognizerPackages(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Fatal("no Moonshine or Whisper packages found")
+		t.Fatal("no supported recognition packages found")
 	}
 }

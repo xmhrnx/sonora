@@ -1,7 +1,7 @@
 // Package sherpa is a minimal binding to sherpa-onnx's C API
 // (https://github.com/k2-fsa/sherpa-onnx, Apache-2.0) for offline text
 // to speech (VITS/Piper, Kitten, Kokoro and ZipVoice models) and speech
-// recognition (Whisper, NeMo transducers such as Parakeet, SenseVoice, Moonshine)
+// recognition (Whisper, NeMo transducers such as Parakeet, SenseVoice, Moonshine, Qwen3-ASR)
 // on the CPU, with Silero voice activity detection to cut long
 // recordings into utterances.
 //
@@ -32,8 +32,9 @@ type Config struct {
 
 // Params are per-request settings.
 type Params struct {
-	Speaker int // speaker id of multi-speaker models
-	Speed   float32
+	Language string // Kokoro pronunciation override
+	Speaker  int    // speaker id of multi-speaker models
+	Speed    float32
 	// Reference is the recording a cloning model copies (mono samples at
 	// ReferenceRate), and ReferenceText what is said in it.
 	Reference     []float32
@@ -58,7 +59,9 @@ type RecognizerConfig struct {
 	Preprocessor, CachedDecoder     string
 	// Moonshine v2 uses an encoder and a single merged decoder.
 	MergedDecoder string
-	Tokens        string
+	// Qwen3-ASR uses a convolutional frontend and a tokenizer directory.
+	ConvFrontend, Tokenizer string
+	Tokens                  string
 	// Language is a language code, or empty to detect it (Whisper,
 	// SenseVoice).
 	Language string
@@ -81,6 +84,7 @@ const (
 	ZipVoice Family = "zipvoice"
 
 	// Speech recognition.
+	Qwen3ASR   Family = "qwen3_asr"
 	Whisper    Family = "whisper"
 	Transducer Family = "nemo_transducer" // NVIDIA Parakeet TDT
 	SenseVoice Family = "sense_voice"

@@ -20,6 +20,7 @@ import "C"
 import (
 	"errors"
 	"runtime/cgo"
+	"strconv"
 	"unsafe"
 )
 
@@ -38,6 +39,13 @@ func (t *TTS) Generate(text string, p Params, progress Progress) ([]float32, int
 	ct := C.CString(text)
 	defer C.free(unsafe.Pointer(ct))
 	var cfg C.SherpaOnnxGenerationConfig
+	if p.Language != "" {
+		cfg.extra = C.CString(`{"lang":` + strconv.Quote(p.Language) + "}")
+		defer C.free(unsafe.Pointer(cfg.extra))
+	}
+	if p.Speaker < 0 || (p.Speaker > 0 && p.Speaker >= int(C.SherpaOnnxOfflineTtsNumSpeakers(t.ptr))) {
+		return nil, 0, errors.New("the downloaded model does not include this voice")
+	}
 	cfg.sid = C.int32_t(p.Speaker)
 	cfg.speed = C.float(p.Speed)
 	cfg.num_steps = C.int32_t(p.Steps)

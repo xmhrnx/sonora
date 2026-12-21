@@ -13,13 +13,11 @@ Built in Go with [giode](https://github.com/xmhrnx/giode). Runs on Windows, macO
 Linux and Android. Website: [xmhrnx.github.io/sonora](https://xmhrnx.github.io/sonora/). The layout adapts to the window: narrow windows and phones get a
 single scrolling column with a bottom tab bar.
 
-**On Android** models run on the phone itself, offline: install **Kitten TTS Lite**,
-**Kokoro**, **Piper** or **ZipVoice** to speak, and **Whisper**, **Parakeet**,
-**Underdog Bark**, **SenseVoice** or **Moonshine** to transcribe, from the Engines page. Sonora downloads the
-model you pick (from 26 MB to about 2 GB; nothing downloads until you choose) and runs it
-with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). ZipVoice clones a voice profile
-right on the phone. Piper has 145 voices in 43 languages. Kokoro has a full-precision model
-for phones with memory to spare. Whisper has 17 variants. Moonshine covers eight languages. API servers
+**On Android**, choose a model on the Engines page to run it offline. Sonora
+downloads only the models you select. Kokoro 82M offers 54 voices and a choice of
+compact or full precision weights. Qwen3-TTS and ZipVoice can clone a voice
+profile on the phone. Qwen3-ASR detects the spoken language automatically.
+Piper has 145 voices in 43 languages. Whisper has 17 variants. Moonshine covers eight languages. API servers
 work too — run a server such as [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI)
 on your computer, or use a cloud speech or transcription API, and add it under
 *Engines → Add engine*. The Python engines (IndexTTS, Chatterbox, faster-whisper…) are
@@ -93,14 +91,16 @@ Studio; your script is kept when you switch away.
 | **Audio8 TTS** (Audio8) | 0.6B multilingual, 11 languages | ✓ | CPU · GPU |
 | **IndexTTS** (Bilibili) | Expressive zero-shot cloning, emotion control; 2.5 speaks 5 languages | ✓ | GPU recommended |
 | **Kitten TTS Lite** | 15–80M models, tiny and fast | – | CPU |
-| **Kokoro** | Natural voices in 8 languages, 82M | – | CPU · GPU |
+| **Kokoro 82M** | 54 voices in 8 languages | – | CPU · GPU |
+| **Qwen3-TTS** | 0.6B or 1.7B CustomVoice, 9 speakers in 10 languages | – | CPU · GPU |
+| **Qwen3-TTS** *(on device)* | 0.6B Base Q4_K_M, default voice or WAV reference | ✓ | Android · iOS |
 | **Chatterbox** (Resemble AI) | Strong cloning, emotion control | ✓ | GPU recommended |
 | **Piper** | 193 voices in 59 languages | – | CPU |
 | **Underdog Woof** (Conway Research) | Tiny (40 MB) English voices that read numbers, dates and codes naturally; non-commercial license, credit "Voice by Underdog Woof" | – | CPU |
 | **Coqui TTS** | XTTS-v2 or any of 100+ Coqui models by name | ✓ | CPU · GPU |
 | **Hugging Face models** | Any Transformers TTS model by ID (MMS, Bark, VITS…) | – | CPU · GPU |
 | **System voices** | Your OS's built-in voices, offline, instant | – | – |
-| **Kitten TTS Lite · Kokoro · Piper** *(on device)* | The same models running inside the app, no Python | – | Android |
+| **Kitten TTS Lite · Kokoro 82M · Piper** *(on device)* | The same models running inside the app, no Python | – | Android |
 | **ZipVoice** *(on device)* | Cloning a voice profile, English and Chinese | ✓ | Android |
 | **API server** *(add your own)* | OpenAI, Kokoro-FastAPI, LocalAI, Audio8's server… | – | remote |
 | **Command line** *(add your own)* | espeak-ng, piper CLI, `say`, anything that writes WAV | – | local |
@@ -110,6 +110,8 @@ Speech to text:
 | Engine | What it's good at | Runs on |
 | --- | --- | --- |
 | **Whisper** (OpenAI, via faster-whisper) | ~100 languages, timestamps, translation to English; Tiny to Large v3 | CPU · NVIDIA GPU |
+| **Qwen3-ASR** | Automatic detection in 30 languages, 0.6B or 1.7B | CPU · GPU |
+| **Qwen3-ASR** *(on device)* | 0.6B int8 with automatic detection and timed segments | Android · iOS |
 | **Hugging Face speech recognition** | Any Transformers ASR model by ID (Whisper variants, Moonshine, wav2vec 2.0, MMS…) | CPU · GPU |
 | **Whisper** *(on device)* | Tiny through Large v3, Turbo and English-only Distil models | Android |
 | **Parakeet** (NVIDIA) *(on device)* | Fast and accurate, English + 24 European languages (v3) or English (v2), punctuated | Android |
@@ -119,6 +121,12 @@ Speech to text:
 | **Transcription API** *(add your own)* | OpenAI, Groq, a local Whisper server… | remote |
 
 The experimental iOS device build uses the Android on-device catalog.
+On mobile, Qwen3-TTS downloads [two GGUF files](https://huggingface.co/Serveurperso/Qwen3-TTS-GGUF)
+(884 MB) and Qwen3-ASR downloads an 879 MB model. Allow several GB of free
+memory for inference. Older desktop Kokoro installations may need a reinstall
+for Japanese and Mandarin. Older mobile Kokoro packages with 53 voices need
+a fresh download for the Spanish Santa voice.
+
 Moonshine English models use the MIT license. Other Moonshine languages use
 the [Moonshine Community License](https://github.com/moonshine-ai/moonshine/blob/main/LICENSE).
 
@@ -231,11 +239,12 @@ attaches the archives (`.zip` for Windows and the macOS `.app`, `.tar.gz` for Li
 packages, a Google Play bundle and a notarized macOS `.dmg` when their secrets are set.
 [RELEASING.md](RELEASING.md) lists the secrets and how to set up each store.
 
-To build the APK locally, install the Android SDK and NDK (`giode doctor` checks them)
-and run:
+Local Android builds need Git, CMake 3.22+, Make, the Android SDK and the NDK.
+Set `ANDROID_NDK_ROOT` to the NDK folder, such as `$ANDROID_HOME/ndk/27.2.12479018`.
+
 
 ```sh
-go run ./tools/fetchsherpa android   # sherpa-onnx libraries, and third_party/sherpa-onnx/android.aar
+go run ./tools/fetchsherpa android   # builds Qwen3-TTS and packages all native libraries in android.aar
 giode build android                  # dist/android/Sonora.apk (giode build aab for the Play bundle)
 adb install -r dist/android/Sonora.apk
 ```
@@ -246,14 +255,14 @@ clears a field) and renders at the display's full refresh rate.
 
 The CLI adds what `giode.toml` asks for to the manifest (the microphone, notifications and
 the foreground service that keeps long jobs running). Sonora's `libgio.so` links against
-sherpa-onnx, so `giode.toml` lists `third_party/sherpa-onnx/android.aar` (written by
+sherpa-onnx and Qwen3-TTS, so `giode.toml` lists `third_party/sherpa-onnx/android.aar` (written by
 `tools/fetchsherpa`) under `android.libraries`, and giode packs its libraries into the APK
 and the bundle. `tools/packapk` still adds them to an APK built without it. Android builds
 always include the on-device engines; on desktops they need the `sherpa` build tag.
 
 ### Experimental iOS device build
 
-Use a Mac with Xcode and an arm64 device running iOS 15 or later. Set
+Use a Mac with Xcode, Git and CMake 3.22+ and an arm64 device running iOS 15 or later. Set
 `GIODE_IOS_PROFILE` and `GIODE_IOS_SHARE_PROFILE` to the app and share extension
 provisioning profiles. Both need the `group.com.sonora.app` App Group.
 
@@ -263,10 +272,16 @@ giode build ios
 ```
 
 The fetcher verifies the static Sherpa and ONNX Runtime archives against the
-upstream Swift package checksums. This path targets physical devices only.
+upstream Swift package checksums and compiles Qwen3-TTS with ggml as a static
+archive. This path targets physical devices only.
 Use existing audio files for transcription. Microphone capture is unavailable on iOS.
 
 ### Linux on-device testing
+
+To test the mobile Qwen3-TTS runtime on Linux x64, run both
+`go run ./tools/fetchsherpa linux-x64` and `go run ./tools/fetchsherpa qwen-linux-x64`.
+Use `-tags "sherpa qwen3"` with the library path below. Set `SONORA_ONDEVICE_TEST`
+to a model cache directory to enable the optional synthesis and cloning test.
 
 The on-device engines can also be built into the Linux desktop app for testing:
 
@@ -318,5 +333,7 @@ go install github.com/tc-hib/go-winres@v0.3.3
 [giode](https://github.com/xmhrnx/giode) and [Gio](https://gioui.org) for the UI,
 [oto](https://github.com/ebitengine/oto) for audio, [uv](https://github.com/astral-sh/uv)
 for Python, [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) and
-[ONNX Runtime](https://onnxruntime.ai) (MIT) for on-device models, [Inter](https://rsms.me/inter/) (SIL OFL) for type, and the authors of every
+[ONNX Runtime](https://onnxruntime.ai) (MIT) for on-device models,
+[qwen3-tts.cpp](https://github.com/Danmoreng/qwen3-tts.cpp) and
+[ggml](https://github.com/ggml-org/ggml) ([MIT notices](docs/qwen-licenses.txt)) for mobile speech synthesis, [Inter](https://rsms.me/inter/) (SIL OFL) for type, and the authors of every
 model Sonora runs.

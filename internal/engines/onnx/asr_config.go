@@ -21,6 +21,14 @@ func recognizerConfig(dir string, m model) (sherpa.RecognizerConfig, error) {
 	}
 	var errs []error
 	switch m.Family {
+	case sherpa.Qwen3ASR:
+		cfg.Tokenizer = filepath.Join(dir, "tokenizer")
+		errs = append(errs, find(&cfg.ConvFrontend, "conv_frontend.onnx"),
+			find(&cfg.Encoder, "encoder.int8.onnx"), find(&cfg.Decoder, "decoder.int8.onnx"))
+		for _, file := range []string{"vocab.json", "merges.txt", "tokenizer_config.json"} {
+			var path string
+			errs = append(errs, find(&path, filepath.Join("tokenizer", file)))
+		}
 	case sherpa.Whisper:
 		errs = append(errs, find(&cfg.Encoder, "*-encoder.int8.onnx"), find(&cfg.Decoder, "*-decoder.int8.onnx"),
 			find(&cfg.Tokens, "*-tokens.txt"))

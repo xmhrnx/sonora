@@ -33,6 +33,12 @@ func NewRecognizer(cfg RecognizerConfig) (*Recognizer, error) {
 	m.num_threads = threads(cfg.Threads)
 	m.provider = s.str("cpu")
 	switch cfg.Family {
+	case Qwen3ASR:
+		q := &m.qwen3_asr
+		q.conv_frontend, q.encoder, q.decoder = s.str(cfg.ConvFrontend), s.str(cfg.Encoder), s.str(cfg.Decoder)
+		q.tokenizer = s.str(cfg.Tokenizer)
+		q.max_total_len, q.max_new_tokens = 512, 128
+		q.temperature, q.top_p, q.seed = 1e-6, 0.8, 42
 	case Whisper:
 		m.whisper.encoder = s.str(cfg.Encoder)
 		m.whisper.decoder = s.str(cfg.Decoder)

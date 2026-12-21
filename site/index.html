@@ -545,7 +545,8 @@
             <span class="chip">Audio8 TTS</span>
             <span class="chip">IndexTTS</span>
             <span class="chip">Kitten TTS Lite</span>
-            <span class="chip">Kokoro</span>
+            <span class="chip">Kokoro 82M</span>
+            <span class="chip">Qwen3-TTS</span>
             <span class="chip">Chatterbox</span>
             <span class="chip">Piper</span>
             <span class="chip">Underdog Woof</span>
@@ -553,7 +554,8 @@
             <span class="chip">Hugging Face models</span>
             <span class="chip">System voices</span>
             <span class="chip dev">Kitten TTS Lite</span>
-            <span class="chip dev">Kokoro</span>
+            <span class="chip dev">Kokoro 82M</span>
+            <span class="chip dev">Qwen3-TTS</span>
             <span class="chip dev">Piper</span>
             <span class="chip dev">ZipVoice</span>
             <span class="chip own">API server</span>
@@ -563,8 +565,10 @@
         <div class="eng">
           <h3>Speech to text</h3>
           <div class="chips">
+            <span class="chip">Qwen3-ASR</span>
             <span class="chip">Whisper (faster-whisper)</span>
             <span class="chip">Hugging Face speech recognition</span>
+            <span class="chip dev">Qwen3-ASR</span>
             <span class="chip dev">Whisper</span>
             <span class="chip dev">Parakeet</span>
             <span class="chip dev">Underdog Bark</span>
@@ -580,9 +584,9 @@
         <div>
           <span class="eyebrow">On Android</span>
           <h2>Models that run on the phone itself, offline.</h2>
-          <p>Install an on-device engine from the Engines page and Sonora downloads the model you pick — from 26 MB to about 2 GB, and nothing until you choose — then runs it with sherpa-onnx.</p>
+          <p>Install an on-device engine from the Engines page and Sonora downloads the model you pick — from 26 MB to about 2 GB, and nothing until you choose — then runs it locally.</p>
           <ul>
-            <li>ZipVoice clones a voice profile right on the phone.</li>
+            <li>Kokoro 82M has 54 voices. Qwen3-TTS and ZipVoice can clone a voice profile on the phone.</li>
             <li>Piper has 145 voices in 43 languages. Whisper has 17 variants. Moonshine covers eight languages.</li>
             <li>Share a voice memo or video to Sonora to transcribe it, or a document to speak it.</li>
           </ul>
@@ -713,7 +717,7 @@
   <div class="wrap">
     <div>
       <a class="brand" href="#"><img src="img/icon.png" alt="" width="24" height="24">Sonora</a>
-      <p>Built with <a href="https://github.com/xmhrnx/giode">giode</a> and <a href="https://gioui.org">Gio</a>. On-device models run with <a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a>; type set in <a href="https://rsms.me/inter/">Inter</a>.</p>
+      <p>Built with <a href="https://github.com/xmhrnx/giode">giode</a> and <a href="https://gioui.org">Gio</a>. On-device models run with <a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a> and <a href="https://github.com/Danmoreng/qwen3-tts.cpp">qwen3-tts.cpp</a>. Type set in <a href="https://rsms.me/inter/">Inter</a>.</p>
     </div>
     <div>
       <a href="https://github.com/xmhrnx/sonora">Source</a> ·

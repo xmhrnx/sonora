@@ -176,11 +176,13 @@ jobs:
           echo "::add-mask::$pass"
           echo "GIODE_KEYSTORE_PASS=$pass" >> "$GITHUB_ENV"
 
-      # sherpa-onnx runs the on-device engines. fetchsherpa also writes
+      # fetchsherpa builds Qwen3-TTS and packages it with sherpa-onnx in
       # third_party/sherpa-onnx/android.aar, which giode.toml's
       # android.libraries packs into the APK and the bundle.
-      - name: Download sherpa-onnx
-        run: go run ./tools/fetchsherpa android
+      - name: Prepare native speech libraries
+        run: |
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$NDK_VERSION"
+          go run ./tools/fetchsherpa android
 
       - name: Install the giode CLI
         run: go install github.com/xmhrnx/giode/v2/cli/cmd/giode@${GIODE_CLI}

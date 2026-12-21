@@ -22,7 +22,14 @@ class Engine:
             if self.model is None:
                 self.ctx.log("Loading Kokoro (the first run downloads the model)…")
                 self.model = KModel(repo_id=REPO).to(self.ctx.device()).eval()
-            self.pipelines[lang] = KPipeline(lang_code=lang, repo_id=REPO, model=self.model)
+            try:
+                self.pipelines[lang] = KPipeline(lang_code=lang, repo_id=REPO, model=self.model)
+            except ImportError as exc:
+                if lang not in ("j", "z"):
+                    raise
+                raise RuntimeError(
+                    "Reinstall Kokoro 82M to add Japanese and Mandarin pronunciation support."
+                ) from exc
         return self.pipelines[lang]
 
     def synthesize(self, req):

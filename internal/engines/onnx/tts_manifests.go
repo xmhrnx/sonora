@@ -26,10 +26,7 @@ func kittenManifest() *engines.Manifest {
 func kokoroManifest() *engines.Manifest {
 	var voices []engines.Voice
 	for i, id := range kokoroVoices {
-		group := "American English"
-		if id[0] == 'b' {
-			group = "British English"
-		}
+		group := kokoroLanguages[id[0]].group
 		gender := "Female"
 		if id[1] == 'm' {
 			gender = "Male"
@@ -38,11 +35,11 @@ func kokoroManifest() *engines.Manifest {
 		voices = append(voices, engines.Voice{ID: strconv.Itoa(i), Name: name, Group: group, Description: gender})
 	}
 	return &engines.Manifest{
-		ID: "ondevice-kokoro", Name: "Kokoro", Vendor: "hexgrad · on device",
-		Description: "Natural, clear American and British English voices from the acclaimed 82M Kokoro model, running offline on this device.",
-		Tags:        []string{"Offline", "28 voices", "English"},
+		ID: "ondevice-kokoro", Name: "Kokoro 82M", Vendor: "hexgrad · on device",
+		Description: "Natural speech in eight languages.",
+		Tags:        []string{"Offline", "54 voices"},
 		License:     "Apache-2.0", Homepage: "https://github.com/hexgrad/kokoro",
-		Size: "132–333 MB", Accent: []string{"#34d399", "#0ea5e9"},
+		Size: "132–350 MB", Accent: []string{"#34d399", "#0ea5e9"},
 		Kind: engines.KindOnDevice, Speed: true, Voices: voices, DefaultVoice: "3", // af_heart
 		Options: []engines.Option{modelOption(kokoroModels,
 			"Full quality sounds a little cleaner and needs about 1 GB of free memory. It downloads the first time you use it.")},

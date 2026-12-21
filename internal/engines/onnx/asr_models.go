@@ -44,6 +44,9 @@ var (
 	// barkModels are Conway Research's Underdog Bark 3.0 recognizers,
 	// English fine-tunes of Parakeet TDT 0.6B v3, as sherpa-onnx files
 	// converted by velddev (weights unchanged but for quantization).
+	qwenASRModels = []model{
+		{ID: "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25", Label: "0.6B · int8", Size: "879 MB", Family: sherpa.Qwen3ASR},
+	}
 	barkModels = []model{
 		{ID: "underdog-bark-3.0-int4", Label: "Bark 3.0 · Compact · int4", Size: "397 MB", Family: sherpa.Transducer,
 			Repo: "velddev/Underdog-Bark-3.0-sherpa-onnx", Files: transducerFiles("int4")},
@@ -77,7 +80,7 @@ func init() {
 	for i := range whisperModels {
 		whisperModels[i].Family, whisperModels[i].Int8 = sherpa.Whisper, true
 	}
-	for _, list := range [][]model{whisperModels, parakeetModels, senseVoiceModels, moonshineModels, barkModels} {
+	for _, list := range [][]model{whisperModels, parakeetModels, senseVoiceModels, moonshineModels, barkModels, qwenASRModels} {
 		for i := range list {
 			list[i].Release, list[i].Extra = "asr-models", []string{sileroVAD}
 		}

@@ -1,9 +1,6 @@
-// Package onnx runs speech models inside the app with sherpa-onnx, on
-// the CPU and with no Python: text to speech with Kitten, Kokoro, Piper
-// and ZipVoice, speech to text with Whisper, Parakeet, Moonshine, SenseVoice and
-// Underdog Bark.
-// It's what Android uses; desktop builds include it when built with the
-// "sherpa" tag.
+// Package onnx runs local speech models through sherpa-onnx and Qwen3-TTS
+// through ggml. Mobile builds include both. Linux developers can enable
+// sherpa-onnx with the sherpa build tag and add qwen3 for GGUF synthesis.
 package onnx
 
 import (

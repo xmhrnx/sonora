@@ -2,6 +2,17 @@ package onnx
 
 import "github.com/mehran9675/sonora/internal/engines"
 
+func qwenASRManifest() *engines.Manifest {
+	return &engines.Manifest{
+		ID: "ondevice-qwen3-asr", Name: "Qwen3-ASR", Vendor: "Qwen · on device",
+		Description: "Speech recognition in 30 languages.",
+		Tags:        []string{"Offline"}, License: "Apache-2.0", Homepage: "https://github.com/QwenLM/Qwen3-ASR",
+		Size: qwenASRModels[0].Size, Accent: []string{"#6366f1", "#9333ea"},
+		Kind: engines.KindOnDevice, Task: engines.TaskTranscribe, Languages: []string{""},
+		Options: []engines.Option{modelOption(qwenASRModels, "A new model downloads the first time you use it.")},
+	}
+}
+
 func whisperManifest() *engines.Manifest {
 	return &engines.Manifest{
 		ID: "ondevice-whisper", Name: "Whisper", Vendor: "OpenAI · on device",

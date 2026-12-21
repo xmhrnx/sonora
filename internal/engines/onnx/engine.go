@@ -32,7 +32,7 @@ func All(dataDir string) []engines.Engine {
 	for _, v := range piperVoices {
 		piper = append(piper, piperModel(v.ID))
 	}
-	return []engines.Engine{
+	list := []engines.Engine{
 		&Engine{m: kittenManifest(), dir: dir, pick: byOption(kittenModels), models: kittenModels},
 		&Engine{m: kokoroManifest(), dir: dir, pick: byOption(kokoroModels), models: kokoroModels},
 		&Engine{m: piperManifest(), dir: dir, models: piper, pick: func(voice string, _ engines.Values) model {
@@ -46,8 +46,10 @@ func All(dataDir string) []engines.Engine {
 		newRecognizer(parakeetManifest(), dir, parakeetModels),
 		newRecognizer(senseVoiceManifest(), dir, senseVoiceModels),
 		newRecognizer(moonshineManifest(), dir, moonshineModels),
+		newRecognizer(qwenASRManifest(), dir, qwenASRModels),
 		newRecognizer(barkManifest(), dir, barkModels),
 	}
+	return withQwenTTS(list, dir)
 }
 
 // byOption picks the package named by the "model" option.

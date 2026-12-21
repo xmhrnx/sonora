@@ -1,0 +1,24 @@
+{
+  "id": "qwen3-asr",
+  "name": "Qwen3-ASR",
+  "vendor": "Qwen",
+  "task": "transcribe",
+  "description": "Speech recognition in 30 languages.",
+  "tags": ["Offline"],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/QwenLM/Qwen3-ASR",
+  "size": "≈ 4 GB with PyTorch + 1.9–4.5 GB model",
+  "accent": ["#6366f1", "#9333ea"],
+  "kind": "python",
+  "python": "3.11",
+  "install": [["torch", "torchaudio", "numpy<2; platform_system == 'Darwin' and platform_machine == 'x86_64'", "qwen-asr==0.0.6"]],
+  "languages": [""],
+  "options": [
+    {"id": "model", "label": "Model", "type": "select", "scope": "load", "default": "0.6B",
+     "help": "A new model downloads the first time you use it.",
+     "choices": [
+       {"value": "0.6B", "label": "0.6B"},
+       {"value": "1.7B", "label": "1.7B"}
+     ]}
+  ]
+}

@@ -20,6 +20,11 @@ func CreateVenv(ctx context.Context, uv, venv, python string, env map[string]str
 	if python == "" {
 		python = "3.11"
 	}
+	// uv publishes CPython 3.11 and the speech packages provide their
+	// Windows wheels for x64. Windows 11 on ARM can run that interpreter.
+	if runtime.GOOS == "windows" && runtime.GOARCH == "arm64" && python == "3.11" {
+		python = "cpython-3.11-windows-x86_64-none"
+	}
 	return Run(ctx, log, env, "", uv, "venv", "--python", python, "--seed", "--allow-existing", venv)
 }
 

@@ -42,3 +42,28 @@ func TestMoonshineLayouts(t *testing.T) {
 		})
 	}
 }
+
+func TestQwenASRPackage(t *testing.T) {
+	dir := t.TempDir()
+	m := qwenASRModels[0]
+	tokenizer := filepath.Join(dir, "tokenizer")
+	if err := os.Mkdir(tokenizer, 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"conv_frontend.onnx", "encoder.int8.onnx", "decoder.int8.onnx",
+		"tokenizer/vocab.json", "tokenizer/merges.txt", "tokenizer/tokenizer_config.json"} {
+		if !m.keep(name) {
+			t.Fatalf("installer would discard %s", name)
+		}
+		if _, err := recognizerConfig(dir, m); err == nil {
+			t.Fatalf("accepted missing %s", name)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), nil, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cfg, err := recognizerConfig(dir, m)
+	if err != nil || cfg.Tokenizer != tokenizer || cfg.ConvFrontend == "" || cfg.Encoder == "" || cfg.Decoder == "" {
+		t.Fatalf("bad Qwen3-ASR configuration: %+v (%v)", cfg, err)
+	}
+}

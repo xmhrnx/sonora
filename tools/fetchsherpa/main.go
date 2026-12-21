@@ -1,9 +1,10 @@
-// Command fetchsherpa downloads the sherpa-onnx native libraries that
-// the on-device engines link against into third_party/sherpa-onnx.
+// Command fetchsherpa prepares sherpa-onnx and the native Qwen3-TTS
+// runtime for on-device engines under third_party/sherpa-onnx.
 //
 //	go run ./tools/fetchsherpa android     # all Android ABIs, and android.aar
 //	go run ./tools/fetchsherpa ios         # static libraries for arm64 devices
 //	go run ./tools/fetchsherpa linux-x64   # for developing on Linux
+//	go run ./tools/fetchsherpa qwen-linux-x64  # also test the GGUF runtime
 //
 // Android builds link against them automatically, and giode packs
 // third_party/sherpa-onnx/android.aar (giode.toml's android.libraries)

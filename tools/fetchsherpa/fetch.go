@@ -14,14 +14,23 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "qwen-linux-x64" {
+		if err := buildQwen("linux-x64"); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "ios" {
 		if err := fetchIOS(); err != nil {
+			log.Fatal(err)
+		}
+		if err := buildQwen("ios"); err != nil {
 			log.Fatal(err)
 		}
 		return
 	}
 	if len(os.Args) != 2 || (os.Args[1] != "android" && os.Args[1] != "linux-x64") {
-		log.Fatal("usage: fetchsherpa android|ios|linux-x64")
+		log.Fatal("usage: fetchsherpa android|ios|linux-x64|qwen-linux-x64")
 	}
 	target := os.Args[1]
 	asset := "sherpa-onnx-v" + Version + "-android.tar.bz2"
@@ -79,6 +88,9 @@ func main() {
 	}
 	fmt.Printf("%d libraries in %s\n", n, out)
 	if target == "android" {
+		if err := buildQwen(target); err != nil {
+			log.Fatal(err)
+		}
 		aar := out + ".aar"
 		if err := writeAAR(aar, out); err != nil {
 			log.Fatal(err)

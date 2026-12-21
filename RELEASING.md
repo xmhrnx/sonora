@@ -37,7 +37,7 @@ Giode apps.
   servers the user runs elsewhere; the on-device sherpa-onnx engines aren't
   built for macOS. That isn't Sonora. macOS users get the notarized `.dmg`.
 - **Apple App Store (iOS).** The experimental arm64 device build links
-  Sherpa and ONNX Runtime statically. See the [device build instructions](README.md#experimental-ios-device-build).
+  Sherpa, ONNX Runtime and Qwen3-TTS statically. See the [device build instructions](README.md#experimental-ios-device-build).
   iOS has no microphone capture yet. Test speech synthesis and imported
   audio on a signed device before adding iOS to the release workflow.
 - **Snap Store / Flathub.** Linux users download from the GitHub release.
@@ -84,8 +84,9 @@ Two settings in `giode.toml` matter here:
 
 `android.libraries` points at `third_party/sherpa-onnx/android.aar`, which
 `go run ./tools/fetchsherpa android` writes. giode packs its libraries
-beside `libgio.so` in the APK and the bundle; the workflow runs
-`fetchsherpa` before building. (`tools/packapk` isn't needed any more for
+beside `libgio.so` in the APK and the bundle. The workflow sets `ANDROID_NDK_ROOT`
+and runs `fetchsherpa` before building. Git, CMake 3.22+ and Make build the pinned
+Qwen3-TTS runtime and ggml for all three ABIs. (`tools/packapk` isn't needed any more for
 these builds.)
 
 1. Create the upload keystore once, and keep it and its password safe

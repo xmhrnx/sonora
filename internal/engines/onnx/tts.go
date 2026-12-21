@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 
 	"github.com/mehran9675/sonora/internal/audio"
 	"github.com/mehran9675/sonora/internal/audio/convert"
@@ -72,7 +73,11 @@ func config(dir string, m model) (sherpa.Config, error) {
 		cfg.Voices = filepath.Join(dir, "voices.bin")
 	}
 	if m.Lexicon != "" {
-		cfg.Lexicon = filepath.Join(dir, m.Lexicon)
+		files := strings.Split(m.Lexicon, ",")
+		for i, name := range files {
+			files[i] = filepath.Join(dir, name)
+		}
+		cfg.Lexicon = strings.Join(files, ",")
 	}
 	if m.Dict != "" {
 		cfg.DictDir = filepath.Join(dir, m.Dict)
@@ -88,7 +93,18 @@ func (e *Engine) Synthesize(ctx context.Context, r engines.Request, log engines.
 		p.Speed = 1
 	}
 	if m.Family == sherpa.Kitten || m.Family == sherpa.Kokoro {
-		p.Speaker, _ = strconv.Atoi(r.Voice)
+		voice := r.Voice
+		if voice == "" {
+			voice = e.m.DefaultVoice
+		}
+		id, err := strconv.Atoi(voice)
+		if err != nil || id < 0 || id >= len(e.m.Voices) {
+			return errors.New("unknown voice")
+		}
+		p.Speaker = id
+		if m.Family == sherpa.Kokoro {
+			p.Language = kokoroLanguages[kokoroVoices[id][0]].code
+		}
 	}
 	if m.Family == sherpa.ZipVoice {
 		if r.Reference == "" || r.ReferenceText == "" {
