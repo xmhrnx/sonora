@@ -60,7 +60,7 @@ arch = ["arm64", "arm", "amd64"]
 # Recording voices and speech; the foreground service keeps generation,
 # transcription and model downloads running behind other apps
 # (App.KeepAlive); notifications say when they finish.
-permissions = ["microphone"]
+permissions = ["network", "microphone"]
 keep_alive = true
 notifications = true
 # The sherpa-onnx libraries the on-device engines link against, packed

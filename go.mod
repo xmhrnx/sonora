@@ -12,6 +12,7 @@ require (
 	github.com/ledongthuc/pdf v0.0.0-20261209143936-5d80f2d4399e
 	github.com/mewkiz/flac v1.0.14
 	github.com/thesyncim/gopus v0.2.11
+	github.com/xmhrnx/giode/autoupdate v0.0.0-20261222103513-89cf79e36fe4
 	github.com/xmhrnx/giode/v2 v2.0.26-alpha.1
 	golang.org/x/image v0.49.0
 	golang.org/x/net v0.65.0
@@ -36,5 +37,6 @@ require (
 	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef // indirect
 	github.com/yuin/goldmark v1.4.13 // indirect
 	golang.org/x/exp/shiny v0.0.0-20250408133849-7e4ce0ab07d0 // indirect
+	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 )
