@@ -29,6 +29,12 @@
        {"value":"VARM1","label":"VARM1"}, {"value":"VARM2","label":"VARM2"},
        {"value":"VARM3","label":"VARM3"}, {"value":"VARM4","label":"VARM4"}
      ]},
+    {"id":"precision","type":"select","scope":"load","label":"Precision","default":"auto",
+     "choices":[{"value":"auto","label":"Automatic"},{"value":"full","label":"Full precision"}]},
+    {"id":"ram_layers","type":"select","scope":"load","label":"RAM offload","default":"auto",
+     "choices":[{"value":"auto","label":"Automatic"},{"value":"0","label":"0 / 32"},
+                {"value":"8","label":"8 / 32"},{"value":"16","label":"16 / 32"},
+                {"value":"24","label":"24 / 32"},{"value":"32","label":"32 / 32"}]},
     {"id":"role","type":"text","label":"Role prompt","default":"You are a friendly teacher. Give short, clear answers."}
   ]
 }

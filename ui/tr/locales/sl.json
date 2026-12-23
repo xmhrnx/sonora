@@ -1,4 +1,12 @@
 {
+  "Precision": "Natančnost",
+  "Full precision": "Polna natančnost",
+  "RAM offload": "Plasti v RAM-u",
+  "0 / 32": "0 / 32",
+  "8 / 32": "8 / 32",
+  "16 / 32": "16 / 32",
+  "24 / 32": "24 / 32",
+  "32 / 32": "32 / 32",
   "Reinstall engine": "Znova namesti pogon",
   "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Za odgovor naredite premor. Če znova spregovorite, boste odgovor prekinili. Zvok pogovora se ne shrani.",
   "Listening…": "Poslušam…",

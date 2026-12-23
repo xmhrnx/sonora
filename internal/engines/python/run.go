@@ -39,7 +39,13 @@ func (e *Engine) run(ctx context.Context, cmd string, opts engines.Values, req a
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		return w.call(ctx, cmd, nil, req)
+		result, err := w.call(ctx, cmd, nil, req)
+		// A duplex engine allocates the model and its streaming caches
+		// during the first conversation. Release partial loads on failure.
+		if err != nil && cmd == "conversation" && ctx.Err() == nil {
+			w.close()
+		}
+		return result, err
 	}
 	result, err := attempt(false)
 	if !missingCUDAKernel(err) || settings.Device == "cpu" || (w != nil && w.fallback) {

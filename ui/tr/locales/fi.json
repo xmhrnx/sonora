@@ -1,4 +1,12 @@
 {
+  "Precision": "Tarkkuus",
+  "Full precision": "Täysi tarkkuus",
+  "RAM offload": "Kerrokset RAM-muistissa",
+  "0 / 32": "0 / 32",
+  "8 / 32": "8 / 32",
+  "16 / 32": "16 / 32",
+  "24 / 32": "24 / 32",
+  "32 / 32": "32 / 32",
   "Reinstall engine": "Asenna moottori uudelleen",
   "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Pidä tauko saadaksesi vastauksen. Voit keskeyttää vastauksen puhumalla uudelleen. Keskustelun ääntä ei tallenneta.",
   "Listening…": "Kuuntelen…",

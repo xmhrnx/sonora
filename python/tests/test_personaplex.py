@@ -24,15 +24,16 @@ class PersonaPlexTests(unittest.TestCase):
         }
         with patch.dict(sys.modules, modules), patch.dict(os.environ):
             adapter = PYTHON / "engines/personaplex/adapter.py"
-            engine = load_adapter(str(adapter), SimpleNamespace(models_dir="models"))
+            engine = load_adapter(str(adapter), SimpleNamespace(models_dir="models", log=Mock()))
             engine.tokenizer = engine.codec = engine.weights = "fixture"
+            engine.memory_options = {"precision": "full", "ram_layers": "0"}
             engine.device = device
             engine.open_model()
         self.assertTrue(models.LMGen.call_args.kwargs["pin_system_prompt"])
 
     def test_only_mps_replaces_the_prompt_rotation(self):
         original = object()
-        transformer = SimpleNamespace(_rotate_rope_keys=original)
+        transformer = SimpleNamespace(_rotate_rope_keys=original, RingKVCache=object, PinnedRingKVCache=object, KVCacheResult=tuple)
         for device in ("cpu", "cuda"):
             self.open_engine(device, transformer)
             self.assertIs(transformer._rotate_rope_keys, original)
@@ -51,7 +52,7 @@ class PersonaPlexTests(unittest.TestCase):
         keys = torch.arange(32).view(1, 2, 2, 8).half() / 32
 
         def run_cache():
-            cache = PinnedRingKVCache(1, 2, 8, 5, 2, 10000, device=torch.device("cpu"), dtype=torch.float16)
+            cache = transformer.PinnedRingKVCache(1, 2, 8, 5, 2, 10000, device=torch.device("cpu"), dtype=torch.float16)
             cache.complete(keys, keys)
             cache.pin(2)
             for _ in range(4):
@@ -62,6 +63,8 @@ class PersonaPlexTests(unittest.TestCase):
         original = transformer._rotate_rope_keys
         with (
             patch.object(transformer, "_rotate_rope_keys", original),
+            patch.object(transformer, "RingKVCache", transformer.RingKVCache),
+            patch.object(transformer, "PinnedRingKVCache", PinnedRingKVCache),
             patch.object(torch.Tensor, "double", side_effect=AssertionError("MPS cannot use float64")),
         ):
             self.open_engine("mps", transformer)

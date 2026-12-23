@@ -42,6 +42,12 @@
           "label": "Moshiko · 7B"
         }
       ]
-    }
+    },
+    {"id":"precision","type":"select","scope":"load","label":"Precision","default":"auto",
+     "choices":[{"value":"auto","label":"Automatic"},{"value":"full","label":"Full precision"}]},
+    {"id":"ram_layers","type":"select","scope":"load","label":"RAM offload","default":"auto",
+     "choices":[{"value":"auto","label":"Automatic"},{"value":"0","label":"0 / 32"},
+                {"value":"8","label":"8 / 32"},{"value":"16","label":"16 / 32"},
+                {"value":"24","label":"24 / 32"},{"value":"32","label":"32 / 32"}]}
   ]
 }

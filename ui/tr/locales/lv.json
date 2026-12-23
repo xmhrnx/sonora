@@ -1,4 +1,12 @@
 {
+  "Precision": "Precizitāte",
+  "Full precision": "Pilna precizitāte",
+  "RAM offload": "Slāņi operatīvajā atmiņā",
+  "0 / 32": "0 / 32",
+  "8 / 32": "8 / 32",
+  "16 / 32": "16 / 32",
+  "24 / 32": "24 / 32",
+  "32 / 32": "32 / 32",
   "Reinstall engine": "Pārinstalēt dzini",
   "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Ieturiet pauzi, lai saņemtu atbildi. Atsāciet runāt, lai to pārtrauktu. Sarunas audio netiek saglabāts.",
   "Listening…": "Klausos…",

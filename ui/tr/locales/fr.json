@@ -1,4 +1,12 @@
 {
+  "Precision": "Précision",
+  "Full precision": "Pleine précision",
+  "RAM offload": "Couches en RAM",
+  "0 / 32": "0 / 32",
+  "8 / 32": "8 / 32",
+  "16 / 32": "16 / 32",
+  "24 / 32": "24 / 32",
+  "32 / 32": "32 / 32",
   "Reinstall engine": "Réinstaller le moteur",
   "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Faites une pause pour écouter la réponse. Reparlez pour l’interrompre. L’audio en direct n’est pas enregistré.",
   "Listening…": "À l’écoute…",

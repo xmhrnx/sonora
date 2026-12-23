@@ -10,6 +10,7 @@ class Kyutai(Duplex):
         model = options.get("model") or self.models[0]
         if model not in self.models:
             raise ValueError("Unknown Kyutai model")
+        self.memory_options = options
         self.checkpoint = CheckpointInfo.from_hf_repo(f"kyutai/{model}-pytorch-bf16")
         return {}
 
@@ -19,7 +20,13 @@ class Kyutai(Duplex):
 
         info = self.checkpoint
         mimi = info.get_mimi(device=self.device)
-        lm = info.get_moshi(device=self.device).eval()
+        if info.model_type == "hibiki":
+            lm = info.get_moshi(device=self.device).eval()
+        else:
+            from .placement import load_model
+
+            lm = load_model(lambda device: info.get_moshi(device=device),
+                            self.device, self.memory_options, self.ctx.log).eval()
         conditions = get_condition_tensors(info.model_type, lm, batch_size=1, cfg_coef=1.0)
         return mimi, LMGen(lm, condition_tensors=conditions, **info.lm_gen_config)
 

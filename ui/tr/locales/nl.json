@@ -1,4 +1,12 @@
 {
+  "Precision": "Precisie",
+  "Full precision": "Volledige precisie",
+  "RAM offload": "Lagen in RAM",
+  "0 / 32": "0 / 32",
+  "8 / 32": "8 / 32",
+  "16 / 32": "16 / 32",
+  "24 / 32": "24 / 32",
+  "32 / 32": "32 / 32",
   "Reinstall engine": "Engine opnieuw installeren",
   "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Pauzeer voor een antwoord. Praat opnieuw om het te onderbreken. Live audio wordt niet opgeslagen.",
   "Listening…": "Luisteren…",

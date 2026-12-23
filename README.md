@@ -185,12 +185,37 @@ For PersonaPlex, sign in to Hugging Face, accept the
 [NVIDIA model license](https://huggingface.co/nvidia/personaplex-7b-v1)
 and add a Hugging Face read token in **Settings** before downloading.
 
-On Windows and Linux x64, PersonaPlex checks for NVIDIA Blackwell GPUs
-(including GeForce RTX 50 series) using `nvidia-smi` during installation.
-Sonora selects PyTorch 2.9.1 with CUDA 13.0 for driver series 580 and newer,
-or CUDA 12.8 for earlier Blackwell drivers. For an existing installation,
-open **Engines → Speech to speech → PersonaPlex → Log → Reinstall engine**.
-This downloads the engine packages and keeps the model files.
+### GPU memory and live playback
+
+After updating Sonora, open **Engines → Speech to speech**, open the log for
+Moshi or PersonaPlex and select **Reinstall engine**. Repeat for each engine
+you use. This updates PyTorch and keeps the downloaded models. On Windows
+and Linux x64, the installer detects NVIDIA Blackwell GPUs (including GeForce
+RTX 50 series) with `nvidia-smi` and selects CUDA 13.0 for driver series 580
+and newer or CUDA 12.8 for earlier Blackwell drivers.
+
+On the **Speech to speech** page, start with both settings on **Automatic**.
+
+- **Precision** uses 4-bit weights for supported projections on Apple Silicon
+  and on CUDA GPUs with less than 20 GiB free, when the installed kernels
+  pass a startup check. Packing takes time and system RAM during loading.
+  The original files stay on disk. Select **Full precision** if you notice
+  a change in voice quality and have enough memory.
+- **RAM offload** estimates how many of the 32 main transformer layers need
+  to run on the CPU using free CUDA memory. On Apple Silicon, the CPU and GPU
+  share memory, so Automatic keeps the layers on Metal. If you still run out
+  of VRAM, choose a higher count than shown in **Logs**, starting with
+  **8 / 32** and increasing as needed. More layers in RAM can slow replies.
+  **0 / 32** disables offload. Even at **32 / 32**, the codec and parts of
+  the model use the GPU. For an entirely CPU session, select **CPU only**
+  under **Settings → Compute device**.
+
+The microphone opens after warmup. **Logs** shows the active device, time
+per audio frame, playback gaps and input drops. For Moshi and PersonaPlex,
+each frame represents 80 ms of speech. If generation takes longer, Sonora
+can buffer speech until a pause or six seconds of generated audio, then
+play it at normal speed. This adds delay. Sustained overload can still cause
+gaps between phrases and lost microphone input.
 
 If a Python engine reports that no CUDA kernel is available for your GPU,
 **Settings → Compute device → Automatic** retries once on the CPU in a

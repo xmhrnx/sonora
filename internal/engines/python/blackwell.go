@@ -16,8 +16,16 @@ import (
 
 // PersonaPlex pins torch < 2.5, which predates Blackwell. NVIDIA's
 // installation notes recommend a newer CUDA wheel on those GPUs.
-func (e *Engine) cudaInstallArgs(ctx context.Context, log engines.Logger) []string {
-	if e.m.ID != "personaplex" || runtime.GOARCH != "amd64" || (runtime.GOOS != "windows" && runtime.GOOS != "linux") {
+func (e *Engine) torchInstallArgs(ctx context.Context, log engines.Logger) []string {
+	if e.m.ID != "personaplex" && e.m.ID != "moshi" {
+		return nil
+	}
+	overrides := filepath.Join(e.m.Dir, "gpu.txt")
+	if e.m.ID == "personaplex" && runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" {
+		// The pinned 2.4 build lacks Metal weight packing and some cache kernels.
+		return []string{"--overrides", overrides}
+	}
+	if runtime.GOARCH != "amd64" || (runtime.GOOS != "windows" && runtime.GOOS != "linux") {
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
@@ -37,7 +45,12 @@ func (e *Engine) cudaInstallArgs(ctx context.Context, log engines.Logger) []stri
 		return nil
 	}
 	log("Installing PyTorch for NVIDIA Blackwell (" + backend + ")…")
-	return []string{"--torch-backend", backend, "--overrides", filepath.Join(e.m.Dir, "blackwell.txt")}
+	// uv otherwise considers an existing CPU-only wheel satisfactory.
+	args := []string{"--torch-backend", backend, "--reinstall-package", "torch"}
+	if e.m.ID == "personaplex" {
+		args = append(args, "--overrides", overrides)
+	}
+	return args
 }
 
 func blackwellBackend(report, visible string) string {

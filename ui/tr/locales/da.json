@@ -1,4 +1,12 @@
 {
+  "Precision": "Præcision",
+  "Full precision": "Fuld præcision",
+  "RAM offload": "Lag i RAM",
+  "0 / 32": "0 / 32",
+  "8 / 32": "8 / 32",
+  "16 / 32": "16 / 32",
+  "24 / 32": "24 / 32",
+  "32 / 32": "32 / 32",
   "Reinstall engine": "Geninstaller motor",
   "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Hold en pause for at få svar. Tal igen for at afbryde. Lyden fra samtalen gemmes ikke.",
   "Listening…": "Lytter…",

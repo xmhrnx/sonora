@@ -1,4 +1,12 @@
 {
+  "Precision": "Precision",
+  "Full precision": "Full precision",
+  "RAM offload": "Lager i RAM",
+  "0 / 32": "0 / 32",
+  "8 / 32": "8 / 32",
+  "16 / 32": "16 / 32",
+  "24 / 32": "24 / 32",
+  "32 / 32": "32 / 32",
   "Reinstall engine": "Installera om motorn",
   "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Pausa för att få svar. Prata igen för att avbryta. Ljudet från samtalet sparas inte.",
   "Listening…": "Lyssnar…",

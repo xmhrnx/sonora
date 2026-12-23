@@ -30,6 +30,7 @@ class Engine(Duplex):
         from huggingface_hub.utils import HfHubHTTPError
         from moshi.models import loaders
 
+        self.memory_options = options
         try:
             self.voices = hf_hub_download(REPO, "voices.tgz")
             self.tokenizer = hf_hub_download(REPO, loaders.TEXT_TOKENIZER_NAME)
@@ -54,11 +55,17 @@ class Engine(Duplex):
             # substitution is local to this PersonaPlex worker process.
             from moshi.modules import transformer
 
+            from pp_cache import install
+
             transformer._rotate_rope_keys = _rotate_mps_keys
+            install(transformer, _rotate_mps_keys)
 
         self.text = sentencepiece.SentencePieceProcessor(model_file=self.tokenizer)
         mimi = loaders.get_mimi(self.codec, self.device)
-        lm = loaders.get_moshi_lm(self.weights, device=self.device).eval()
+        from sonora.placement import load_model
+
+        lm = load_model(lambda device: loaders.get_moshi_lm(self.weights, device=device),
+                        self.device, self.memory_options, self.ctx.log).eval()
         generator = LMGen(
             lm, device=self.device, sample_rate=mimi.sample_rate, frame_rate=mimi.frame_rate,
             audio_silence_frame_cnt=int(0.5 * mimi.frame_rate),

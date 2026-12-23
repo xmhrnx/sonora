@@ -86,6 +86,9 @@ func TestCUDARecovery(t *testing.T) {
 					t.Fatalf("failed to reuse CPU worker: %v %v", voices, err)
 				}
 			}
+			if tc.fail == "oom" && e.Loaded() {
+				t.Fatal("failed conversation retained the worker")
+			}
 			if retries.Load() != tc.restarts {
 				t.Fatalf("got %d retries, want %d", retries.Load(), tc.restarts)
 			}
