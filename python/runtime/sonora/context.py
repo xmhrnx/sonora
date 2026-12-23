@@ -1,6 +1,23 @@
 """What an adapter gets from the host: logging, folders and settings."""
 
 import os
+import subprocess
+import sys
+
+
+def _virtual_metal(mps):
+    # Some macOS VMs expose MPS but return corrupt model output. Older
+    # versions of PyTorch don't expose the GPU name, so check the Mac model.
+    name = getattr(mps, "get_name", None)
+    if name is not None and "paravirtual" in name().lower():
+        return True
+    if sys.platform == "darwin":
+        try:
+            model = subprocess.check_output(["/usr/sbin/sysctl", "-n", "hw.model"], timeout=2)
+            return model.startswith(b"VirtualMac")
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return False
 
 
 class Context:
@@ -37,5 +54,8 @@ class Context:
             torch.zeros(1, device="cuda").add_(1).item()
             return "cuda"
         if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+            if want == "auto" and _virtual_metal(torch.backends.mps):
+                self.log("Using CPU because this Mac has a virtual Metal device.")
+                return "cpu"
             return "mps"
         return "cpu"
