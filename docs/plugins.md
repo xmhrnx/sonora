@@ -1,7 +1,7 @@
 # Writing an engine plugin
 
-Any Python speech model - text to speech or speech to text - can become a Sonora engine
-without touching the app's code. A plugin is a folder with two files:
+Sonora supports Python plugins for speech synthesis, transcription and
+speech-to-speech conversations on desktop. Each plugin contains two files.
 
 ```
 <data folder>/plugins/my-engine/
@@ -57,7 +57,7 @@ folder**, drop your folder in, and press **Reload engines**. Your engine appears
 | `voices` | A fixed voice list. Leave it out to report voices from `load()` instead. |
 | `hint` | A tip shown under the editor. |
 | `model_option` | The `select` option that picks the model, when it isn't called `model`. The engine card then asks which model to download on install (it's loaded once, so its files download), and the Studio defaults to a model that has loaded before. |
-| `task` | `"transcribe"` for a speech-to-text engine (see below); leave it out for text to speech. |
+| `task` | Use `"transcribe"` for speech to text or `"conversation"` for speech to speech. Omit this field for text to speech. |
 | `translate` | Speech-to-text engines: `true` offers *Translate into English*. |
 | `languages` | Speech-to-text engines: the language codes it understands, `""` meaning it can detect the language. Leave it out for "any". |
 | `options` | Settings rendered as controls: `select` (segments for ≤ 3 choices, a searchable list beyond), `number` (slider over `min`–`max`), `text` (with optional `suggestions`, and `keyboard`: `url`, `number`, `email` or `phone` for the on-screen keyboard on touch screens), `secret`, `bool`. `scope: "load"` means changing it reloads the model. |
@@ -141,3 +141,20 @@ class Engine:
 Segments are optional; they give SRT exports their timings. See
 [`python/engines/faster-whisper`](../python/engines/faster-whisper) for a complete
 engine.
+
+## Speech-to-speech engines
+
+Set `"task": "conversation"` in engine.json and implement `conversation(self, req)`.
+Sonora calls `load(options)` during installation, so fetch the model files there
+and wait for a live request before opening any audio devices.
+
+- `req["options"]` contains the current model and generation settings.
+- When `req["live"]` is true, stream audio from the microphone to the model and
+  play its responses locally. Use `req.get("microphone")` for the selected
+  input name or the system default if omitted. Sonora terminates the worker
+  when the user stops or leaves a live session.
+- For a recording, read `req["audio"]` as a mono 24 kHz WAV. Write a mono 24 kHz
+  PCM16 WAV to `req["output"]` and return. Sonora validates and saves the response.
+
+See the [PersonaPlex adapter](../python/engines/personaplex/adapter.py) and
+[shared streaming code](../python/runtime/sonora/duplex.py) for examples.

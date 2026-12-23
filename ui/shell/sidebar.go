@@ -36,6 +36,9 @@ func NewSidebar(c *core.Ctx, onTheme func()) *Sidebar {
 		}
 		return ""
 	})
+	if !core.Mobile {
+		nav(icons.Mic, tr.Msg("Speech to speech"), tr.Msg("Talk"), core.PageConversation, nil)
+	}
 	nav(icons.Library, tr.Msg("Library"), tr.Msg("Library (tab)"), core.PageLibrary, func() string {
 		if n := len(c.Library.Entries()); n > 0 {
 			return fmt.Sprint(n)

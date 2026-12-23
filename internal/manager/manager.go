@@ -25,4 +25,5 @@ type Manager struct {
 	// transcription. One of each can run at a time.
 	Job           *Job
 	TranscribeJob *Job
+	Conversation  *ConversationJob
 }

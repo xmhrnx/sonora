@@ -62,7 +62,19 @@ type Ctx struct {
 func (c *Ctx) Page() Page { return c.page }
 
 // Go switches pages.
-func (c *Ctx) Go(p Page) { c.page = p }
+func (c *Ctx) Go(p Page) {
+	if c.page == PageConversation && p != PageConversation {
+		if job := c.Manager.Conversation; job != nil && job.Live {
+			c.Manager.Cancel(job.Runtime)
+		}
+	}
+	c.page = p
+}
+
+func (c *Ctx) UseConversation(id string) {
+	c.Settings.Update(func(s *settings.Settings) { s.ConversationEngine = id })
+	c.Go(PageConversation)
+}
 
 // Gutter is the page padding: tighter in the compact layout.
 func Gutter() int {

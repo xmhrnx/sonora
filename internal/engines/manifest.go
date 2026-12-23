@@ -24,7 +24,7 @@ type Manifest struct {
 	// Accent is a two-color gradient for the engine's badge.
 	Accent []string `json:"accent,omitempty"`
 	Kind   Kind     `json:"kind"`
-	// Task is what the engine does: speak (default) or transcribe.
+	// Task is what the engine does: speak (default), transcribe or conversation.
 	Task Task `json:"task,omitempty"`
 
 	// Python engines.

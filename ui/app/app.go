@@ -15,6 +15,7 @@ import (
 	"github.com/mehran9675/sonora/internal/transcripts"
 	"github.com/mehran9675/sonora/ui/components/actionsheet"
 	"github.com/mehran9675/sonora/ui/core"
+	"github.com/mehran9675/sonora/ui/pages/conversation"
 	enginespage "github.com/mehran9675/sonora/ui/pages/engines"
 	librarypage "github.com/mehran9675/sonora/ui/pages/library"
 	profilespage "github.com/mehran9675/sonora/ui/pages/profiles"
@@ -70,12 +71,13 @@ func Run() error {
 	transcribePage := transcribe.New(c)
 	enginesPage := enginespage.New(c)
 	frame := shell.New(c, map[core.Page]func() giode.Element{
-		core.PageStudio:     studioPage.Element,
-		core.PageTranscribe: transcribePage.Element,
-		core.PageLibrary:    lazyPage(func() *librarypage.Page { return librarypage.New(c) }),
-		core.PageProfiles:   lazyPage(func() *profilespage.Page { return profilespage.New(c) }),
-		core.PageEngines:    enginesPage.Element,
-		core.PageSettings:   lazyPage(func() *settingspage.Page { return settingspage.New(c, applyTheme) }),
+		core.PageStudio:       studioPage.Element,
+		core.PageTranscribe:   transcribePage.Element,
+		core.PageConversation: lazyPage(func() *conversation.Page { return conversation.New(c) }),
+		core.PageLibrary:      lazyPage(func() *librarypage.Page { return librarypage.New(c) }),
+		core.PageProfiles:     lazyPage(func() *profilespage.Page { return profilespage.New(c) }),
+		core.PageEngines:      enginesPage.Element,
+		core.PageSettings:     lazyPage(func() *settingspage.Page { return settingspage.New(c, applyTheme) }),
 	}, toggleTheme)
 
 	return c.App.Run(frame.Element)

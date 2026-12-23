@@ -10,4 +10,5 @@ const (
 	PageProfiles
 	PageEngines
 	PageSettings
+	PageConversation
 )

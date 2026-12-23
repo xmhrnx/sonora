@@ -69,7 +69,9 @@ func (cd *card) choose() {
 func (cd *card) chooser() giode.Element {
 	m := cd.rt.Manifest()
 	msg := tr.T("You can add others later, or switch models in the Studio.")
-	if m.Transcribes() {
+	if m.Task == engines.TaskConversation {
+		msg = tr.T("Choose a model")
+	} else if m.Transcribes() {
 		msg = tr.T("You can add others later, or switch models on the Transcribe page.")
 	}
 	cd.download.Disabled(cd.choice == "" || cd.c.Manager.Downloaded(m.ID)[cd.choice])

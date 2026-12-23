@@ -14,7 +14,7 @@ func (m *Manager) LoadVoices(rt *Runtime, force bool) {
 		return
 	}
 	man := rt.Manifest()
-	if man.Transcribes() {
+	if man.Task != engines.TaskSpeak {
 		rt.VoicesLoaded = true
 		return
 	}
@@ -48,7 +48,7 @@ func (m *Manager) PrepareVoicePicker(rt *Runtime, open func()) {
 
 func (rt *Runtime) needsVoiceModel() bool {
 	man := rt.Manifest()
-	return man.Kind == engines.KindPython && !man.Transcribes() && len(man.Voices) == 0 && !rt.VoicesLoaded
+	return man.Kind == engines.KindPython && man.Task == engines.TaskSpeak && len(man.Voices) == 0 && !rt.VoicesLoaded
 }
 
 func (m *Manager) fetchVoices(rt *Runtime, open func()) {

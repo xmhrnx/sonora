@@ -1,0 +1,47 @@
+{
+  "id": "moshi",
+  "name": "Moshi",
+  "vendor": "Kyutai",
+  "kind": "python",
+  "task": "conversation",
+  "description": "Have a two-way conversation in English.",
+  "tags": [
+    "GPU recommended"
+  ],
+  "license": "CC-BY-4.0",
+  "homepage": "https://github.com/kyutai-labs/moshi",
+  "size": "≈ 16 GB",
+  "accent": [
+    "#8b5cf6",
+    "#4338ca"
+  ],
+  "python": "3.11",
+  "env": {"NO_TORCH_COMPILE": "1"},
+  "install": [
+    [
+      "moshi==0.2.13",
+      "numpy<2",
+      "miniaudio==1.73",
+      "soundfile"
+    ]
+  ],
+  "options": [
+    {
+      "id": "model",
+      "label": "Model",
+      "type": "select",
+      "scope": "load",
+      "default": "moshika",
+      "choices": [
+        {
+          "value": "moshika",
+          "label": "Moshika · 7B"
+        },
+        {
+          "value": "moshiko",
+          "label": "Moshiko · 7B"
+        }
+      ]
+    }
+  ]
+}

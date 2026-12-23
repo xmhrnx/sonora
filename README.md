@@ -1,6 +1,6 @@
 # Sonora
 
-**A speech studio — text to speech and speech to text — with no code, no terminal, no Python setup.**
+**Generate speech, transcribe recordings and talk to local voice models in one app.**
 
 Type some text (or open a document), pick an engine and a voice, press **Generate**. Or
 pick a recording (or record one), press **Transcribe**, and get the text back with
@@ -71,7 +71,7 @@ Studio; your script is kept when you switch away.
 - **Drop and go.** Drop an audio or video file on the window to transcribe it, or a
   document to load it as the script; *Transcribe with Sonora* and *Read aloud with Sonora*
   do the same from the file manager's right-click menu (the installers add them; on Linux,
-  turn them on in *Settings → Desktop*). Ctrl+1 to Ctrl+6 (⌘ on macOS) switch pages, and
+  turn them on in *Settings → Desktop*). Ctrl+1 to Ctrl+7 (⌘ on macOS) switch pages, and
   Ctrl+, opens Settings.
 - **Any model.** Built-in engines, Python plugins, API servers and command-line tools all
   appear in the same list and work the same way.
@@ -132,6 +132,31 @@ the [Moonshine Community License](https://github.com/moonshine-ai/moonshine/blob
 
 Each model has its own license (some, like XTTS-v2, are non-commercial). The engine card
 shows it; check it before commercial use.
+
+## Speech to speech on desktop
+
+Open **Speech to speech** with **Ctrl+7** (⌘7 on macOS). Choose an engine and
+download the model you want. Sonora runs these Python engines locally on desktop.
+A GPU is recommended for live speech. Android and iOS do not run these engines.
+
+| Engine | What it does | Approximate download per model |
+| --- | --- | --- |
+| [NVIDIA PersonaPlex 7B](https://github.com/NVIDIA/personaplex) | Hold an English conversation with one of 18 voices and an editable role prompt | 17 GB |
+| [Kyutai Moshi](https://github.com/kyutai-labs/moshi) | Talk in English with Moshika or Moshiko, each a separate 7B model | 16 GB |
+| [Kyutai Hibiki](https://github.com/kyutai-labs/hibiki) | Translate spoken French into spoken English with the 1B or 2B model | 2.5–4.5 GB |
+
+For PersonaPlex, sign in to Hugging Face, accept the
+[NVIDIA model license](https://huggingface.co/nvidia/personaplex-7b-v1)
+and add a Hugging Face read token in **Settings** before downloading.
+
+- **Microphone** uses the input selected in Settings. Wear headphones to avoid
+  feedback. Press **Stop** or leave the page to end the session. Sonora does
+  not save live conversations.
+- **Recording** takes an audio file and saves the model's audio to the Library.
+  Sonora feeds up to ten seconds of silence after the recording to give the model
+  time to reply. Longer replies may be cut short. Use **Eject** to free model memory.
+
+![PersonaPlex setup in Sonora](docs/screenshots/speech-to-speech.png)
 
 ## Getting started
 
@@ -203,7 +228,7 @@ cmd/sonora/            entry point
 ui/
   app/                 wiring: services, pages, window
   shell/               responsive navigation and overlays
-  pages/               studio/ transcribe/ library/ profiles/ engines/ settings/ (one file per part)
+  pages/               studio/ transcribe/ conversation/ library/ profiles/ engines/ settings/ (one file per part)
   components/          one package per component (picker, waveform, playerbar, profiledialog, …)
   core/                shared context: services, navigation, saving, sharing, receiving files
   format/ platform/    display formatting; what differs by OS (the microphone)

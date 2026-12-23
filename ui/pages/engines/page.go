@@ -38,10 +38,14 @@ func New(c *core.Ctx) *Page {
 	p.add = addButton(p)
 	tr.Bind(func(s string) { p.add.Label(s) }, "Add engine")
 	p.scroll = contentScroll(p)
-	p.tabs = segmented.New([]segmented.Option{
+	tabs := []segmented.Option{
 		{Value: string(engines.TaskSpeak), Label: tr.Msg("Text to speech")},
 		{Value: string(engines.TaskTranscribe), Label: tr.Msg("Speech to text")},
-	}, func() string { return string(p.task) }, func(v string) { p.task = engines.Task(v) })
+	}
+	if !core.Mobile {
+		tabs = append(tabs, segmented.Option{Value: string(engines.TaskConversation), Label: tr.Msg("Speech to speech")})
+	}
+	p.tabs = segmented.New(tabs, func() string { return string(p.task) }, func(v string) { p.task = engines.Task(v) })
 	c.ShowEngines = func(task engines.Task) {
 		p.task = task
 		c.Go(core.PageEngines)
@@ -83,8 +87,13 @@ func (p *Page) content() giode.Element {
 	if p.task == engines.TaskTranscribe {
 		subtitle = tr.T("Install speech recognition models with one click, or connect a transcription API.")
 	}
+	actions := []giode.Element{p.add}
+	if p.task == engines.TaskConversation {
+		subtitle = tr.T("Speech to speech")
+		actions = nil
+	}
 	els := []giode.Element{
-		pagehead.Head(giode.Compact(), tr.T("Engines"), subtitle, p.add),
+		pagehead.Head(giode.Compact(), tr.T("Engines"), subtitle, actions...),
 		pageContentBox(p),
 	}
 	if len(ready) > 0 {

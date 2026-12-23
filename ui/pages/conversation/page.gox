@@ -1,0 +1,128 @@
+package conversation
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/manager"
+	"github.com/mehran9675/sonora/ui/components/chip"
+	"github.com/mehran9675/sonora/ui/components/enginestatus"
+	"github.com/mehran9675/sonora/ui/components/pagehead"
+	"github.com/mehran9675/sonora/ui/components/progressbar"
+	"github.com/mehran9675/sonora/ui/components/statuspill"
+	"github.com/mehran9675/sonora/ui/core"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func contentScroll(p *Page) *giode.ScrollElement {
+	return <Scroll content={p.content} style={theme.Scrolling(6)} />
+}
+
+func (p *Page) Element() giode.Element {
+	p.rt = p.selectRuntime()
+	if p.rt == nil {
+		return <box />
+	}
+	return <box style={{Width: "fill", Height: "fill"}}>{p.scroll}</box>
+}
+
+func (p *Page) content() giode.Element {
+	m := p.rt.Manifest()
+	head := pagehead.Head(giode.Compact(), tr.T("Speech to speech"), tr.T(m.Description), p.manage)
+	return <stack style={{Width: "fill", Align: "center", Padding: giode.UniformInset(core.Gutter())}}>
+		       <stack style={{Width: "fill", MaxWidth: 800, Gap: 16}}>
+			       {head}
+			       <stack style={theme.Card()}>
+				       <row style={{Width: "fill", Align: "center", Gap: 10, Wrap: "nowrap"}}>
+					       <box style={{FlexGrow: 1}}>
+						       <text style={theme.Heading}>{tr.T("Engine")}</text>
+					       </box>
+					       <statuspill.For rt={p.rt} />
+				       </row>
+				       <p.session />
+				       <visible if={p.rt.Err != ""}>
+					       <enginestatus.Failure rt={p.rt} />
+				       </visible>
+				       <row style={{Width: "fill", Gap: 8, Align: "center"}}>
+					       <chip.Chip text={tr.T("GPU recommended")} />
+					       <text style={theme.Caption}>{m.License}</text>
+					       <visible if={len(p.rt.Log) > 0}>{p.log}</visible>
+					       <visible if={!p.rt.Busy() && p.rt.Engine.Loaded()}>{p.eject}</visible>
+				       </row>
+			       </stack>
+			       <visible if={p.c.Now != nil && p.c.Manager.Conversation == nil}>
+				       <p.player.Element />
+			       </visible>
+		       </stack>
+	       </stack>
+}
+
+func (p *Page) session() giode.Element {
+	if job := p.c.Manager.Conversation; job != nil {
+		return <stack style={{Width: "fill", Gap: 16, Align: "center", Padding: 18, BorderRadius: theme.RadiusMd, Background: "theme.primary/0.08"}}>
+			       <icons.Icon path={icons.Waves} size={48} color="theme.primary" />
+			       <text style={theme.Heading}>{p.rt.Manifest().Name}</text>
+			       <enginestatus.Running job={&job.Job} />
+			       {p.stop}
+		       </stack>
+	}
+	if p.rt.State == manager.StateInstalling {
+		return <stack style={{Width: "fill", Gap: 12}}>
+			       <text style={theme.Heading}>{p.rt.Manifest().Name}</text>
+			       <progressbar.New v={p.rt.Progress} />
+			       <text style={theme.Caption}>{tr.T(p.rt.Status)}</text>
+			       {p.stop}
+		       </stack>
+	}
+	var fields []giode.Element
+	for _, field := range p.options() {
+		fields = append(fields, field.Element())
+	}
+	return <stack style={{Width: "fill", Gap: 14}}>
+		       <p.engine.Element />
+		       {...fields}
+		       <p.startPanel />
+	       </stack>
+}
+
+func (p *Page) startPanel() giode.Element {
+	if !p.downloaded() {
+		p.install.Label(p.c.SetupLabel(p.rt))
+		return <stack style={{Width: "fill", Gap: 12}}>
+			       <visible if={p.rt.Manifest().ID == "personaplex"}>
+				       <stack style={{Width: "fill", Gap: 10, Background: "theme.primary/0.08", BorderRadius: theme.RadiusMd, Padding: 14}}>
+					       <text style={theme.Body}>{tr.T("This model needs a Hugging Face account. Accept its license on huggingface.co and add your token in Settings.")}</text>
+					       <row style={{Gap: 8}}>
+						       {p.license}
+						       {p.settings}
+					       </row>
+				       </stack>
+			       </visible>
+			       {p.install}
+		       </stack>
+	}
+	label := tr.T("Start conversation")
+	if p.rt.Manifest().ID == "hibiki" {
+		label = tr.T("Translate")
+	} else if p.fileMode {
+		label = tr.T("Generate speech")
+	}
+	p.run.Label(label).Disabled(p.picking || (p.fileMode && p.source == ""))
+	p.pick.Disabled(p.picking)
+	return <stack style={{Width: "fill", Gap: 12, Padding: 14, BorderRadius: theme.RadiusMd, Background: "theme.primary/0.07"}}>
+		       <p.mode.Element />
+		       <visible if={!p.fileMode}>
+			       <text style={theme.Subtle}>{tr.T("Use headphones. Leaving this page stops the microphone.")}</text>
+		       </visible>
+		       <visible if={p.fileMode}>
+			       <row style={{Width: "fill", Gap: 10, Align: "center", Wrap: "nowrap"}}>
+				       {p.pick}
+				       <box style={{FlexGrow: 1}}>
+					       <text style={{Color: "theme.text", FontSize: 13, TextOverflow: "ellipsis"}}>{p.title}</text>
+				       </box>
+			       </row>
+		       </visible>
+		       {p.run}
+	       </stack>
+}

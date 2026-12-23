@@ -6,6 +6,7 @@ import (
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
+	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/internal/library"
 	"github.com/mehran9675/sonora/internal/settings"
 	"github.com/mehran9675/sonora/ui/components/emptystate"
@@ -52,6 +53,11 @@ func New(c *core.Ctx) *Page {
 		c.Go(core.PageStudio)
 	}
 	c.Reuse = func(e library.Entry) {
+		if rt := c.Manager.Get(e.EngineID); rt != nil && rt.Manifest().Task == engines.TaskConversation {
+			c.Open(c.Library.Path(e), e.Text, e.EngineName, false)
+			c.UseConversation(e.EngineID)
+			return
+		}
 		p.editor.setText(e.Text)
 		if c.Manager.Get(e.EngineID) != nil {
 			p.selectEngine(e.EngineID)

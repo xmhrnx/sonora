@@ -31,7 +31,14 @@ func (w *worker) call(ctx context.Context, cmd string, opts map[string]any, req 
 	case <-w.dead:
 		return nil, w.failure("the engine stopped unexpectedly")
 	case <-ctx.Done():
-		w.close()
+		// The live loop cannot read a quit command while the microphone
+		// is open. Stop it immediately instead of waiting for the quit timeout.
+		if cmd == "conversation" {
+			_ = w.cmd.Process.Kill()
+			<-w.dead
+		} else {
+			w.close()
+		}
 		return nil, ctx.Err()
 	}
 }

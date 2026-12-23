@@ -1,0 +1,34 @@
+{
+  "id": "personaplex",
+  "name": "PersonaPlex 7B",
+  "vendor": "NVIDIA",
+  "kind": "python",
+  "task": "conversation",
+  "description": "Talk with a voice and role you choose.",
+  "tags": ["English", "GPU recommended"],
+  "license": "NVIDIA Open Model License",
+  "homepage": "https://huggingface.co/nvidia/personaplex-7b-v1",
+  "size": "≈ 17 GB",
+  "accent": ["#84cc16", "#15803d"],
+  "python": "3.11",
+  "env": {"NO_TORCH_COMPILE": "1"},
+  "source": {"url": "https://github.com/NVIDIA/personaplex/archive/5eaf65760b25b076478166b62a7b84c44bb81124.zip"},
+  "install": [["{src}/moshi", "numpy<2", "miniaudio==1.73", "soundfile"]],
+  "options": [
+    {"id": "model", "label": "Model", "type": "select", "scope": "load", "default": "7b-v1",
+     "choices": [{"value": "7b-v1", "label": "PersonaPlex 7B v1 · 17 GB"}]},
+    {"id": "voice", "label": "Voice", "type": "select", "default": "NATF2",
+     "choices": [
+       {"value":"NATF0","label":"NATF0"}, {"value":"NATF1","label":"NATF1"},
+       {"value":"NATF2","label":"NATF2"}, {"value":"NATF3","label":"NATF3"},
+       {"value":"NATM0","label":"NATM0"}, {"value":"NATM1","label":"NATM1"},
+       {"value":"NATM2","label":"NATM2"}, {"value":"NATM3","label":"NATM3"},
+       {"value":"VARF0","label":"VARF0"}, {"value":"VARF1","label":"VARF1"},
+       {"value":"VARF2","label":"VARF2"}, {"value":"VARF3","label":"VARF3"},
+       {"value":"VARF4","label":"VARF4"}, {"value":"VARM0","label":"VARM0"},
+       {"value":"VARM1","label":"VARM1"}, {"value":"VARM2","label":"VARM2"},
+       {"value":"VARM3","label":"VARM3"}, {"value":"VARM4","label":"VARM4"}
+     ]},
+    {"id":"role","type":"text","label":"Role prompt","default":"You are a friendly teacher. Give short, clear answers."}
+  ]
+}

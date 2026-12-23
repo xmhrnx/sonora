@@ -69,3 +69,16 @@ func (e *Engine) Close() {
 		e.w = nil
 	}
 }
+
+// Conversation starts a duplex session or generates a reply to a recording.
+func (e *Engine) Conversation(ctx context.Context, req engines.ConversationRequest, log engines.Logger) error {
+	w, err := e.ensure(ctx, engines.Subset(e.m.Options, req.Options, engines.ScopeLoad), log)
+	if err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	_, err = w.call(ctx, "conversation", nil, req)
+	return err
+}

@@ -92,7 +92,7 @@ microphone = "Sonora records your voice to clone it or to transcribe what you sa
 min_os = 11
 
 [macos.usage]
-microphone = "Sonora records your voice to clone it or to transcribe what you say."
+microphone = "Sonora uses your microphone for live conversations, voice profiles and transcription."
 
 [macos.plist]
 LSApplicationCategoryType = "public.app-category.productivity"

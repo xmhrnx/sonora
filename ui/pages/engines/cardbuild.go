@@ -47,7 +47,10 @@ func newCard(c *core.Ctx, rt *manager.Runtime, cfg *configDialog, logs *logdialo
 		c.UseEngine(m.ID)
 	})
 	use := tr.Msg("Use in Studio")
-	if m.Transcribes() {
+	if m.Task == engines.TaskConversation {
+		cd.use = cardUseButton(primary, func() { c.UseConversation(m.ID) })
+		use = tr.Msg("Speech to speech")
+	} else if m.Transcribes() {
 		cd.use = transcribeButton(primary, func() {
 			c.UseTranscriber(m.ID)
 		})

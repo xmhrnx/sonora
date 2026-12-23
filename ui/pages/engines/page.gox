@@ -22,7 +22,7 @@ func contentScroll(p *Page) *giode.ScrollElement {
 }
 
 func pageContentBox(p *Page) *giode.BoxElement {
-	return <box style={{Width: "fill", MaxWidth: 420}}>
+	return <box style={{Width: "fill", MaxWidth: 630}}>
 		       <p.tabs.Element />
 	       </box>
 }

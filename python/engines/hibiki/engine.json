@@ -1,0 +1,47 @@
+{
+  "id": "hibiki",
+  "name": "Hibiki",
+  "vendor": "Kyutai",
+  "kind": "python",
+  "task": "conversation",
+  "description": "Translate spoken French into spoken English.",
+  "tags": [
+    "GPU recommended"
+  ],
+  "license": "CC-BY-4.0",
+  "homepage": "https://github.com/kyutai-labs/hibiki",
+  "size": "≈ 2.5–4.5 GB",
+  "accent": [
+    "#06b6d4",
+    "#1d4ed8"
+  ],
+  "python": "3.11",
+  "env": {"NO_TORCH_COMPILE": "1"},
+  "install": [
+    [
+      "moshi==0.2.13",
+      "numpy<2",
+      "miniaudio==1.73",
+      "soundfile"
+    ]
+  ],
+  "options": [
+    {
+      "id": "model",
+      "label": "Model",
+      "type": "select",
+      "scope": "load",
+      "default": "hibiki-1b",
+      "choices": [
+        {
+          "value": "hibiki-1b",
+          "label": "Hibiki 1B · 2.5 GB"
+        },
+        {
+          "value": "hibiki-2b",
+          "label": "Hibiki 2B · 4.5 GB"
+        }
+      ]
+    }
+  ]
+}

@@ -30,8 +30,8 @@ func (m *Manager) Generate(rt *Runtime, in Input, done func(library.Entry, error
 		return
 	}
 	man := rt.Manifest()
-	if man.Transcribes() {
-		done(library.Entry{}, errors.New(man.Name+" turns speech into text; pick a voice engine"))
+	if man.Task != engines.TaskSpeak {
+		done(library.Entry{}, errors.New(man.Name+" needs audio input. Pick a voice engine."))
 		return
 	}
 	id, out := m.library.NewFile()

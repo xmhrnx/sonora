@@ -2,6 +2,7 @@ package python
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/mehran9675/sonora/internal/audio/wav"
 	"github.com/mehran9675/sonora/internal/catalog"
@@ -33,6 +35,14 @@ class Engine:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
             w.writeframes(b"\x00\x00" * 160 * len(req["text"]))
         return {}
+    def conversation(self, req):
+        if req["live"]:
+            import time
+            self.ctx.log("Microphone on")
+            time.sleep(60)
+            return
+        import shutil
+        shutil.copyfile(req["audio"], req["output"])
     def transcribe(self, req):
         with wave.open(req["audio"]) as w:
             secs = w.getnframes() / w.getframerate()
@@ -110,6 +120,14 @@ func TestWorkerRoundTrip(t *testing.T) {
 		t.Fatalf("transcript: %+v", tr)
 	}
 
+	reply := filepath.Join(t.TempDir(), "reply.wav")
+	if err := e.Conversation(ctx, engines.ConversationRequest{Options: req.Options, Audio: out, Output: reply}, log); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := wav.Read(reply); err != nil || len(got.Samples) != 800 {
+		t.Fatalf("conversation audio: %v", err)
+	}
+
 	if !e.Loaded() {
 		t.Fatal("the model should be loaded after a request")
 	}
@@ -137,5 +155,16 @@ func TestWorkerRoundTrip(t *testing.T) {
 	req.Text = "fail"
 	if err := e.Synthesize(ctx, req, log); err == nil || !strings.Contains(err.Error(), "asked to fail") {
 		t.Fatalf("adapter errors must come back: %v", err)
+	}
+
+	live, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	err = e.Conversation(live, engines.ConversationRequest{Options: req.Options, Live: true}, func(line string) {
+		if line == "Microphone on" {
+			cancel()
+		}
+	})
+	if !errors.Is(err, context.Canceled) || e.Loaded() {
+		t.Fatalf("microphone worker should exit on cancel, got %v", err)
 	}
 }

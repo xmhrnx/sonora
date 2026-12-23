@@ -1,0 +1,54 @@
+package conversation
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/engines"
+	"github.com/mehran9675/sonora/ui/components/badge"
+	"github.com/mehran9675/sonora/ui/components/picker"
+	"github.com/mehran9675/sonora/ui/core"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func (p *Page) trigger(open func()) *picker.Trigger {
+	return picker.NewTrigger(tr.Msg("Engine"), func() (string, string) {
+		m := p.rt.Manifest()
+		return m.Name, m.Vendor + " · " + m.Size
+	}, func() giode.Element {
+		return <badge.Engine m={p.rt.Manifest()} size={38} />
+	}, open)
+}
+
+func action(label, icon string, click func()) *giode.ButtonElement {
+	b := <button
+		     variant={giode.VariantOutlined}
+		     style={{Color: "theme.text", Background: "theme.border", BorderColor: "theme.border", BorderRadius: theme.RadiusSm, Padding: "9 13", FontSize: 13}}
+		     icon={<icons.Icon path={icon} size={15} color="" />}
+		     onClick={click}
+	     />
+	tr.Bind(func(s string) { b.Label(s) }, label)
+	return b
+}
+
+func primary(icon string, click func()) *giode.ButtonElement {
+	return <button
+		       style={{Width: "fill", BackgroundGradient: theme.Brand(90), Color: "#ffffff", BorderRadius: theme.RadiusMd, Padding: "13 16", FontSize: 14}}
+		       icon={<icons.Icon path={icon} size={17} color="" />}
+		       onClick={click}
+	       />
+}
+
+func (p *Page) controls() {
+	c := p.c
+	p.manage = action(tr.Msg("Open Engines"), icons.Chip, func() { c.ShowEngines(engines.TaskConversation) })
+	p.settings = action(tr.Msg("Settings"), icons.Sliders, func() { c.Go(core.PageSettings) })
+	p.license = action("Hugging Face", icons.External, p.openLicense)
+	p.install = primary(icons.Download, p.setup)
+	p.stop = action(tr.Msg("Stop"), icons.Stop, func() { c.Manager.Cancel(p.rt) })
+	p.pick = action(tr.Msg("Choose file…"), icons.FileAudio, p.pickFile)
+	p.eject = action(tr.Msg("Eject"), icons.Eject, func() { c.Error(c.Manager.Eject(p.rt)) })
+	p.log = action(tr.Msg("Logs"), icons.Terminal, func() { p.logs.Show(p.rt) })
+	p.run = primary(icons.Waves, p.start)
+}

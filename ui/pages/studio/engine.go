@@ -11,7 +11,7 @@ import (
 // engine returns the selected engine, falling back to the first ready
 // one, or nil when there are no voice engines at all.
 func (p *Page) engine() *manager.Runtime {
-	if rt := p.c.Manager.Get(p.c.Settings.Get().Engine); rt != nil && !rt.Manifest().Transcribes() {
+	if rt := p.c.Manager.Get(p.c.Settings.Get().Engine); rt != nil && rt.Manifest().Task == engines.TaskSpeak {
 		return rt
 	}
 	if ready := p.c.Manager.ReadyFor(engines.TaskSpeak); len(ready) > 0 {

@@ -17,6 +17,8 @@ type Settings struct {
 	Custom []*engines.Manifest       `json:"custom"` // user-added API/command engines
 	Draft  string                    `json:"draft"`  // the editor's text
 
+	ConversationEngine string `json:"conversation_engine,omitempty"`
+
 	// Transcription: the engine, the spoken language ("" detects it)
 	// and whether to translate into English.
 	TranscribeEngine string `json:"transcribe_engine,omitempty"`

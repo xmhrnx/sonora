@@ -33,7 +33,7 @@ func (s *Shell) overlays() []giode.Element {
 }
 
 // shortcuts switches pages from the keyboard on desktops: Mod+1 to
-// Mod+6 in the sidebar's order, and Mod+, for Settings as apps do.
+// Mod+7, and Mod+, for Settings as apps do.
 func (s *Shell) shortcuts() {
 	if core.Mobile {
 		return
@@ -46,6 +46,7 @@ func (s *Shell) shortcuts() {
 		giode.Shortcut("Mod+4", page(core.PageProfiles)),
 		giode.Shortcut("Mod+5", page(core.PageEngines)),
 		giode.Shortcut("Mod+6", page(core.PageSettings)),
+		giode.Shortcut("Mod+7", page(core.PageConversation)),
 		giode.Shortcut("Mod+,", page(core.PageSettings)),
 	)
 }

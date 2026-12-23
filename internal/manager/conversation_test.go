@@ -1,0 +1,85 @@
+package manager
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/mehran9675/sonora/internal/audio"
+	"github.com/mehran9675/sonora/internal/audio/wav"
+	"github.com/mehran9675/sonora/internal/engines"
+	"github.com/mehran9675/sonora/internal/library"
+)
+
+type conversationEngine struct {
+	*dynamicEngine
+	request engines.ConversationRequest
+}
+
+func (e *conversationEngine) Conversation(ctx context.Context, r engines.ConversationRequest, _ engines.Logger) error {
+	e.request = r
+	if r.Live {
+		<-ctx.Done()
+		return ctx.Err()
+	}
+	clip, err := wav.Read(r.Audio)
+	if err != nil {
+		return err
+	}
+	if clip.SampleRate != 24000 {
+		return errors.New("bad input sample rate")
+	}
+	return wav.Write(r.Output, clip)
+}
+
+func TestConversation(t *testing.T) {
+	m, rt, d, wait := dynamicRuntime(t)
+	d.manifest.Task = engines.TaskConversation
+	d.manifest.Options = []engines.Option{{ID: "voice", Default: "NATF2"}}
+	engine := &conversationEngine{dynamicEngine: d}
+	rt.Engine = engine
+	m.list = []*Runtime{rt}
+	if len(m.EnginesFor(engines.TaskSpeak)) > 0 || len(m.EnginesFor(engines.TaskConversation)) != 1 {
+		t.Fatal("incorrect engine category")
+	}
+	m.Generate(rt, Input{}, func(_ library.Entry, err error) {
+		if err == nil {
+			t.Fatal("accepted conversation as TTS")
+		}
+	})
+	var entry library.Entry
+	var failure error
+	done := func(e library.Entry, err error) { entry, failure = e, err }
+	source := filepath.Join(t.TempDir(), "speech.wav")
+	if err := wav.Write(source, &audio.Clip{SampleRate: 16000, Samples: make([]float32, 1600)}); err != nil {
+		t.Fatal(err)
+	}
+	m.Converse(rt, false, source, "example", done)
+	wait()
+	if failure != nil {
+		t.Fatal(failure)
+	}
+	if entry.Text != "example" || entry.Voice != "NATF2" || len(m.library.Entries()) != 1 {
+		t.Fatalf("bad result: %+v", entry)
+	}
+	if _, err := os.Stat(engine.request.Audio); !os.IsNotExist(err) {
+		t.Error("temporary recording wasn't removed")
+	}
+	if _, err := os.Stat(source); err != nil {
+		t.Fatal(err)
+	}
+	m.Converse(rt, true, "", "", done)
+	if j := m.Conversation; j == nil || !j.Live || !rt.Busy() {
+		t.Fatal("missing active live session")
+	}
+	m.Cancel(rt)
+	wait()
+	if !errors.Is(failure, context.Canceled) || m.Conversation != nil || rt.Busy() {
+		t.Fatalf("stopping session: %v", failure)
+	}
+	if engine.request.Output != "" || engine.request.Audio != "" || len(m.library.Entries()) != 1 {
+		t.Fatal("live mode should not record")
+	}
+}
