@@ -13,7 +13,7 @@ on:
       platform:
         description: Native runner
         type: choice
-        options: [both, macos-latest, macos-15-intel, windows-latest]
+        options: [both, macos-latest, macos-15, macos-26, macos-15-intel, windows-latest]
         default: both
 
 permissions:
