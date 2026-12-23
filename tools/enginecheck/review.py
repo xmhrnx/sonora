@@ -30,12 +30,13 @@ def review(model, evidence):
         stream.accept_waveform(16000, resample_poly(audio, 16000 // divisor, rate // divisor))
         recognizer.decode_stream(stream)
         text = stream.result.text.strip()
-        words = set(re.findall(r"\w+", text.lower().replace("9", "nine")))
-        if path.stem in ("moshi", "personaplex", "hibiki"):
-            # A transcript is evidence for human review, not a semantic correctness test.
-            ok = bool(words)
+        words = re.findall(r"\w+", text.lower().replace("9", "nine"))
+        if path.stem in ("moshi", "personaplex"):
+            ok = "paris" in words
+        elif path.stem == "hibiki":
+            ok = "how are you" in " ".join(words)
         else:
-            ok = {"blue", "train", "arrives", "nine"} <= words
+            ok = words == "hello the blue train arrives at nine".split()
         if not ok:
             failures.append(str(path))
         print(f"{'PASS' if ok else 'CHECK'} {path.parent.name.split('-')[0]} {path.stem}: {text}", flush=True)
