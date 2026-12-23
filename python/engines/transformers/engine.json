@@ -10,7 +10,7 @@
   "accent": ["#fbbf24", "#f59e0b"],
   "kind": "python",
   "python": "3.11",
-  "install": [["transformers>=4.45,<5", "torch", "accelerate", "sentencepiece", "scipy", "numpy"]],
+  "install": [["transformers>=4.45,<5", "torch<2.16", "accelerate", "sentencepiece", "scipy", "numpy"]],
   "voices": [{"id": "", "name": "Model default", "group": "Built-in"}],
   "options": [
     {"id": "model", "label": "Model ID", "type": "text", "scope": "load", "default": "facebook/mms-tts-eng",
