@@ -385,6 +385,8 @@ devices only. Grant microphone access when prompted to record or start a live se
 
 ### Desktop speech checks
 
+See the [native macOS and Windows test results](docs/desktop-speech-checks.md) for generated audio durations, transcripts, and known limitations.
+
 Run `go run ./tools/enginecheck -engine system` to synthesize a short sentence
 with the OS voice. Replace `system` with a directory name from `python/engines`
 to install that engine in a temporary Sonora directory and exercise it. This
