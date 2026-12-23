@@ -25,7 +25,13 @@ func main() {
 	id := flag.String("engine", "", "bundled engine ID, or system")
 	out := flag.String("out", "evidence", "directory for the generated WAV or transcript")
 	flag.Parse()
-	ctx, cancel := context.WithTimeout(context.Background(), 35*time.Minute)
+	// CPU-only hosted machines can take over half an hour to generate
+	// the full conversation response and its trailing audio.
+	timeout := 35 * time.Minute
+	if *id == "moshi" || *id == "personaplex" {
+		timeout = 75 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	if err := check(ctx, *id, *out); err != nil {
 		fmt.Fprintln(os.Stderr, "FAILED", *id, err)
