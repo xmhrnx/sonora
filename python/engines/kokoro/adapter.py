@@ -1,5 +1,10 @@
 """Kokoro-82M (https://github.com/hexgrad/kokoro)."""
 
+import os
+from pathlib import Path
+import sys
+import tempfile
+
 from sonora import concat, save_wav
 
 REPO = "hexgrad/Kokoro-82M"
@@ -10,6 +15,20 @@ class Engine:
         self.ctx = ctx
         self.pipelines = {}
         self.model = None
+        self._espeak_dir = None
+
+    def _prepare_espeak(self):
+        # The macOS wheel can fall back to its build machine's path when
+        # the resolved venv path exceeds the native data path buffer.
+        import espeakng_loader
+
+        data = Path(espeakng_loader.get_data_path())
+        if not (data / "phontab").is_file():
+            raise RuntimeError("Kokoro is missing eSpeak pronunciation data. Reinstall the engine.")
+        self._espeak_dir = tempfile.TemporaryDirectory(prefix="espeak-")
+        short = Path(self._espeak_dir.name) / "espeak-ng-data"
+        short.symlink_to(data, target_is_directory=True)
+        os.environ["ESPEAK_DATA_PATH"] = self._espeak_dir.name
 
     def load(self, options):
         self._pipeline("a")  # load the model now so the first request is quick
@@ -25,6 +44,8 @@ class Engine:
                 raise RuntimeError(
                     "Reinstall Kokoro 82M from Engines to replace the incompatible PyTorch build."
                 )
+            if sys.platform == "darwin" and self._espeak_dir is None:
+                self._prepare_espeak()
             from kokoro import KModel, KPipeline
 
             if self.model is None:
