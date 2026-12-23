@@ -1,0 +1,71 @@
+name: Desktop speech checks
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: Engine ID, or all
+        required: true
+        default: all
+  push:
+    branches: [main]
+    paths: [.github/workflows/engine-check.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    outputs:
+      engines: ${{ steps.list.outputs.engines }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: list
+        env:
+          REQUESTED: ${{ inputs.engine || 'all' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          engines = ["system", *sorted(p.parent.name for p in pathlib.Path("python/engines").glob("*/engine.json"))]
+          requested = os.environ["REQUESTED"]
+          if requested != "all":
+              if requested not in engines:
+                  raise SystemExit("Unknown engine")
+              engines = [requested]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print("engines=" + json.dumps(engines), file=f)
+          PY
+  speech:
+    needs: inventory
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        os: [macos-15, windows-latest]
+        engine: ${{ fromJSON(needs.inventory.outputs.engines) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      ENGINE: ${{ matrix.engine }}
+      OMP_NUM_THREADS: '3'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install and run the bundled engine
+        shell: bash
+        run: go run ./tools/enginecheck -engine "$ENGINE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.os }}-${{ matrix.engine }}
+          path: evidence/
+          if-no-files-found: ignore
+          retention-days: 7
