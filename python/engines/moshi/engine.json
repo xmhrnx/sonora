@@ -20,6 +20,7 @@
   "install": [
     [
       "moshi==0.2.13",
+      "hf-xet>=1.1.3,<2",
       "numpy<2",
       "miniaudio==1.73",
       "soundfile"
