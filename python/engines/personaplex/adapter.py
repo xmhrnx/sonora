@@ -1,12 +1,27 @@
 """NVIDIA PersonaPlex with NVIDIA's own pinned Moshi fork."""
 
 import io
+import math
 import re
 import tarfile
 
 from sonora.duplex import Duplex
 
 REPO = "nvidia/personaplex-7b-v1"
+
+
+def _rotate_mps_keys(keys, shift, max_period):
+    """Rotate each pinned key by the same offset using Metal's float32 math."""
+    import torch
+
+    width = keys.shape[-1]
+    pairs = torch.arange(width // 2, device=keys.device, dtype=torch.float32)
+    frequencies = torch.exp(pairs * (-2 * math.log(max_period) / width))
+    angle = frequencies * shift.float()
+    cosine, sine = angle.cos(), angle.sin()
+    real, imag = keys.float().unflatten(-1, (-1, 2)).unbind(-1)
+    rotated = torch.stack((real * cosine - imag * sine, real * sine + imag * cosine), dim=-1)
+    return rotated.flatten(-2).to(keys.dtype)
 
 
 class Engine(Duplex):
@@ -32,6 +47,14 @@ class Engine(Duplex):
     def open_model(self):
         import sentencepiece
         from moshi.models import loaders, LMGen
+
+        if self.device == "mps":
+            # NVIDIA's pinned cache calls this helper with explicit .double()
+            # casts, which PyTorch's missing-op fallback cannot handle. The
+            # substitution is local to this PersonaPlex worker process.
+            from moshi.modules import transformer
+
+            transformer._rotate_rope_keys = _rotate_mps_keys
 
         self.text = sentencepiece.SentencePieceProcessor(model_file=self.tokenizer)
         mimi = loaders.get_mimi(self.codec, self.device)
