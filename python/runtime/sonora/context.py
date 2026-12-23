@@ -15,6 +15,9 @@ class Context:
         """Show a line in the engine's log and status bar."""
         self._channel.send(event="log", message=str(message))
 
+    def levels(self, microphone, playback):
+        self._channel.send(event="levels", microphone=microphone, playback=playback)
+
     def progress(self, fraction, message=""):
         """Report progress in [0, 1] for long steps such as downloads."""
         self._channel.send(event="progress", value=float(fraction), message=str(message))

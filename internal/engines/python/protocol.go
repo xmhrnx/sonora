@@ -1,6 +1,10 @@
 package python
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/mehran9675/sonora/internal/engines"
+)
 
 // request is a message to the worker.
 type request struct {
@@ -12,6 +16,7 @@ type request struct {
 
 // message is a reply (ID set) or an event from the worker.
 type message struct {
+	engines.AudioLevels
 	ID      int             `json:"id"`
 	OK      bool            `json:"ok"`
 	Result  json.RawMessage `json:"result"`

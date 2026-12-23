@@ -79,6 +79,7 @@ class Engine(Duplex):
         voice = options.get("voice") or "NATF2"
         if not re.fullmatch(r"(NAT[FM][0-3]|VAR[FM][0-4])", voice):
             raise ValueError("Unknown PersonaPlex voice")
+        self.ctx.log(f"Preparing PersonaPlex voice {voice} and role prompt…")
         # Read only the requested tensor file, without extracting archive paths.
         with tarfile.open(self.voices, "r:gz") as archive:
             member = archive.getmember(f"voices/{voice}.pt")

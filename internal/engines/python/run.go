@@ -39,6 +39,16 @@ func (e *Engine) run(ctx context.Context, cmd string, opts engines.Values, req a
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
+		if r, ok := req.(engines.ConversationRequest); ok && r.Live {
+			w.mu.Lock()
+			w.levels = r.Levels
+			w.mu.Unlock()
+			defer func() {
+				w.mu.Lock()
+				w.levels = nil
+				w.mu.Unlock()
+			}()
+		}
 		result, err := w.call(ctx, cmd, nil, req)
 		// A duplex engine allocates the model and its streaming caches
 		// during the first conversation. Release partial loads on failure.

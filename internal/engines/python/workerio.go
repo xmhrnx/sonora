@@ -43,6 +43,13 @@ func (w *worker) readLoop(r io.Reader, ready chan<- error) {
 		case m.Event == "fatal" && !handshake:
 			handshake = true
 			ready <- errors.New(m.Message)
+		case m.Event == "levels":
+			w.mu.Lock()
+			report := w.levels
+			w.mu.Unlock()
+			if report != nil {
+				report(m.AudioLevels)
+			}
 		case m.Event == "log" || m.Event == "progress":
 			w.mu.Lock()
 			log := w.log

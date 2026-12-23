@@ -38,6 +38,7 @@ class Engine:
     def conversation(self, req):
         if req["live"]:
             import time
+            self.ctx.levels(0.75, 0.25)
             self.ctx.log("Microphone on")
             time.sleep(60)
             return
@@ -166,11 +167,22 @@ func TestWorkerRoundTrip(t *testing.T) {
 
 	live, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
-	err = e.Conversation(live, engines.ConversationRequest{Options: req.Options, Live: true}, func(line string) {
+	levels := make(chan engines.AudioLevels, 1)
+	err = e.Conversation(live, engines.ConversationRequest{
+		Options: req.Options, Live: true, Levels: func(v engines.AudioLevels) { levels <- v },
+	}, func(line string) {
 		if line == "Microphone on" {
 			cancel()
 		}
 	})
+	select {
+	case got := <-levels:
+		if got.Microphone != 0.75 || got.Playback != 0.25 {
+			t.Fatalf("incorrect live audio levels: %+v", got)
+		}
+	default:
+		t.Fatal("missing live audio levels")
+	}
 	if !errors.Is(err, context.Canceled) || e.Loaded() {
 		t.Fatalf("microphone worker should exit on cancel, got %v", err)
 	}

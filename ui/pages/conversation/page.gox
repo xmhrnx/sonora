@@ -77,6 +77,9 @@ func (p *Page) session() giode.Element {
 			       <visible if={job.Live && p.rt.Manifest().Kind == engines.KindOnDevice}>
 				       <text style={theme.Body}>{tr.T("Pause for a reply. Speak again to interrupt. Live audio isn’t saved.")}</text>
 			       </visible>
+			       <visible if={job.Levels != nil}>
+				       <liveLevels levels={job.Levels} />
+			       </visible>
 			       <enginestatus.Running job={&job.Job} />
 			       {p.stop}
 		       </stack>

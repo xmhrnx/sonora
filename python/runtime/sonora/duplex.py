@@ -42,7 +42,7 @@ class Duplex:
             self.input_ended = self.finished = False
             self.prepare(req["options"])
             if req.get("live"):
-                live(self.rate, self.frame, self.step, self.ctx.log, req.get("microphone"),
+                live(self.rate, self.frame, self.step, self.ctx, req.get("microphone"),
                      self.device_name, self.frame_time)
             else:
                 self.respond(req["audio"], req["output"])

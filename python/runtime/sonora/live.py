@@ -4,6 +4,8 @@ import math
 from queue import Empty, Full, Queue
 from time import perf_counter
 
+from .signals import Signals, peak
+
 
 class Audio:
     """Only the device callback accesses the partial input and output blocks."""
@@ -11,6 +13,9 @@ class Audio:
     def __init__(self, rate, frame):
         self.frame_bytes = frame * 4
         self.period = frame / rate
+        self.signals = Signals()
+        self.quiet = 0
+        self.tail = math.ceil(0.64 / self.period)
         self.inputs = Queue(maxsize=math.ceil(6 / self.period))
         self.outputs = Queue(maxsize=12)
         self.capture = bytearray()
@@ -24,10 +29,18 @@ class Audio:
         samples = yield b""
         while True:
             data = samples.tobytes()
+            out = self.render(len(data))
+            self.signals.peaks.append((peak(data), peak(out)))
             self.capture.extend(data)
             while len(self.capture) >= self.frame_bytes:
                 block = self.capture[:self.frame_bytes]
                 del self.capture[:self.frame_bytes]
+                # The model needs a pause after speech to take its turn.
+                # Only coalesce extended silence when already behind. Do it
+                # here so idle input cannot push speech out of the queue.
+                self.quiet = self.quiet + 1 if peak(block) < 1e-4 else 0
+                if self.quiet > self.tail and self.inputs.qsize() >= 2:
+                    continue
                 try:
                     self.inputs.put_nowait(block)
                 except Full:
@@ -38,7 +51,7 @@ class Audio:
                     except Empty:
                         pass
                     self.inputs.put_nowait(block)
-            samples = yield self.render(len(data))
+            samples = yield out
 
     def render(self, size):
         # Keep a small reserve for scheduling jitter. After a stall rebuild
@@ -70,11 +83,17 @@ class Phrases:
     """On slower machines play whole phrases at their original sample rate."""
 
     def __init__(self, period):
-        self.limit = math.ceil(6 / period)
+        self.period = period
+        self.set_speed(period)
         self.pause = math.ceil(0.20 / period)
         self.blocks = []
         self.quiet = 0
         self.previous = None
+
+    def set_speed(self, seconds):
+        # Aim for at most 2.5 seconds of inference per chunk. Keep at least
+        # half a second of audio together even on very slow hardware.
+        self.limit = max(math.ceil(0.48 / self.period), int(2.5 / max(seconds, self.period)))
 
     def push(self, block, quiet):
         if not self.blocks and quiet:
@@ -99,8 +118,10 @@ def process(audio, stream, step, log, device, initial):
 
     period = audio.period
     phrase = Phrases(period)
+    phrase.set_speed(initial)
     slow = initial > period * 1.12
     elapsed = count = 0
+    envelope = 0.0
     last = None
     while stream.running:
         try:
@@ -108,16 +129,25 @@ def process(audio, stream, step, log, device, initial):
         except Empty as exc:
             raise RuntimeError("No microphone input. Check the default audio device and permissions.") from exc
         pcm = np.frombuffer(data, dtype=np.float32)
-        # Collapse idle input when behind. Never skip a voiced frame to
-        # catch up with the wall clock.
-        if audio.inputs.qsize() > (1 if slow else 6) and np.mean(pcm * pcm) < 1e-6:
-            continue
+        # Raise low microphone levels without clipping peaks. Leave normal
+        # speech and the silence between turns alone.
+        level = float(np.max(np.abs(pcm)))
+        envelope = max(level, envelope * 0.92)
+        if 1e-4 <= envelope < 0.1:
+            gain = min(8.0, 0.1 / envelope)
+            pcm = pcm * gain
+            level *= gain
         start = perf_counter()
         output = step(pcm)
         elapsed += perf_counter() - start
+        if output is not None and not np.isfinite(output).all():
+            raise RuntimeError("Invalid model audio. Try Full precision or a different compute device.")
+        response = float(np.max(np.abs(output))) if output is not None else 0.0
+        audio.signals.frames.append((level, response))
         count += 1
         if count >= 8:
             average = elapsed / count
+            phrase.set_speed(average)
             # Even a small sustained deficit eventually exhausts the reserve.
             if average > period * 1.12 or (audio.underruns and average > period):
                 slow = True
@@ -134,7 +164,7 @@ def process(audio, stream, step, log, device, initial):
             continue
         block = output.tobytes()
         if slow:
-            block = phrase.push(block, np.mean(output * output) < 1e-5)
+            block = phrase.push(block, response < 1e-4)
             if block is None:
                 continue
         # Backpressure is confined to inference. The callback never waits.
@@ -145,7 +175,7 @@ def process(audio, stream, step, log, device, initial):
     raise RuntimeError("Audio device disconnected")
 
 
-def live(rate, frame, step, log, microphone, device, initial):
+def live(rate, frame, step, ctx, microphone, device, initial):
     import miniaudio
 
     selected = capture_id(miniaudio.Devices().get_captures(), microphone) if microphone else None
@@ -160,8 +190,9 @@ def live(rate, frame, step, log, microphone, device, initial):
         if stream.backend.lower() == "null":
             raise RuntimeError("No microphone or playback device available")
         stream.start(callback)
-        log(f"Microphone on · {device}")
-        process(audio, stream, step, log, device, initial)
+        ctx.log(f"Microphone on · {microphone or 'System default'} · {stream.backend} · {device}")
+        with audio.signals.monitor(ctx):
+            process(audio, stream, step, ctx.log, device, initial)
 
 
 def capture_id(devices, name):

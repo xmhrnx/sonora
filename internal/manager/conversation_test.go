@@ -79,10 +79,27 @@ func TestConversation(t *testing.T) {
 		t.Fatal("missing active live session")
 	}
 	<-engine.started
+	report := engine.request.Levels
+	if report == nil {
+		t.Fatal("live session has no audio meters")
+	}
+	levels := engines.AudioLevels{Microphone: 0.5, Playback: 0.1}
+	report(levels)
+	wait()
+	if got := m.Conversation.Levels; got == nil || *got != levels {
+		t.Fatalf("live levels: %v", got)
+	}
 	m.Cancel(rt)
 	wait()
 	if !errors.Is(failure, context.Canceled) || m.Conversation != nil || rt.Busy() {
 		t.Fatalf("stopping session: %v", failure)
+	}
+	// Late events from the stopped session must not light up a new one.
+	m.Conversation = &ConversationJob{Live: true}
+	report(levels)
+	wait()
+	if m.Conversation.Levels != nil {
+		t.Fatal("next conversation inherited old levels")
 	}
 	if engine.request.Output != "" || engine.request.Audio != "" || len(m.library.Entries()) != 1 {
 		t.Fatal("live mode should not record")

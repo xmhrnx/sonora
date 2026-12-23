@@ -1,0 +1,26 @@
+package conversation
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/internal/engines"
+	"github.com/mehran9675/sonora/ui/components/progressbar"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+func liveLevels(levels *engines.AudioLevels) giode.Element {
+	if levels == nil {
+		return <box />
+	}
+	return <row style={{Width: "fill", Gap: 18, Wrap: "nowrap"}}>
+		       <stack style={{FlexGrow: 1, Gap: 6}}>
+			       <text style={theme.Caption}>{tr.T("Microphone")}</text>
+			       <progressbar.New v={levels.Microphone} />
+		       </stack>
+		       <stack style={{FlexGrow: 1, Gap: 6}}>
+			       <text style={theme.Caption}>{tr.T("Model")}</text>
+			       <progressbar.New v={levels.Playback} />
+		       </stack>
+	       </row>
+}

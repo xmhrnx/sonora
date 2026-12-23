@@ -210,12 +210,18 @@ On the **Speech to speech** page, start with both settings on **Automatic**.
   the model use the GPU. For an entirely CPU session, select **CPU only**
   under **Settings → Compute device**.
 
-The microphone opens after warmup. **Logs** shows the active device, time
-per audio frame, playback gaps and input drops. For Moshi and PersonaPlex,
-each frame represents 80 ms of speech. If generation takes longer, Sonora
-can buffer speech until a pause or six seconds of generated audio, then
-play it at normal speed. This adds delay. Sustained overload can still cause
-gaps between phrases and lost microphone input.
+Wait for the **Microphone** and **Model** meters before speaking. The microphone
+opens after warmup and voice preparation. The first meter shows the raw input
+level and the second shows the audio sent to playback. If the first stays flat
+while you talk, check mute, microphone permissions and **Settings → Recording**.
+If only the first moves, open **Logs**. Every few seconds Sonora reports peaks
+for the microphone, the audio reaching the model, the decoded response and
+playback. The log includes frame counts and never includes speech samples.
+
+For Moshi and PersonaPlex, 50 model frames in four seconds is real time.
+On slower machines Sonora preserves the pause after speech and buffers replies
+in short chunks before playing them at normal speed. This adds delay. Sustained
+overload can still cause gaps between phrases and lost microphone input.
 
 If a Python engine reports that no CUDA kernel is available for your GPU,
 **Settings → Compute device → Automatic** retries once on the CPU in a

@@ -22,6 +22,7 @@ type worker struct {
 	nextID  int
 	pending map[int]chan message
 	log     engines.Logger
+	levels  func(engines.AudioLevels)
 	dead    chan struct{}
 	exitErr error
 	stderr  []string

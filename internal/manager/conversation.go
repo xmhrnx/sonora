@@ -16,7 +16,8 @@ import (
 
 type ConversationJob struct {
 	Job
-	Live bool
+	Live   bool
+	Levels *engines.AudioLevels
 }
 
 // InterruptLive may run on the lifecycle callback thread even if the UI
@@ -44,7 +45,8 @@ func (m *Manager) Converse(rt *Runtime, live bool, source, title string, done fu
 	ctx, cancel := context.WithCancel(context.Background())
 	rt.cancel = cancel
 	rt.State, rt.Status, rt.Err, rt.Progress = StateWorking, "Preparing…", "", -1
-	m.Conversation = &ConversationJob{Job: Job{Runtime: rt, Started: time.Now()}, Live: live}
+	job := &ConversationJob{Job: Job{Runtime: rt, Started: time.Now()}, Live: live}
+	m.Conversation = job
 	opts := m.values(rt.Manifest())
 	settings := m.settings.Get()
 	microphone := settings.MicrophoneName
@@ -62,6 +64,13 @@ func (m *Manager) Converse(rt *Runtime, live bool, source, title string, done fu
 		req := engines.ConversationRequest{Live: live, Options: opts}
 		if live {
 			req.Microphone = microphone
+			req.Levels = func(levels engines.AudioLevels) {
+				m.post(func() {
+					if m.Conversation == job {
+						job.Levels = &levels
+					}
+				})
+			}
 			if localMic && m.RequestMicrophone != nil {
 				err = m.RequestMicrophone(ctx)
 			}
