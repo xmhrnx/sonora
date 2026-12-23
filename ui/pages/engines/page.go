@@ -34,7 +34,7 @@ func New(c *core.Ctx) *Page {
 	p := &Page{c: c, cards: map[*manager.Runtime]*card{}}
 	p.adder = newAddDialog(c)
 	p.config = newConfigDialog(c)
-	p.logs = logdialog.New()
+	p.logs = logdialog.New(c)
 	p.add = addButton(p)
 	tr.Bind(func(s string) { p.add.Label(s) }, "Add engine")
 	p.scroll = contentScroll(p)

@@ -59,14 +59,16 @@ func (e *Engine) Install(ctx context.Context, log engines.Logger) error {
 			return fmt.Errorf("unpack sources: %w", err)
 		}
 	}
+	cudaArgs := e.cudaInstallArgs(ctx, log)
 	for i, step := range e.m.Install {
 		args := make([]string, len(step))
 		for j, a := range step {
 			args[j] = strings.ReplaceAll(a, "{src}", e.src())
 		}
+		args = append(args, cudaArgs...)
 		log(fmt.Sprintf("Installing packages (step %d of %d)…", i+1, len(e.m.Install)))
 		err := pyenv.PipInstall(ctx, uv, e.venv(), args, e.m.Env, pyenv.Logger(log))
-		if err != nil && strings.Contains(err.Error(), "download.pytorch.org") {
+		if err != nil && len(cudaArgs) == 0 && strings.Contains(err.Error(), "download.pytorch.org") {
 			// PyTorch's own index (used to match the GPU) is unreachable
 			// from some networks; PyPI carries a build that works too.
 			log("PyTorch's download server is unreachable; retrying with PyPI…")

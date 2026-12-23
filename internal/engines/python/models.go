@@ -74,7 +74,7 @@ func (e *Engine) InstallModel(ctx context.Context, model string, log engines.Log
 	}
 	opts := engines.Resolve(e.m.Options, engines.Values{o.ID: model})
 	log("Downloading the model…")
-	if _, err := e.ensure(ctx, engines.Subset(e.m.Options, opts, engines.ScopeLoad), log); err != nil {
+	if _, err := e.run(ctx, "load", engines.Subset(e.m.Options, opts, engines.ScopeLoad), nil, log); err != nil {
 		return err
 	}
 	e.Close()

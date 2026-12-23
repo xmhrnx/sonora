@@ -26,11 +26,13 @@ class Context:
             return "cpu"
         try:
             import torch
-
-            if torch.cuda.is_available():
-                return "cuda"
-            if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
-                return "mps"
-        except Exception:
-            pass
+        except ImportError:
+            return "cpu"
+        if torch.cuda.is_available():
+            # Detection alone succeeds with incompatible CUDA wheels. Launch
+            # and synchronize one real kernel before allocating model weights.
+            torch.zeros(1, device="cuda").add_(1).item()
+            return "cuda"
+        if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+            return "mps"
         return "cpu"

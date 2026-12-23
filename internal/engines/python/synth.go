@@ -14,7 +14,7 @@ func (e *Engine) Voices(ctx context.Context, opts engines.Values, log engines.Lo
 	if len(e.m.Voices) > 0 {
 		return e.m.Voices, nil
 	}
-	if _, err := e.ensure(ctx, opts, log); err != nil {
+	if _, err := e.run(ctx, "load", opts, nil, log); err != nil {
 		return nil, err
 	}
 	e.mu.Lock()
@@ -24,21 +24,13 @@ func (e *Engine) Voices(ctx context.Context, opts engines.Values, log engines.Lo
 
 // Synthesize runs one request through the adapter.
 func (e *Engine) Synthesize(ctx context.Context, req engines.Request, log engines.Logger) error {
-	w, err := e.ensure(ctx, engines.Subset(e.m.Options, req.Options, engines.ScopeLoad), log)
-	if err != nil {
-		return err
-	}
-	_, err = w.call(ctx, "synthesize", nil, req)
+	_, err := e.run(ctx, "synthesize", engines.Subset(e.m.Options, req.Options, engines.ScopeLoad), req, log)
 	return err
 }
 
 // Transcribe runs one speech-to-text request through the adapter.
 func (e *Engine) Transcribe(ctx context.Context, req engines.TranscribeRequest, log engines.Logger) (*engines.Transcript, error) {
-	w, err := e.ensure(ctx, engines.Subset(e.m.Options, req.Options, engines.ScopeLoad), log)
-	if err != nil {
-		return nil, err
-	}
-	raw, err := w.call(ctx, "transcribe", nil, req)
+	raw, err := e.run(ctx, "transcribe", engines.Subset(e.m.Options, req.Options, engines.ScopeLoad), req, log)
 	if err != nil {
 		return nil, err
 	}
@@ -72,13 +64,6 @@ func (e *Engine) Close() {
 
 // Conversation starts a duplex session or generates a reply to a recording.
 func (e *Engine) Conversation(ctx context.Context, req engines.ConversationRequest, log engines.Logger) error {
-	w, err := e.ensure(ctx, engines.Subset(e.m.Options, req.Options, engines.ScopeLoad), log)
-	if err != nil {
-		return err
-	}
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	_, err = w.call(ctx, "conversation", nil, req)
+	_, err := e.run(ctx, "conversation", engines.Subset(e.m.Options, req.Options, engines.ScopeLoad), req, log)
 	return err
 }

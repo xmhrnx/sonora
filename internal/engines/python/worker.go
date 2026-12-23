@@ -13,8 +13,10 @@ import (
 
 // worker is a running worker.py process hosting one adapter.
 type worker struct {
-	cmd   *exec.Cmd
-	stdin io.WriteCloser
+	cmd        *exec.Cmd
+	stdin      io.WriteCloser
+	preference string // requested compute device
+	fallback   bool   // this worker was restarted on CPU after a CUDA mismatch
 
 	mu      sync.Mutex
 	nextID  int

@@ -50,14 +50,14 @@ class Engine:
                 "segments": [{"start": 0, "end": secs, "text": "heard"}]}
 `
 
-// TestWorkerRoundTrip runs the real worker.py against a fake adapter
+// testEngine runs the real worker.py against a fake adapter
 // using the system Python in place of an installed environment.
-func TestWorkerRoundTrip(t *testing.T) {
+func testEngine(t *testing.T, data, adapter, device string) *Engine {
+	t.Helper()
 	py, err := exec.LookPath("python3")
 	if err != nil || runtime.GOOS == "windows" {
 		t.Skip("needs python3 on a Unix system")
 	}
-	data := t.TempDir()
 	script, err := catalog.Unpack(filepath.Join(data, "runtime"))
 	if err != nil {
 		t.Fatal(err)
@@ -72,8 +72,8 @@ func TestWorkerRoundTrip(t *testing.T) {
 	m := &engines.Manifest{ID: "fake", Name: "Fake", Kind: engines.KindPython, Dir: engDir,
 		Options: []engines.Option{{ID: "model", Type: engines.OptionSelect, Scope: engines.ScopeLoad, Default: "m1",
 			Choices: []engines.Choice{{Value: "m1", Label: "One"}, {Value: "m2", Label: "Two"}}}}}
-	e := New(m, data, script, func() engines.Environment { return engines.Environment{Device: "cpu"} })
-	defer e.Close()
+	e := New(m, data, script, func() engines.Environment { return engines.Environment{Device: device} })
+	t.Cleanup(e.Close)
 
 	// Stand in for "Install": point venv/bin/python at the system Python.
 	if err := os.MkdirAll(filepath.Join(e.venv(), "bin"), 0o755); err != nil {
@@ -82,6 +82,13 @@ func TestWorkerRoundTrip(t *testing.T) {
 	if err := os.Symlink(py, filepath.Join(e.venv(), "bin", "python")); err != nil {
 		t.Fatal(err)
 	}
+
+	return e
+}
+
+func TestWorkerRoundTrip(t *testing.T) {
+	data := t.TempDir()
+	e := testEngine(t, data, adapter, "cpu")
 
 	// stdout and stderr can call the logger concurrently.
 	var loaded atomic.Bool
@@ -144,7 +151,7 @@ func TestWorkerRoundTrip(t *testing.T) {
 	if e.Loaded() {
 		t.Fatal("InstallModel must unload the model")
 	}
-	if got := New(m, data, script, nil).DownloadedModels(); !got["m1"] || !got["m2"] {
+	if got := New(e.m, data, e.script, nil).DownloadedModels(); !got["m1"] || !got["m2"] {
 		t.Fatalf("downloaded models after a restart: %v", got)
 	}
 	e.Close()

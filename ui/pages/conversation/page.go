@@ -42,7 +42,7 @@ type Page struct {
 }
 
 func New(c *core.Ctx) *Page {
-	p := &Page{c: c, fields: map[*manager.Runtime][]*optionfield.Field{}, player: playerbar.New(c), logs: logdialog.New()}
+	p := &Page{c: c, fields: map[*manager.Runtime][]*optionfield.Field{}, player: playerbar.New(c), logs: logdialog.New(c)}
 	p.mode = segmented.New([]segmented.Option{{Value: "live", Label: tr.Msg("Microphone")}, {Value: "file", Label: tr.Msg("Recording")}}, func() string {
 		if p.fileMode {
 			return "file"

@@ -17,6 +17,10 @@ func closeButton(onClick func()) *giode.ButtonElement {
 	       />
 }
 
+func reinstallButton(onClick func()) *giode.ButtonElement {
+	return <button variant={giode.VariantOutlined} onClick={onClick} />
+}
+
 func logDialog(d *Dialog) *giode.DialogElement {
 	return <Dialog open={&d.open} content={d.content} style={theme.Dialog()} />
 }
@@ -37,6 +41,9 @@ func dialogContentStack(d *Dialog, body giode.Element) *giode.BoxElement {
 			       <box style={{FlexGrow: 1}}>
 				       <text style={theme.Heading}>{tr.T("{name} · log", "name", d.rt.Manifest().Name)}</text>
 			       </box>
+			       <visible if={d.canReinstall()}>
+				       {d.reinstall}
+			       </visible>
 			       {d.close}
 		       </row>
 		       {body}
