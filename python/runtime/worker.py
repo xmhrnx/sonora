@@ -11,6 +11,11 @@ import argparse
 import os
 import sys
 
+# PyTorch reads this at import time. Keep supported ops on Metal and let
+# missing kernels such as aten::index_copy.out run on the CPU.
+if sys.platform == "darwin":
+    os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from sonora.protocol import Channel  # noqa: E402
