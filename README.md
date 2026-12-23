@@ -383,6 +383,28 @@ upstream Swift package checksums and compiles Qwen3-TTS and llama.cpp with
 a shared ggml backend into a static archive. This path targets physical
 devices only. Grant microphone access when prompted to record or start a live session.
 
+### Desktop speech checks
+
+Run `go run ./tools/enginecheck -engine system` to synthesize a short sentence
+with the OS voice. Replace `system` with a directory name from `python/engines`
+to install that engine in a temporary Sonora directory and exercise it. This
+downloads real packages and model weights. Large models can require tens of
+gigabytes of storage and RAM. The tool removes its temporary installation on
+exit. External model caches may persist.
+
+The tool writes generated audio or a transcript to `evidence/`. Use `-out` for
+a separate run directory. Speech-to-speech, recognition and cloning tests
+use an OS-generated input recording. The checks do not use the microphone.
+Coqui uses the public LJSpeech Tacotron2-DDC checkpoint. PersonaPlex requires
+prior NVIDIA model access and a local `HF_TOKEN`.
+
+In GitHub Actions, **Desktop speech checks** runs on native macOS and Windows
+runners and uploads the results for seven days. Run **Transcribe desktop
+speech artifacts** with the first workflow's run ID to independently check
+the words in the WAVs. Review conversational responses for relevance and
+listen to the audio to assess naturalness. These file tests do not measure
+live audio latency or verify a specific GPU.
+
 ### Linux on-device testing
 
 To test the mobile Qwen3-TTS and spoken reply runtimes on Linux x64, run both

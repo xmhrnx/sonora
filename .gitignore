@@ -10,3 +10,6 @@ third_party/
 
 # Android release keystore (written by the release workflow from a secret)
 /release.keystore
+
+# Generated desktop speech checks
+/evidence/

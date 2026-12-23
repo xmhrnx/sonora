@@ -27,3 +27,11 @@ class WorkerEnvironment(unittest.TestCase):
             ):
                 runpy.run_path(str(worker))
                 self.assertEqual(os.environ.get(key), expected)
+
+    def test_download_timeout_respects_user_setting(self):
+        worker = Path(__file__).parents[1] / "runtime" / "worker.py"
+        key = "HF_HUB_DOWNLOAD_TIMEOUT"
+        for env, expected in (({}, "120"), ({key: "300"}, "300")):
+            with patch.dict(os.environ, env, clear=True), patch.object(sys, "path", sys.path.copy()):
+                runpy.run_path(str(worker))
+                self.assertEqual(os.environ[key], expected)
