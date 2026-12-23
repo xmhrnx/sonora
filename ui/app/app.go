@@ -3,6 +3,7 @@ package app
 
 import (
 	"context"
+	"github.com/mehran9675/sonora/internal/selfupdate"
 	"sync"
 
 	"github.com/xmhrnx/giode/v2"
@@ -83,7 +84,7 @@ func Run() error {
 		core.PageSettings:     lazyPage(func() *settingspage.Page { return settingspage.New(c, applyTheme) }),
 	}, toggleTheme)
 
-	return c.App.Run(frame.Element)
+	return selfupdate.Updates.Run(c.App, frame.Element)
 }
 
 // Pages without startup hooks can wait until first navigation to build

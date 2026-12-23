@@ -12,7 +12,8 @@ require (
 	github.com/ledongthuc/pdf v0.0.0-20261209143936-5d80f2d4399e
 	github.com/mewkiz/flac v1.0.14
 	github.com/thesyncim/gopus v0.2.11
-	github.com/xmhrnx/giode/autoupdate v0.0.0-20261222191039-7c8752d5f83e
+	github.com/xmhrnx/giode/autoupdate v0.0.0-20261223095212-03ffe4796b3d
+	github.com/xmhrnx/giode/autoupdate/controls v0.0.0-20261223100111-da501afec5fa
 	github.com/xmhrnx/giode/v2 v2.0.26-alpha.1
 	golang.org/x/image v0.49.0
 	golang.org/x/net v0.65.0

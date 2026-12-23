@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"github.com/mehran9675/sonora/internal/selfupdate"
 	"runtime"
 
 	"github.com/xmhrnx/giode/v2"
@@ -24,6 +25,7 @@ func (p *Page) content() giode.Element {
 	}
 	sections := []giode.Element{
 		pagehead.Head(giode.Compact(), tr.T("Settings"), tr.T("Make Sonora yours.")),
+		selfupdate.Updates.Panel(),
 		section(tr.T("Appearance"), tr.T("How Sonora looks."),
 			p.setting(tr.T("Theme"), tr.T("System follows your device's light or dark setting."), p.theme.Element()),
 			p.setting(tr.T("Language"), tr.T("System uses your device's language when Sonora has it."), p.language.trigger.Element()),
