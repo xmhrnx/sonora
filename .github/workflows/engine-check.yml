@@ -6,6 +6,10 @@ on:
         description: Comma-separated engine IDs, or all
         required: true
         default: all
+      batch:
+        description: Run the selected engines sequentially on one machine per OS
+        type: boolean
+        default: false
       platform:
         description: Native runner
         type: choice
@@ -26,6 +30,7 @@ jobs:
           persist-credentials: false
       - id: list
         env:
+          BATCH: ${{ inputs.batch }}
           REQUESTED: ${{ inputs.engine || 'all' }}
         run: |
           python3 - <<'PY'
@@ -36,7 +41,9 @@ jobs:
               selected = [e.strip() for e in requested.split(",")]
               if not set(selected) <= set(engines):
                   raise SystemExit("Unknown engine")
-              engines = sorted(set(selected))
+              engines = list(dict.fromkeys(selected))
+          if os.environ["BATCH"] == "true":
+              engines = [" ".join(engines)]
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               print("engines=" + json.dumps(engines), file=f)
           PY
@@ -49,9 +56,9 @@ jobs:
         engine: ${{ fromJSON(needs.inventory.outputs.engines) }}
         os: ${{ fromJSON(inputs.platform == 'both' && '["macos-latest","windows-latest"]' || format('["{0}"]', inputs.platform)) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: ${{ inputs.batch && 150 || 45 }}
     env:
-      ENGINE: ${{ matrix.engine }}
+      ENGINES: ${{ matrix.engine }}
       OMP_NUM_THREADS: '3'
       HF_HUB_DISABLE_TELEMETRY: '1'
     steps:
@@ -65,12 +72,20 @@ jobs:
       - name: Install and run the bundled engine
         shell: bash
         run: |
-          if go run ./tools/enginecheck -engine "$ENGINE" 2>&1 | tee "$RUNNER_TEMP/check.log"; then
-            echo "::notice::$(tail -n 1 "$RUNNER_TEMP/check.log")"
-          else
-            tail -n 24 "$RUNNER_TEMP/check.log" | cut -c 1-320 | sed 's/%/%25/g' | awk 'BEGIN {printf "::error::"} {printf "%s%%0A", $0} END {print ""}'
-            exit 1
-          fi
+          failed=0
+          for engine in $ENGINES; do
+            export HF_HOME="$RUNNER_TEMP/hf-$engine"
+            echo "::group::$engine"
+            if go run ./tools/enginecheck -engine "$engine" 2>&1 | tee "$RUNNER_TEMP/check.log"; then
+              echo "::notice title=$engine::$engine $(tail -n 1 "$RUNNER_TEMP/check.log")"
+            else
+              tail -n 32 "$RUNNER_TEMP/check.log" | cut -c 1-320 | sed 's/%/%25/g' | awk -v id="$engine" 'BEGIN {printf "::error title=%s::%s%%0A", id, id} {printf "%s%%0A", $0} END {print ""}'
+              failed=1
+            fi
+            echo "::endgroup::"
+            rm -rf -- "$RUNNER_TEMP/hf-$engine"
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

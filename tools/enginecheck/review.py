@@ -38,7 +38,7 @@ def review(model, evidence):
             ok = {"blue", "train", "arrives", "nine"} <= words
         if not ok:
             failures.append(str(path))
-        print(f"{'PASS' if ok else 'CHECK'} {path.parent.name}: {text}", flush=True)
+        print(f"{'PASS' if ok else 'CHECK'} {path.parent.name.split('-')[0]} {path.stem}: {text}", flush=True)
     if failures:
         raise SystemExit("Review required for " + ", ".join(failures))
 
