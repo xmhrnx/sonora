@@ -17,6 +17,14 @@ class Engine:
 
     def _pipeline(self, lang):
         if lang not in self.pipelines:
+            import torch
+
+            # Misaki loads spaCy's curated-transformers plugin, which decorates
+            # its output class with torch.jit.script (removed in PyTorch 2.16).
+            if not hasattr(torch.jit, "script"):
+                raise RuntimeError(
+                    "Reinstall Kokoro 82M from Engines to replace the incompatible PyTorch build."
+                )
             from kokoro import KModel, KPipeline
 
             if self.model is None:
