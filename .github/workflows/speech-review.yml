@@ -1,0 +1,44 @@
+name: Transcribe desktop speech artifacts
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Desktop speech checks run ID
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          path: evidence
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Load independent recognizer
+        run: |
+          pip install sherpa-onnx==2.0.4 numpy scipy soundfile
+          model=sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
+          curl -fLsS --retry 3 -o model.tar.bz2 "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$model.tar.bz2"
+          echo '393f8a14e2f5fb96746aaab342997a40641001fbd5bf9592a080a8329178ee96  model.tar.bz2' | sha256sum -c -
+          tar xjf model.tar.bz2
+          echo "MODEL=$model" >> "$GITHUB_ENV"
+      - name: Check synthesized words and report conversation transcripts
+        run: |
+          python tools/enginecheck/review.py "$MODEL" evidence | tee transcripts.txt
+      - name: Show transcripts
+        if: always() && hashFiles('transcripts.txt') != ''
+        run: |
+          sed 's/^/    /' transcripts.txt >> "$GITHUB_STEP_SUMMARY"
+          sed 's/%/%25/g' transcripts.txt | awk 'BEGIN {printf "::notice::"} {printf "%s%%0A", $0} END {print ""}'
