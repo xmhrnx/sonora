@@ -9,7 +9,7 @@ on:
       platform:
         description: Native runner
         type: choice
-        options: [both, macos-latest, windows-latest]
+        options: [both, macos-latest, macos-15-intel, windows-latest]
         default: both
 
 permissions:
@@ -71,7 +71,7 @@ jobs:
             tail -n 24 "$RUNNER_TEMP/check.log" | cut -c 1-320 | sed 's/%/%25/g' | awk 'BEGIN {printf "::error::"} {printf "%s%%0A", $0} END {print ""}'
             exit 1
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ${{ matrix.os }}-${{ matrix.engine }}

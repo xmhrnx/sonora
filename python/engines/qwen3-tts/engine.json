@@ -10,7 +10,7 @@
   "accent": ["#6366f1", "#9333ea"],
   "kind": "python",
   "python": "3.11",
-  "install": [["torch", "torchaudio", "numpy<2; platform_system == 'Darwin' and platform_machine == 'x86_64'", "qwen-tts==0.1.1"]],
+  "install": [["torch<=2.11.0", "torchaudio<=2.11.0", "numpy<2; platform_system == 'Darwin' and platform_machine == 'x86_64'", "qwen-tts==0.1.1"]],
   "default_voice": "Ryan",
   "voices": [
     {"id": "Ryan", "name": "Ryan", "group": "English", "description": "Male"},

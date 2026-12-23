@@ -11,7 +11,7 @@
   "kind": "python",
   "model_option": "weights",
   "python": "3.11",
-  "install": [["kittenml"]],
+  "install": [["kittenml", "torch<=2.11.0", "torchaudio<=2.11.0"]],
   "clone": "optional",
   "transcript": "optional",
   "default_voice": "Bruno",

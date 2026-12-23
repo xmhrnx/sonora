@@ -11,7 +11,7 @@
   "accent": ["#6366f1", "#9333ea"],
   "kind": "python",
   "python": "3.11",
-  "install": [["torch", "torchaudio", "numpy<2; platform_system == 'Darwin' and platform_machine == 'x86_64'", "qwen-asr==0.0.6"]],
+  "install": [["torch<=2.11.0", "torchaudio<=2.11.0", "numpy<2; platform_system == 'Darwin' and platform_machine == 'x86_64'", "qwen-asr==0.0.6"]],
   "languages": [""],
   "options": [
     {"id": "model", "label": "Model", "type": "select", "scope": "load", "default": "0.6B",

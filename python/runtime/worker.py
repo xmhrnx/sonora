@@ -11,6 +11,9 @@ import argparse
 import os
 import sys
 
+# Multi-GB checkpoints can stall longer than the Hub default of ten seconds.
+os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "120")
+
 # PyTorch reads this at import time. Keep supported ops on Metal and let
 # missing kernels such as aten::index_copy.out run on the CPU.
 if sys.platform == "darwin":
