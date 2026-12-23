@@ -32,7 +32,7 @@ func withGGUF(list []engines.Engine, dir string) []engines.Engine {
 		DefaultVoice: "default", Voices: []engines.Voice{{ID: "default", Name: "Default"}},
 		Options: []engines.Option{modelOption(models, "A new model downloads the first time you use it.")},
 	}
-	return append(list, &qwenEngine{Engine: &Engine{m: m, dir: dir, models: models}}, assistant(dir, generateReply))
+	return append(list, &qwenEngine{Engine: &Engine{m: m, dir: dir, models: models}}, assistant(dir, openChat))
 }
 
 func (e *qwenEngine) Loaded() bool { return e.ready.Load() }

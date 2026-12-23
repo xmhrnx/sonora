@@ -1,4 +1,8 @@
 {
+  "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Сделайте паузу, чтобы услышать ответ. Заговорите снова, чтобы прервать его. Звук разговора не сохраняется.",
+  "Listening…": "Слушаю…",
+  "Hearing speech…": "Обнаружена речь…",
+  "Speaking…": "Говорю…",
   "Ask a question in English and hear a spoken reply.": "Задайте вопрос на английском и послушайте ответ.",
   "Translate speech into spoken English on this device.": "Переводите речь на английский с озвучкой на этом устройстве.",
   "Press Stop to hear the reply. Only the result is saved.": "Нажмите «Стоп», чтобы услышать ответ. Сохраняется только результат.",

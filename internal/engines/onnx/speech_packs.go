@@ -27,7 +27,7 @@ type speechEngine struct {
 	packs      []speechPack
 	mu         sync.RWMutex
 	downloaded map[string]bool
-	respond    func(context.Context, string, string) (string, error)
+	openChat   chatFactory
 }
 
 func (e *speechEngine) pack(id string) (speechPack, error) {

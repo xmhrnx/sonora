@@ -43,6 +43,9 @@ func windowConfig(c *core.Ctx, saveDraft func()) giode.Config {
 		// draft is saved whenever the app leaves the screen.
 		OnBackground: func() {
 			core.SetAway(true)
+			if core.Mobile {
+				c.Manager.InterruptLive()
+			}
 			saveDraft()
 		},
 		OnForeground: func() { core.SetAway(false) },

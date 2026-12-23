@@ -1,4 +1,8 @@
 {
+  "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Yanıt almak için duraklayın. Yanıtı kesmek için tekrar konuşun. Canlı ses kaydedilmez.",
+  "Listening…": "Dinliyorum…",
+  "Hearing speech…": "Konuşma algılandı…",
+  "Speaking…": "Konuşuyorum…",
   "Ask a question in English and hear a spoken reply.": "İngilizce bir soru sorun ve yanıtı dinleyin.",
   "Translate speech into spoken English on this device.": "Konuşmayı bu cihazda sesli olarak İngilizceye çevirin.",
   "Press Stop to hear the reply. Only the result is saved.": "Yanıtı dinlemek için Durdur’a basın. Yalnızca sonuç kaydedilir.",

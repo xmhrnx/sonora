@@ -1,4 +1,8 @@
 {
+  "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Faceți o pauză pentru a primi răspunsul. Vorbiți din nou pentru a-l întrerupe. Sunetul în direct nu se salvează.",
+  "Listening…": "Ascult…",
+  "Hearing speech…": "Voce detectată…",
+  "Speaking…": "Vorbesc…",
   "Ask a question in English and hear a spoken reply.": "Pune o întrebare în engleză și ascultă răspunsul.",
   "Translate speech into spoken English on this device.": "Tradu vorbirea în engleză cu voce pe acest dispozitiv.",
   "Press Stop to hear the reply. Only the result is saved.": "Apasă Oprire pentru a auzi răspunsul. Se salvează doar rezultatul.",

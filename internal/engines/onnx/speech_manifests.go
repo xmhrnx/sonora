@@ -1,7 +1,6 @@
 package onnx
 
 import (
-	"context"
 	"path/filepath"
 
 	"github.com/mehran9675/sonora/internal/engines"
@@ -21,9 +20,9 @@ func interpreter(root string) *speechEngine {
 	return e
 }
 
-func assistant(root string, respond func(context.Context, string, string) (string, error)) *speechEngine {
+func assistant(root string, open chatFactory) *speechEngine {
 	asr := moonshineModels[2] // English Tiny v2
-	e := &speechEngine{respond: respond, packs: []speechPack{
+	e := &speechEngine{openChat: open, packs: []speechPack{
 		{choice: engines.Choice{Value: "smollm2-360m", Label: "SmolLM2 360M · ≈ 290 MB"}, asr: asr,
 			chat: model{ID: "smollm2-360m", Label: "SmolLM2 360M", Repo: "bartowski/SmolLM2-360M-Instruct-GGUF", Files: []string{"SmolLM2-360M-Instruct-Q4_K_M.gguf"}}},
 		{choice: engines.Choice{Value: "qwen2.5-0.5b", Label: "Qwen2.5 0.5B · ≈ 460 MB"}, asr: asr,

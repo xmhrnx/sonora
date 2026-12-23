@@ -1,4 +1,8 @@
 {
+  "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Κάντε παύση για να ακούσετε την απάντηση. Μιλήστε ξανά για να τη διακόψετε. Ο ζωντανός ήχος δεν αποθηκεύεται.",
+  "Listening…": "Ακούω…",
+  "Hearing speech…": "Εντοπίστηκε ομιλία…",
+  "Speaking…": "Μιλάω…",
   "Ask a question in English and hear a spoken reply.": "Κάντε μια ερώτηση στα αγγλικά και ακούστε την απάντηση.",
   "Translate speech into spoken English on this device.": "Μεταφράστε την ομιλία σε προφορικά αγγλικά σε αυτή τη συσκευή.",
   "Press Stop to hear the reply. Only the result is saved.": "Πατήστε Διακοπή για να ακούσετε την απάντηση. Αποθηκεύεται μόνο το αποτέλεσμα.",

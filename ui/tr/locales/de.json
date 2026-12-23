@@ -1,4 +1,8 @@
 {
+  "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Mach eine Pause, um eine Antwort zu hören. Sprich erneut, um sie zu unterbrechen. Live-Audio wird nicht gespeichert.",
+  "Listening…": "Höre zu…",
+  "Hearing speech…": "Sprache erkannt…",
+  "Speaking…": "Spreche…",
   "Ask a question in English and hear a spoken reply.": "Stelle eine Frage auf Englisch und höre dir die Antwort an.",
   "Translate speech into spoken English on this device.": "Übersetze Gesprochenes auf diesem Gerät in gesprochenes Englisch.",
   "Press Stop to hear the reply. Only the result is saved.": "Tippe auf Stopp, um die Antwort zu hören. Nur das Ergebnis wird gespeichert.",

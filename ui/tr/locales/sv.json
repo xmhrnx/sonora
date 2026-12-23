@@ -1,4 +1,8 @@
 {
+  "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Pausa för att få svar. Prata igen för att avbryta. Ljudet från samtalet sparas inte.",
+  "Listening…": "Lyssnar…",
+  "Hearing speech…": "Tal upptäckt…",
+  "Speaking…": "Talar…",
   "Ask a question in English and hear a spoken reply.": "Ställ en fråga på engelska och lyssna på svaret.",
   "Translate speech into spoken English on this device.": "Översätt tal till talad engelska på den här enheten.",
   "Press Stop to hear the reply. Only the result is saved.": "Tryck på Stopp för att höra svaret. Bara resultatet sparas.",

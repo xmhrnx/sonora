@@ -67,3 +67,5 @@ func (c iosCapture) stop() {
 	c.capture.stop()
 	C.resume_playback()
 }
+
+func afterDuplex() { C.resume_playback() }

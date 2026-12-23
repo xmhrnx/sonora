@@ -14,7 +14,8 @@ import (
 
 // VAD is a Silero voice activity detector for 16 kHz audio.
 type VAD struct {
-	ptr *C.SherpaOnnxVoiceActivityDetector
+	ptr                *C.SherpaOnnxVoiceActivityDetector
+	liveSamples, limit int
 }
 
 // NewVAD loads silero_vad.onnx from model. Utterances longer than
@@ -36,7 +37,7 @@ func NewVAD(model string, maxSpeech float32) (*VAD, error) {
 	if ptr == nil {
 		return nil, errors.New("the voice activity detector could not be loaded")
 	}
-	return &VAD{ptr: ptr}, nil
+	return &VAD{ptr: ptr, limit: int(maxSpeech * 16000)}, nil
 }
 
 // Split feeds 16 kHz samples through the detector and calls fn with
@@ -74,4 +75,31 @@ func (v *VAD) Close() {
 		C.SherpaOnnxDestroyVoiceActivityDetector(v.ptr)
 		v.ptr = nil
 	}
+}
+
+// Push preserves Silero's state between successive live windows. Copy
+// the completed segment before returning ownership to sherpa.
+func (v *VAD) Push(window []float32) (bool, []float32) {
+	C.SherpaOnnxVoiceActivityDetectorAcceptWaveform(v.ptr, (*C.float)(unsafe.Pointer(&window[0])), C.int32_t(len(window)))
+	active := C.SherpaOnnxVoiceActivityDetectorDetected(v.ptr) != 0
+	// Silero's maximum duration is a soft endpoint. Bound continuous
+	// microphone input even if there is no silence to split on.
+	if active {
+		v.liveSamples += len(window)
+		if v.limit > 0 && v.liveSamples >= v.limit {
+			C.SherpaOnnxVoiceActivityDetectorFlush(v.ptr)
+			active = false
+		}
+	}
+	if !active {
+		v.liveSamples = 0
+	}
+	if C.SherpaOnnxVoiceActivityDetectorEmpty(v.ptr) != 0 {
+		return active, nil
+	}
+	seg := C.SherpaOnnxVoiceActivityDetectorFront(v.ptr)
+	speech := append([]float32(nil), unsafe.Slice((*float32)(unsafe.Pointer(seg.samples)), int(seg.n))...)
+	C.SherpaOnnxDestroySpeechSegment(seg)
+	C.SherpaOnnxVoiceActivityDetectorPop(v.ptr)
+	return active, speech
 }

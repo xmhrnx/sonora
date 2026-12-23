@@ -69,3 +69,5 @@ func isCard(id malgo.DeviceID) bool {
 func open(device string, push func([]byte)) (capture, error) {
 	return openInput(device, push)
 }
+
+func afterDuplex() {}

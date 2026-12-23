@@ -146,17 +146,28 @@ installation and offers eight English voices.
 | Whisper + Kitten | Whisper Tiny for spoken translation into English | 142 MB |
 | Whisper + Kitten | Whisper Base for spoken translation into English | 229 MB |
 
-Select **Microphone → Record**, speak for up to 30 seconds and tap **Stop**.
-Sonora plays the result and saves it to the Library. It deletes the temporary
-microphone take. Leaving the page while recording discards the take.
-Choose **Recording** to use an existing file.
+Choose **Microphone → Start conversation** for English chat or **Microphone →
+Translate** for spoken English translations. Allow microphone access, wait for
+**Listening…** and speak. A short pause (about 400 ms) ends your turn. Speak
+again to interrupt a reply. Use headphones to prevent the speaker from
+triggering the microphone.
 
-For spoken answers, ask a short question in English. Moonshine Tiny v2
-recognizes the question, the selected 4-bit language model answers it using
-your role prompt, and Kitten Nano speaks the answer. Each turn is independent.
-For translation, Whisper translates the recording directly into English text
-and Kitten reads it aloud. Try Base first for accuracy or Tiny for a smaller
-download. The app releases each model before loading the next stage.
+Sonora keeps listening while it answers. Moonshine Tiny v2 recognizes your
+question, the selected language model generates a reply and Kitten Nano starts
+speaking as phrases become available. Chat remembers up to two completed
+exchanges in the current session. Translation uses Whisper to translate each
+utterance into English and Kitten to read it aloud.
+
+Live audio stays in memory. Tap **Stop**, leave Talk or put the app in the
+background to close the microphone. Live mode keeps the selected models loaded
+until the session ends. Response time depends on your phone. This pipeline
+waits for a pause before interpreting speech. See the [phone model comparison](docs/mobile-speech.md)
+for research on models that reason directly over ongoing audio.
+
+For a saved reply or lower memory use, choose **Recording**. Pick a file or tap
+**Record**, speak for up to 30 seconds and tap **Stop**. Sonora loads one stage
+at a time, plays the result and saves it to the Library. It deletes temporary
+microphone takes. Each recording is independent.
 
 ## Speech to speech on desktop
 
@@ -324,7 +335,7 @@ giode build ios
 The fetcher verifies the static Sherpa and ONNX Runtime archives against the
 upstream Swift package checksums and compiles Qwen3-TTS and llama.cpp with
 a shared ggml backend into a static archive. This path targets physical
-devices only. Grant microphone access when prompted to use Record.
+devices only. Grant microphone access when prompted to record or start a live session.
 
 ### Linux on-device testing
 
@@ -334,7 +345,12 @@ Use `-tags "sherpa qwen3"` with the library path below. Set `SONORA_ONDEVICE_TES
 to a model cache directory to enable the optional synthesis and cloning test.
 For the speech-to-speech test, set `SONORA_SPEECH_TEST` to a Sonora data directory
 with installed Talk packs under `models/ondevice/` and an `input.wav` file at
-the root. Run `go test -tags "sherpa qwen3" ./internal/engines/onnx -run TestNativeSpeechPacks` with the native library path set.
+the root. With the native library path set, test file processing and two
+live replies per installed pack using a simulated microphone and speaker.
+
+```sh
+go test -count=1 -tags "sherpa qwen3" ./internal/engines/onnx -run 'Test(Native|Live)SpeechPacks'
+```
 
 The on-device engines can also be built into the Linux desktop app for testing:
 

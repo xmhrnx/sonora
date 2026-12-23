@@ -74,6 +74,9 @@ func (p *Page) session() giode.Element {
 		return <stack style={{Width: "fill", Gap: 16, Align: "center", Padding: 18, BorderRadius: theme.RadiusMd, Background: "theme.primary/0.08"}}>
 			       <icons.Icon path={icons.Waves} size={48} color="theme.primary" />
 			       <text style={theme.Heading}>{p.rt.Manifest().Name}</text>
+			       <visible if={job.Live && p.rt.Manifest().Kind == engines.KindOnDevice}>
+				       <text style={theme.Body}>{tr.T("Pause for a reply. Speak again to interrupt. Live audio isn’t saved.")}</text>
+			       </visible>
 			       <enginestatus.Running job={&job.Job} />
 			       {p.stop}
 		       </stack>
@@ -113,13 +116,6 @@ func (p *Page) startPanel() giode.Element {
 			       {p.install}
 		       </stack>
 	}
-	if p.rt.Manifest().Kind == engines.KindOnDevice && !p.fileMode {
-		return <stack style={{Width: "fill", Gap: 12, Padding: 14, BorderRadius: theme.RadiusMd, Background: "theme.primary/0.07"}}>
-			       <p.mode.Element />
-			       <text style={theme.Subtle}>{tr.T("Press Stop to hear the reply. Only the result is saved.")}</text>
-			       <p.recorder.Button />
-		       </stack>
-	}
 	label := tr.T("Start conversation")
 	if p.rt.Manifest().ID == "hibiki" || p.rt.Manifest().ID == "ondevice-interpreter" {
 		label = tr.T("Translate")
@@ -130,6 +126,9 @@ func (p *Page) startPanel() giode.Element {
 	p.pick.Disabled(p.picking)
 	return <stack style={{Width: "fill", Gap: 12, Padding: 14, BorderRadius: theme.RadiusMd, Background: "theme.primary/0.07"}}>
 		       <p.mode.Element />
+		       <visible if={!p.fileMode && p.rt.Manifest().Kind == engines.KindOnDevice}>
+			       <text style={theme.Body}>{tr.T("Pause for a reply. Speak again to interrupt. Live audio isn’t saved.")}</text>
+		       </visible>
 		       <visible if={!p.fileMode}>
 			       <text style={theme.Subtle}>{tr.T("Use headphones. Leaving this page stops the microphone.")}</text>
 		       </visible>
@@ -142,5 +141,9 @@ func (p *Page) startPanel() giode.Element {
 			       </row>
 		       </visible>
 		       {p.run}
+		       <visible if={p.fileMode && p.rt.Manifest().Kind == engines.KindOnDevice}>
+			       <text style={theme.Subtle}>{tr.T("Press Stop to hear the reply. Only the result is saved.")}</text>
+			       <p.recorder.Button />
+		       </visible>
 	       </stack>
 }

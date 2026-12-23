@@ -1,4 +1,8 @@
 {
+  "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Zastanite za odgovor. Ponovno progovorite da biste ga prekinuli. Zvuk uživo se ne sprema.",
+  "Listening…": "Slušam…",
+  "Hearing speech…": "Govor otkriven…",
+  "Speaking…": "Govorim…",
   "Ask a question in English and hear a spoken reply.": "Postavite pitanje na engleskom i poslušajte odgovor.",
   "Translate speech into spoken English on this device.": "Prevedite govor na govorni engleski na ovom uređaju.",
   "Press Stop to hear the reply. Only the result is saved.": "Pritisnite Zaustavi da biste čuli odgovor. Sprema se samo rezultat.",

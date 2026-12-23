@@ -16,11 +16,15 @@ import (
 type conversationEngine struct {
 	*dynamicEngine
 	request engines.ConversationRequest
+	started chan struct{}
 }
 
 func (e *conversationEngine) Conversation(ctx context.Context, r engines.ConversationRequest, _ engines.Logger) error {
 	e.request = r
 	if r.Live {
+		if e.started != nil {
+			close(e.started)
+		}
 		<-ctx.Done()
 		return ctx.Err()
 	}
@@ -38,7 +42,7 @@ func TestConversation(t *testing.T) {
 	m, rt, d, wait := dynamicRuntime(t)
 	d.manifest.Task = engines.TaskConversation
 	d.manifest.Options = []engines.Option{{ID: "voice", Default: "NATF2"}}
-	engine := &conversationEngine{dynamicEngine: d}
+	engine := &conversationEngine{dynamicEngine: d, started: make(chan struct{})}
 	rt.Engine = engine
 	m.list = []*Runtime{rt}
 	if len(m.EnginesFor(engines.TaskSpeak)) > 0 || len(m.EnginesFor(engines.TaskConversation)) != 1 {
@@ -74,6 +78,7 @@ func TestConversation(t *testing.T) {
 	if j := m.Conversation; j == nil || !j.Live || !rt.Busy() {
 		t.Fatal("missing active live session")
 	}
+	<-engine.started
 	m.Cancel(rt)
 	wait()
 	if !errors.Is(failure, context.Canceled) || m.Conversation != nil || rt.Busy() {
@@ -81,5 +86,26 @@ func TestConversation(t *testing.T) {
 	}
 	if engine.request.Output != "" || engine.request.Audio != "" || len(m.library.Entries()) != 1 {
 		t.Fatal("live mode should not record")
+	}
+}
+
+func TestInterruptLiveDuringPermissionRequest(t *testing.T) {
+	m, rt, d, wait := dynamicRuntime(t)
+	d.manifest.Task, d.manifest.Kind = engines.TaskConversation, engines.KindOnDevice
+	e := &conversationEngine{dynamicEngine: d}
+	rt.Engine = e
+	asking := make(chan struct{})
+	m.RequestMicrophone = func(ctx context.Context) error {
+		close(asking)
+		<-ctx.Done()
+		return ctx.Err()
+	}
+	var failure error
+	m.Converse(rt, true, "", "", func(_ library.Entry, err error) { failure = err })
+	<-asking
+	m.InterruptLive()
+	wait()
+	if !errors.Is(failure, context.Canceled) || rt.Busy() || m.Conversation != nil || e.request.Live {
+		t.Fatal("backgrounded session started a microphone")
 	}
 }

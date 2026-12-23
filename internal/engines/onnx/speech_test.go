@@ -24,8 +24,8 @@ func TestMobileSpeechCatalog(t *testing.T) {
 		if err := e.InstallModel(t.Context(), "../invalid", nil); err == nil {
 			t.Fatal("accepted unknown pack")
 		}
-		if err := e.Conversation(t.Context(), engines.ConversationRequest{Live: true}, nil); err == nil {
-			t.Fatal("accepted duplex request")
+		if err := e.Conversation(t.Context(), engines.ConversationRequest{Live: true, Options: engines.Resolve(m.Options, nil)}, nil); err == nil {
+			t.Fatal("opened microphone before downloading the selected model")
 		}
 		for _, choice := range engines.Models(e) {
 			ctx, cancel := context.WithCancel(t.Context())

@@ -39,8 +39,13 @@ Giode apps.
 - **Apple App Store (iOS).** The experimental arm64 device build links
   Sherpa, ONNX Runtime, Qwen3-TTS and llama.cpp statically. See the [device build instructions](README.md#experimental-ios-device-build).
   Test the first microphone permission prompt, cancelling a recording,
-  spoken replies, translation, playback and imported audio on a signed
-  device before adding iOS to the release workflow.
+  playback and imported audio on a signed device before adding iOS to the
+  release workflow.
+- **Live Talk on Android and iOS.** In airplane mode after download, ask two
+  questions without tapping Stop. Interrupt a reply and check that old audio
+  stays silent. Repeat with translation, headphones and the built-in speaker.
+  Check the microphone indicator after Stop, leaving Talk and backgrounding
+  the app. Reopen Talk and verify that conversation and normal playback work.
 - **Snap Store / Flathub.** Linux users download from the GitHub release.
 
 Sonora has no `LICENSE` file yet. Microsoft and Google don't require one,
@@ -265,8 +270,8 @@ Everyone / PEGI 3.
 - Data shared: **none**. Text or audio goes to a third party only when the
   user adds an API server and sends to it, which is a user-initiated
   transfer to a service the user chose.
-- Microphone: used only while the user records; the recording stays on the
-  device.
+- Microphone access starts when the user records or starts live Talk.
+  Mobile Talk processes live audio locally without saving it.
 - Data deletion: everything is local; uninstalling removes it.
 
 **Export compliance:** Sonora uses only standard HTTPS through the OS and

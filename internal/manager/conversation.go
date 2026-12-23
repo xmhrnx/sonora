@@ -19,6 +19,16 @@ type ConversationJob struct {
 	Live bool
 }
 
+// InterruptLive may run on the lifecycle callback thread even if the UI
+// is already suspended. Never wait for another frame to close the mic.
+func (m *Manager) InterruptLive() {
+	m.liveMu.Lock()
+	defer m.liveMu.Unlock()
+	if m.stopLive != nil {
+		m.stopLive()
+	}
+}
+
 // Converse only opens the microphone for an explicit live request. File
 // responses enter the Library through the same validation as Studio clips.
 func (m *Manager) Converse(rt *Runtime, live bool, source, title string, done func(library.Entry, error)) {
@@ -36,7 +46,15 @@ func (m *Manager) Converse(rt *Runtime, live bool, source, title string, done fu
 	rt.State, rt.Status, rt.Err, rt.Progress = StateWorking, "Preparing…", "", -1
 	m.Conversation = &ConversationJob{Job: Job{Runtime: rt, Started: time.Now()}, Live: live}
 	opts := m.values(rt.Manifest())
-	microphone := m.settings.Get().MicrophoneName
+	settings := m.settings.Get()
+	microphone := settings.MicrophoneName
+	localMic := live && rt.Manifest().Kind == engines.KindOnDevice
+	if localMic {
+		microphone = settings.Microphone
+		m.liveMu.Lock()
+		m.stopLive = cancel
+		m.liveMu.Unlock()
+	}
 	sink := m.sink(rt)
 	go func() {
 		var entry library.Entry
@@ -44,9 +62,23 @@ func (m *Manager) Converse(rt *Runtime, live bool, source, title string, done fu
 		req := engines.ConversationRequest{Live: live, Options: opts}
 		if live {
 			req.Microphone = microphone
-			err = engine.Conversation(ctx, req, sink.Log)
+			if localMic && m.RequestMicrophone != nil {
+				err = m.RequestMicrophone(ctx)
+			}
+			if err == nil && ctx.Err() == nil {
+				err = engine.Conversation(ctx, req, sink.Log)
+			}
+			if ctx.Err() != nil {
+				err = ctx.Err()
+			}
 		} else {
 			entry, err = m.reply(ctx, engine, rt.Manifest(), source, title, req, sink.Log)
+		}
+		cancel()
+		if localMic {
+			m.liveMu.Lock()
+			m.stopLive = nil
+			m.liveMu.Unlock()
 		}
 		err = explain(err)
 		sink.finish(func() {

@@ -1,4 +1,8 @@
 {
+  "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Pro odpověď se odmlčte. Další řečí odpověď přerušíte. Živý zvuk se neukládá.",
+  "Listening…": "Poslouchám…",
+  "Hearing speech…": "Detekována řeč…",
+  "Speaking…": "Mluvím…",
   "Ask a question in English and hear a spoken reply.": "Položte otázku v angličtině a poslechněte si odpověď.",
   "Translate speech into spoken English on this device.": "Překládejte řeč do mluvené angličtiny přímo v zařízení.",
   "Press Stop to hear the reply. Only the result is saved.": "Klepnutím na Zastavit si poslechnete odpověď. Uloží se jen výsledek.",

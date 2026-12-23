@@ -1,4 +1,8 @@
 {
+  "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Tartson szünetet a válaszhoz. Ha ismét megszólal, megszakítja a választ. Az élő hangot nem mentjük.",
+  "Listening…": "Figyelek…",
+  "Hearing speech…": "Beszéd észlelve…",
+  "Speaking…": "Beszélek…",
   "Ask a question in English and hear a spoken reply.": "Tegyél fel egy kérdést angolul, és hallgasd meg a választ.",
   "Translate speech into spoken English on this device.": "Fordítsd a beszédet angol hangra ezen az eszközön.",
   "Press Stop to hear the reply. Only the result is saved.": "A válasz meghallgatásához nyomd meg a Leállítás gombot. Csak az eredményt mentjük.",

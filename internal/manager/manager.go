@@ -5,6 +5,9 @@
 package manager
 
 import (
+	"context"
+	"sync"
+
 	"github.com/mehran9675/sonora/internal/library"
 	"github.com/mehran9675/sonora/internal/settings"
 	"github.com/mehran9675/sonora/internal/transcripts"
@@ -21,8 +24,12 @@ type Manager struct {
 	list []*Runtime
 	byID map[string]*Runtime
 
-	// Job is the generation in progress, if any; TranscribeJob the
-	// transcription. One of each can run at a time.
+	// RequestMicrophone is called on a worker before on-device capture.
+	RequestMicrophone func(context.Context) error
+	liveMu            sync.Mutex
+	stopLive          context.CancelFunc
+
+	// One job of each kind can run at a time.
 	Job           *Job
 	TranscribeJob *Job
 	Conversation  *ConversationJob

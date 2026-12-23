@@ -10,13 +10,13 @@ import (
 	"github.com/mehran9675/sonora/internal/engines"
 )
 
-// Conversation runs one recorded turn. Each stage owns its weights only
-// while it runs, so peak memory needn't accommodate all three models.
+// A recording uses one model at a time. Live mode preloads the selected
+// models for the session to avoid cold starts between turns.
 func (e *speechEngine) Conversation(ctx context.Context, r engines.ConversationRequest, log engines.Logger) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if r.Live || r.Audio == "" || r.Output == "" {
+	if !r.Live && (r.Audio == "" || r.Output == "") {
 		return errors.New("record a turn or choose an audio file")
 	}
 	id := r.Options.String("model")
@@ -27,15 +27,18 @@ func (e *speechEngine) Conversation(ctx context.Context, r engines.ConversationR
 	if !e.scan()[id] {
 		return errors.New("download the selected speech model first")
 	}
-	voice := ""
+	speaker := -1
 	for i, v := range kittenVoices {
 		if v.Name == r.Options.String("voice") {
-			voice = strconv.Itoa(i)
+			speaker = i
 			break
 		}
 	}
-	if voice == "" {
+	if speaker < 0 {
 		return errors.New("unknown voice")
+	}
+	if r.Live {
+		return e.live(ctx, p, speaker, r, log)
 	}
 	rec := newRecognizer(&engines.Manifest{Name: p.asr.Label}, e.dir, []model{p.asr})
 	result, err := rec.Transcribe(ctx, engines.TranscribeRequest{Audio: r.Audio, Translate: p.chat.ID == ""}, log)
@@ -53,7 +56,12 @@ func (e *speechEngine) Conversation(ctx context.Context, r engines.ConversationR
 		}
 		log("Loading " + p.chat.Label + "…")
 		file := filepath.Join(e.dir, p.chat.ID, p.chat.Files[0])
-		text, err = e.respond(ctx, file, chatPrompt(r.Options.String("role"), text))
+		chat, err := e.openChat(ctx, file)
+		if err != nil {
+			return err
+		}
+		text, err = chat.Reply(ctx, chatPrompt(r.Options.String("role"), text), nil)
+		chat.Close()
 		if err != nil {
 			return err
 		}
@@ -66,12 +74,5 @@ func (e *speechEngine) Conversation(ctx context.Context, r engines.ConversationR
 	}
 	tts := &Engine{m: kittenManifest(), dir: e.dir, pick: byOption(kittenModels[:1])}
 	defer tts.Close()
-	return tts.Synthesize(ctx, engines.Request{Text: text, Voice: voice, Speed: 1, Output: r.Output}, log)
-}
-
-// Both Instruct checkpoints use ChatML. Keep user content outside the
-// reserved token namespace even when the role contains markup.
-func chatPrompt(role, text string) string {
-	clean := func(s string) string { return strings.ReplaceAll(strings.TrimSpace(s), "<|", "< |") }
-	return "<|im_start|>system\n" + clean(role) + " Reply in English in one or two short, spoken sentences. Use plain text.<|im_end|>\n<|im_start|>user\n" + clean(text) + "<|im_end|>\n<|im_start|>assistant\n"
+	return tts.Synthesize(ctx, engines.Request{Text: text, Voice: strconv.Itoa(speaker), Speed: 1, Output: r.Output}, log)
 }

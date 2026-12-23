@@ -2,6 +2,7 @@
 package app
 
 import (
+	"context"
 	"sync"
 
 	"github.com/xmhrnx/giode/v2"
@@ -22,6 +23,7 @@ import (
 	settingspage "github.com/mehran9675/sonora/ui/pages/settings"
 	"github.com/mehran9675/sonora/ui/pages/studio"
 	"github.com/mehran9675/sonora/ui/pages/transcribe"
+	"github.com/mehran9675/sonora/ui/platform"
 	"github.com/mehran9675/sonora/ui/shell"
 	"github.com/mehran9675/sonora/ui/theme"
 	"github.com/mehran9675/sonora/ui/tr"
@@ -53,6 +55,7 @@ func Run() error {
 	})
 	c.App = giode.New(cfg)
 	c.Manager = manager.New(c.App.Post, store, c.Library, c.Transcripts)
+	c.Manager.RequestMicrophone = func(ctx context.Context) error { return platform.RequestMicrophone(c.App, ctx) }
 
 	applyTheme := func(mode string) {
 		store.Update(func(s *settings.Settings) { s.Theme = mode })

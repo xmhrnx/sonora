@@ -1,4 +1,8 @@
 {
+  "Pause for a reply. Speak again to interrupt. Live audio isn’t saved.": "Vastuse saamiseks tee paus. Vastuse katkestamiseks räägi uuesti. Vestluse heli ei salvestata.",
+  "Listening…": "Kuulan…",
+  "Hearing speech…": "Kõne tuvastatud…",
+  "Speaking…": "Räägin…",
   "Ask a question in English and hear a spoken reply.": "Esita küsimus inglise keeles ja kuula vastust.",
   "Translate speech into spoken English on this device.": "Tõlgi kõne selles seadmes ingliskeelseks kõneks.",
   "Press Stop to hear the reply. Only the result is saved.": "Vastuse kuulamiseks vajuta „Peata“. Salvestatakse ainult tulemus.",

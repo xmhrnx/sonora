@@ -2,7 +2,7 @@ package engines
 
 import "context"
 
-// TaskConversation streams speech in both directions without a text intermediate.
+// TaskConversation accepts speech and produces a spoken response.
 const TaskConversation Task = "conversation"
 
 // ConversationRequest uses the local microphone and speakers when Live is

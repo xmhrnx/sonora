@@ -47,3 +47,5 @@ func NewVAD(string, float32) (*VAD, error) { return nil, errUnavailable }
 func (v *VAD) Split([]float32, func(int, []float32) bool) {}
 
 func (v *VAD) Close() {}
+
+func (v *VAD) Push([]float32) (bool, []float32) { return false, nil }
