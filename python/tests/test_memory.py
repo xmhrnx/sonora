@@ -102,3 +102,35 @@ class MemoryTests(unittest.TestCase):
                     for _ in range(4):
                         out = gen.step(torch.zeros((1, 8, 1), dtype=torch.long, device=device))
                     self.assertIsNotNone(out)
+
+    def test_streamed_bfloat16_checkpoint(self):
+        import tempfile
+        try:
+            import ml_dtypes
+            from safetensors.torch import save_file
+        except ImportError:
+            self.skipTest("requires Windows Moshi dependencies")
+        from sonora.moshi_cpu import assign_packed
+
+        torch = self.torch
+
+        def network(device):
+            model = torch.nn.Module()
+            model.transformer = torch.nn.Module()
+            layer = torch.nn.Module()
+            layer.linear_in = torch.nn.Linear(128, 32, device=device).bfloat16()
+            model.transformer.layers = torch.nn.ModuleList([layer])
+            return model
+
+        with torch.inference_mode(), tempfile.TemporaryDirectory() as tmp:
+            path = str(Path(tmp) / "test.safetensors")
+            source = network("cpu")
+            save_file(source.state_dict(), path)
+            model = assign_packed(network("meta"), path)
+            layer = model.transformer.layers[0].linear_in
+            original = source.transformer.layers[0].linear_in
+            self.assertIsInstance(layer.weight, PackedWeight)
+            torch.testing.assert_close(layer.bias, original.bias)
+            x = torch.ones(1, 128, dtype=torch.bfloat16)
+            expected = torch.nn.functional.linear(x, PackedWeight(original.weight, "cpu"), original.bias)
+            torch.testing.assert_close(layer(x), expected)

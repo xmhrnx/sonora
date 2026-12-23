@@ -25,7 +25,7 @@ def assign_packed(model, filename):
     with safe_open(str(filename), framework="numpy") as checkpoint:
         if set(checkpoint.keys()) != set(state):
             raise ValueError("Unexpected Moshi checkpoint keys")
-        for name in checkpoint.offset_keys():
+        for name in checkpoint.keys():
             expected = state[name]
             array = checkpoint.get_tensor(name)
             if array.shape != tuple(expected.shape):
