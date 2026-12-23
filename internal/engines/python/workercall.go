@@ -57,6 +57,9 @@ func (w *worker) alive() bool {
 func (w *worker) failure(what string) error {
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	if !w.alive() && w.exitErr != nil {
+		what += " (" + w.exitErr.Error() + ")"
+	}
 	if len(w.stderr) == 0 {
 		return errors.New(what)
 	}

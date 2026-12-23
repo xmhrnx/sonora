@@ -85,7 +85,26 @@ func check(ctx context.Context, id, out string) error {
 		if m.Task == engines.TaskSpeak && id != "indextts" {
 			return speak(ctx, e, opts, "", dir)
 		}
-		input, err := fixture(ctx, home, id)
+		var speaker engines.Engine = system.New()
+		if id == "hibiki" {
+			// An English system voice reading French is not a valid translation test.
+			for _, voice := range manifests {
+				if voice.ID == "piper" {
+					speaker = python.New(voice, home, script, func() engines.Environment {
+						return engines.Environment{Device: "cpu"}
+					})
+					break
+				}
+			}
+			if speaker.Manifest().ID != "piper" {
+				return errors.New("missing Piper for French input")
+			}
+			defer speaker.Close()
+			if err := speaker.Install(ctx, logLine); err != nil {
+				return fmt.Errorf("French input: %w", err)
+			}
+		}
+		input, err := fixture(ctx, home, id, speaker)
 		if err != nil {
 			return fmt.Errorf("speech input: %w", err)
 		}

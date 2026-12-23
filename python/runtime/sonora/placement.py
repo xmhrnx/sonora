@@ -71,12 +71,12 @@ def configure_stream(generator):
 
 
 def load_model(loader, device, options, log):
-    if device == "cpu":
-        return loader(device)
     request = options.get("ram_layers", "auto")
     if request not in ("auto", "0", "8", "16", "24", "32"):
         raise ValueError("Invalid RAM offload setting")
     compress = options.get("precision", "auto") == "auto"
+    if device == "cpu":
+        request = "0"
     if not compress and request == "0":
         return loader(device)
 
@@ -90,13 +90,17 @@ def load_model(loader, device, options, log):
         except (AttributeError, RuntimeError) as exc:
             log(f"4-bit kernel unavailable ({exc})")
         if not packed:
-            log("Using full precision. Reinstall the engine for updated GPU kernels.")
+            log("Using full precision. Reinstall the engine for updated kernels.")
 
+    log("Loading transformer weights into host memory…")
     model = loader("cpu")
     if request == "auto":
         count = auto_layers(model, packed, available) if available is not None else 0
     else:
         count = int(request)
     precision = "4-bit projections" if packed else "Full precision"
-    log(f"{precision} · {count}/{len(model.transformer.layers)} transformer layers in RAM")
+    if device == "cpu":
+        log(f"{precision} · all transformer layers in RAM")
+    else:
+        log(f"{precision} · {count}/{len(model.transformer.layers)} transformer layers in RAM")
     return place(model, device, count, packed)

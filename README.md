@@ -394,7 +394,7 @@ exit. External model caches may persist.
 
 The tool writes generated audio or a transcript to `evidence/`. Use `-out` for
 a separate run directory. Speech-to-speech, recognition and cloning tests
-use an OS-generated input recording. The checks do not use the microphone.
+use synthetic recordings from the OS voice or French Piper for Hibiki. The checks do not use the microphone.
 Coqui uses the public LJSpeech Tacotron2-DDC checkpoint. PersonaPlex requires
 prior NVIDIA model access and a local `HF_TOKEN`.
 

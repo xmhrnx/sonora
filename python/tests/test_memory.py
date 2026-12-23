@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "runtime"))
-from sonora.placement import auto_layers, configure_stream, place
+from sonora.placement import auto_layers, configure_stream, load_model, place
 from sonora.weights import PackedWeight, supported
 
 
@@ -22,6 +22,24 @@ class MemoryTests(unittest.TestCase):
         old = torch.get_num_threads()
         cls.addClassCleanup(torch.set_num_threads, old)
         torch.set_num_threads(2)
+
+    def test_cpu_auto_precision_and_override(self):
+        torch = self.torch
+
+        def load(device):
+            model = torch.nn.Module()
+            model.transformer = torch.nn.Module()
+            layer = torch.nn.Module()
+            layer.linear_in = torch.nn.Linear(128, 32, bias=False, device=device).bfloat16()
+            model.transformer.layers = torch.nn.ModuleList([layer])
+            return model
+
+        with torch.inference_mode():
+            for option, packed in (("auto", True), ("full", False)):
+                model = load_model(load, "cpu", {"precision": option}, lambda msg: None)
+                linear = model.transformer.layers[0].linear_in
+                self.assertEqual(isinstance(linear.weight, PackedWeight), packed)
+                self.assertEqual(linear(torch.ones(1, 128).bfloat16()).shape, (1, 32))
 
     def test_packed_linear(self):
         torch = self.torch

@@ -12,22 +12,21 @@ import (
 	"github.com/mehran9675/sonora/internal/audio/decode"
 	"github.com/mehran9675/sonora/internal/audio/wav"
 	"github.com/mehran9675/sonora/internal/engines"
-	"github.com/mehran9675/sonora/internal/engines/system"
 )
 
-// Use an OS-generated utterance, never the runner's microphone or a personal recording.
-func fixture(ctx context.Context, dir, id string) (string, error) {
+// Use an synthetic utterance, never the runner's microphone or a personal recording.
+func fixture(ctx context.Context, dir, id string, speaker engines.Engine) (string, error) {
 	raw := filepath.Join(dir, "system.wav")
-	text, rate := prompt, 16000
+	text, rate, voice := prompt, 16000, ""
 	switch id {
 	case "moshi", "personaplex":
 		text, rate = "Hello. What is the capital of France?", 24000
 	case "hibiki":
-		text, rate = "Bonjour, comment allez-vous aujourd'hui ?", 24000
+		text, rate, voice = "Bonjour, comment allez-vous aujourd'hui ?", 24000, "fr_FR-siwis-medium"
 	case "indextts":
 		text, rate = "Welcome to the station. Please stand behind the yellow line.", 24000
 	}
-	if err := system.New().Synthesize(ctx, engines.Request{Text: text, Output: raw, Speed: 1}, logLine); err != nil {
+	if err := speaker.Synthesize(ctx, engines.Request{Voice: voice, Text: text, Output: raw, Speed: 1}, logLine); err != nil {
 		return "", err
 	}
 	clip, err := decode.File(raw, rate)
