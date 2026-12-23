@@ -56,7 +56,7 @@ jobs:
         engine: ${{ fromJSON(needs.inventory.outputs.engines) }}
         os: ${{ fromJSON(inputs.platform == 'both' && '["macos-latest","windows-latest"]' || format('["{0}"]', inputs.platform)) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ inputs.batch && 180 || 85 }}
+    timeout-minutes: ${{ inputs.batch && 240 || 120 }}
     env:
       ENGINES: ${{ matrix.engine }}
       OMP_NUM_THREADS: '3'

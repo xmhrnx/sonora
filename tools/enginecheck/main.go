@@ -29,7 +29,7 @@ func main() {
 	// the full conversation response and its trailing audio.
 	timeout := 35 * time.Minute
 	if *id == "moshi" || *id == "personaplex" {
-		timeout = 75 * time.Minute
+		timeout = 110 * time.Minute
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()

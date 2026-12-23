@@ -35,6 +35,7 @@ jobs:
           tar xjf model.tar.bz2
           echo "MODEL=$model" >> "$GITHUB_ENV"
       - name: Check synthesized words and report conversation transcripts
+        shell: bash
         run: |
           python tools/enginecheck/review.py "$MODEL" evidence | tee transcripts.txt
       - name: Show transcripts
