@@ -10,7 +10,7 @@
   "accent": ["#f43f5e", "#a855f7"],
   "kind": "python",
   "python": "3.11",
-  "install": [["chatterbox-tts"]],
+  "install": [["chatterbox-tts", "setuptools<82"]],
   "clone": "optional",
   "voices": [{"id": "", "name": "Default voice", "group": "Built-in"}],
   "options": [
