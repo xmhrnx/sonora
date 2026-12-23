@@ -10,7 +10,7 @@
   "accent": ["#38bdf8", "#22c55e"],
   "kind": "python",
   "python": "3.11",
-  "install": [["coqui-tts"]],
+  "install": [["coqui-tts", "torch>=2.2,<2.9", "torchaudio>=2.2,<2.9"]],
   "clone": "optional",
   "speed": true,
   "options": [

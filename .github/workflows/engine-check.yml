@@ -3,12 +3,14 @@ on:
   workflow_dispatch:
     inputs:
       engine:
-        description: Engine ID, or all
+        description: Comma-separated engine IDs, or all
         required: true
         default: all
-  push:
-    branches: [main]
-    paths: [.github/workflows/engine-check.yml]
+      platform:
+        description: Native runner
+        type: choice
+        options: [both, macos-latest, windows-latest]
+        default: both
 
 permissions:
   contents: read
@@ -31,9 +33,10 @@ jobs:
           engines = ["system", *sorted(p.parent.name for p in pathlib.Path("python/engines").glob("*/engine.json"))]
           requested = os.environ["REQUESTED"]
           if requested != "all":
-              if requested not in engines:
+              selected = [e.strip() for e in requested.split(",")]
+              if not set(selected) <= set(engines):
                   raise SystemExit("Unknown engine")
-              engines = [requested]
+              engines = sorted(set(selected))
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               print("engines=" + json.dumps(engines), file=f)
           PY
@@ -43,8 +46,8 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        os: [macos-15, windows-latest]
         engine: ${{ fromJSON(needs.inventory.outputs.engines) }}
+        os: ${{ fromJSON(inputs.platform == 'both' && '["macos-latest","windows-latest"]' || format('["{0}"]', inputs.platform)) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
@@ -61,7 +64,13 @@ jobs:
           cache: false
       - name: Install and run the bundled engine
         shell: bash
-        run: go run ./tools/enginecheck -engine "$ENGINE"
+        run: |
+          if go run ./tools/enginecheck -engine "$ENGINE" 2>&1 | tee "$RUNNER_TEMP/check.log"; then
+            echo "::notice::$(tail -n 1 "$RUNNER_TEMP/check.log")"
+          else
+            tail -n 24 "$RUNNER_TEMP/check.log" | cut -c 1-320 | sed 's/%/%25/g' | awk 'BEGIN {printf "::error::"} {printf "%s%%0A", $0} END {print ""}'
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

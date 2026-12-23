@@ -79,7 +79,7 @@ func check(ctx context.Context, id, out string) error {
 		opts := engines.Resolve(m.Options, nil)
 		// Do not accept the XTTS license on anyone's behalf.
 		if id == "coqui" {
-			opts["model"] = "tts_models/en/ljspeech/vits"
+			opts["model"] = "tts_models/en/ljspeech/tacotron2-DDC"
 		}
 		fmt.Println("Options", opts)
 		if m.Task == engines.TaskSpeak && id != "indextts" {
