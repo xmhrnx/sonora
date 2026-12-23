@@ -133,11 +133,36 @@ the [Moonshine Community License](https://github.com/moonshine-ai/moonshine/blob
 Each model has its own license (some, like XTTS-v2, are non-commercial). The engine card
 shows it; check it before commercial use.
 
+## Speech to speech on Android and iOS
+
+Open **Talk** or **Engines → Talk** and download a model. The same packs run on
+Android and the experimental arm64 iOS device build. Each works offline after
+installation and offers eight English voices.
+
+| Engine | Model | Approximate first download |
+| --- | --- | --- |
+| Moonshine + Kitten | [SmolLM2 360M Instruct](https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF) | 290 MB |
+| Moonshine + Kitten | [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) | 460 MB |
+| Whisper + Kitten | Whisper Tiny for spoken translation into English | 142 MB |
+| Whisper + Kitten | Whisper Base for spoken translation into English | 229 MB |
+
+Select **Microphone → Record**, speak for up to 30 seconds and tap **Stop**.
+Sonora plays the result and saves it to the Library. It deletes the temporary
+microphone take. Leaving the page while recording discards the take.
+Choose **Recording** to use an existing file.
+
+For spoken answers, ask a short question in English. Moonshine Tiny v2
+recognizes the question, the selected 4-bit language model answers it using
+your role prompt, and Kitten Nano speaks the answer. Each turn is independent.
+For translation, Whisper translates the recording directly into English text
+and Kitten reads it aloud. Try Base first for accuracy or Tiny for a smaller
+download. The app releases each model before loading the next stage.
+
 ## Speech to speech on desktop
 
 Open **Speech to speech** with **Ctrl+7** (⌘7 on macOS). Choose an engine and
 download the model you want. Sonora runs these Python engines locally on desktop.
-A GPU is recommended for live speech. Android and iOS do not run these engines.
+A GPU is recommended for live speech. The desktop models below support continuous microphone input.
 
 | Engine | What it does | Approximate download per model |
 | --- | --- | --- |
@@ -269,7 +294,7 @@ Set `ANDROID_NDK_ROOT` to the NDK folder, such as `$ANDROID_HOME/ndk/27.2.124790
 
 
 ```sh
-go run ./tools/fetchsherpa android   # builds Qwen3-TTS and packages all native libraries in android.aar
+go run ./tools/fetchsherpa android   # builds Qwen3-TTS and llama.cpp and packages all native libraries in android.aar
 giode build android                  # dist/android/Sonora.apk (giode build aab for the Play bundle)
 adb install -r dist/android/Sonora.apk
 ```
@@ -297,16 +322,19 @@ giode build ios
 ```
 
 The fetcher verifies the static Sherpa and ONNX Runtime archives against the
-upstream Swift package checksums and compiles Qwen3-TTS with ggml as a static
-archive. This path targets physical devices only.
-Use existing audio files for transcription. Microphone capture is unavailable on iOS.
+upstream Swift package checksums and compiles Qwen3-TTS and llama.cpp with
+a shared ggml backend into a static archive. This path targets physical
+devices only. Grant microphone access when prompted to use Record.
 
 ### Linux on-device testing
 
-To test the mobile Qwen3-TTS runtime on Linux x64, run both
+To test the mobile Qwen3-TTS and spoken reply runtimes on Linux x64, run both
 `go run ./tools/fetchsherpa linux-x64` and `go run ./tools/fetchsherpa qwen-linux-x64`.
 Use `-tags "sherpa qwen3"` with the library path below. Set `SONORA_ONDEVICE_TEST`
 to a model cache directory to enable the optional synthesis and cloning test.
+For the speech-to-speech test, set `SONORA_SPEECH_TEST` to a Sonora data directory
+with installed Talk packs under `models/ondevice/` and an `input.wav` file at
+the root. Run `go test -tags "sherpa qwen3" ./internal/engines/onnx -run TestNativeSpeechPacks` with the native library path set.
 
 The on-device engines can also be built into the Linux desktop app for testing:
 

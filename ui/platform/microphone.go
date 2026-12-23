@@ -1,4 +1,4 @@
-//go:build !android
+//go:build !android && !ios
 
 // Package platform holds what differs between operating systems: the
 // microphone and its permission.

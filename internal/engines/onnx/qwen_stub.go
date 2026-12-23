@@ -4,4 +4,4 @@ package onnx
 
 import "github.com/mehran9675/sonora/internal/engines"
 
-func withQwenTTS(list []engines.Engine, _ string) []engines.Engine { return list }
+func withGGUF(list []engines.Engine, _ string) []engines.Engine { return list }

@@ -3,6 +3,7 @@
 package voicerecorder
 
 import (
+	"context"
 	"time"
 
 	"github.com/xmhrnx/giode/v2"
@@ -23,6 +24,8 @@ type Options struct {
 	// Hint shows while recording, Ready once the take is long enough;
 	// both are English (tr.Msg) and shown translated.
 	Hint, Ready string
+	// Temporary keeps input in the private cache. The receiver removes it after use.
+	Temporary bool
 }
 
 // Recorder is stateful; create one per form.
@@ -31,13 +34,16 @@ type Recorder struct {
 	onDone func(path string)
 	opts   Options
 
-	rec     *record.Recorder
-	opening bool // asking for the microphone or opening it
-	timer   *time.Timer
-	meter   *levelmeter.Meter
-	start   *giode.ButtonElement
-	stop    *giode.ButtonElement
-	cancel  *giode.ButtonElement
+	rec        *record.Recorder
+	opening    bool // asking for the microphone or opening it
+	finishing  bool
+	cancelOpen context.CancelFunc
+	epoch      uint64
+	timer      *time.Timer
+	meter      *levelmeter.Meter
+	start      *giode.ButtonElement
+	stop       *giode.ButtonElement
+	cancel     *giode.ButtonElement
 }
 
 const (

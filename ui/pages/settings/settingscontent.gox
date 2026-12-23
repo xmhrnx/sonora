@@ -3,6 +3,7 @@ package settings
 import (
 	"github.com/xmhrnx/giode/v2"
 
+	"github.com/mehran9675/sonora/assets"
 	"github.com/mehran9675/sonora/ui/components/chip"
 	"github.com/mehran9675/sonora/ui/core"
 	"github.com/mehran9675/sonora/ui/tr"
@@ -31,4 +32,12 @@ func pageContentStack(sections []giode.Element) *giode.BoxElement {
 // Element lays out the page.
 func (p *Page) Element() giode.Element {
 	return <box style={{Width: "fill", Height: "fill"}}>{p.scroll}</box>
+}
+
+func noticeButton(style giode.Styles, click func()) *giode.ButtonElement {
+	return <button style={style} variant={giode.VariantOutlined} onClick={click} />
+}
+
+func noticeText() giode.Element {
+	return <text style={{Color: "theme.secondary", FontSize: 12, LineHeight: 18}}>{assets.GGUFNotice}</text>
 }

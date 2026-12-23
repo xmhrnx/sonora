@@ -1,4 +1,4 @@
-//go:build !windows && !ios
+//go:build !windows
 
 package record
 
@@ -15,7 +15,7 @@ import (
 	"github.com/gen2brain/malgo"
 )
 
-func open(device string, push func([]byte)) (capture, error) {
+func openInput(device string, push func([]byte)) (capture, error) {
 	var lastErr error
 	if device != "" {
 		bs := backends()

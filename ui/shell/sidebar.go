@@ -27,7 +27,7 @@ func NewSidebar(c *core.Ctx, onTheme func()) *Sidebar {
 		s.items = append(s.items, navitem.New(icon, label,
 			func() bool { return c.Page() == p }, badge, func() { c.Go(p) }).TabLabel(tab))
 	}
-	// Each page has a short label for the phone's bottom bar, where six
+	// Each page has a short label for the phone's bottom bar, where seven
 	// share the width.
 	nav(icons.Waves, tr.Msg("Studio"), tr.Msg("Studio (tab)"), core.PageStudio, nil)
 	nav(icons.Captions, tr.Msg("Transcribe"), tr.Msg("Transcribe (tab)"), core.PageTranscribe, func() string {
@@ -36,9 +36,7 @@ func NewSidebar(c *core.Ctx, onTheme func()) *Sidebar {
 		}
 		return ""
 	})
-	if !core.Mobile {
-		nav(icons.Mic, tr.Msg("Speech to speech"), tr.Msg("Talk"), core.PageConversation, nil)
-	}
+	nav(icons.Mic, tr.Msg("Speech to speech"), tr.Msg("Talk"), core.PageConversation, nil)
 	nav(icons.Library, tr.Msg("Library"), tr.Msg("Library (tab)"), core.PageLibrary, func() string {
 		if n := len(c.Library.Entries()); n > 0 {
 			return fmt.Sprint(n)

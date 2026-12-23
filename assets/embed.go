@@ -20,3 +20,8 @@ var (
 //
 //go:embed icon/icon-window.png
 var Icon []byte
+
+// GGUFNotice covers llama.cpp, ggml and qwen3-tts.cpp in native builds.
+//
+//go:embed licenses/gguf.txt
+var GGUFNotice string

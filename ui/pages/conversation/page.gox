@@ -3,6 +3,7 @@ package conversation
 import (
 	"github.com/xmhrnx/giode/v2"
 
+	"github.com/mehran9675/sonora/internal/engines"
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/ui/components/chip"
 	"github.com/mehran9675/sonora/ui/components/enginestatus"
@@ -29,6 +30,10 @@ func (p *Page) Element() giode.Element {
 
 func (p *Page) content() giode.Element {
 	m := p.rt.Manifest()
+	badge := tr.T("GPU recommended")
+	if m.Kind == engines.KindOnDevice {
+		badge = tr.T("Offline")
+	}
 	head := pagehead.Head(giode.Compact(), tr.T("Speech to speech"), tr.T(m.Description), p.manage)
 	return <stack style={{Width: "fill", Align: "center", Padding: giode.UniformInset(core.Gutter())}}>
 		       <stack style={{Width: "fill", MaxWidth: 800, Gap: 16}}>
@@ -45,13 +50,13 @@ func (p *Page) content() giode.Element {
 					       <enginestatus.Failure rt={p.rt} />
 				       </visible>
 				       <row style={{Width: "fill", Gap: 8, Align: "center"}}>
-					       <chip.Chip text={tr.T("GPU recommended")} />
+					       <chip.Chip text={badge} />
 					       <text style={theme.Caption}>{m.License}</text>
 					       <visible if={len(p.rt.Log) > 0}>{p.log}</visible>
 					       <visible if={!p.rt.Busy() && p.rt.Engine.Loaded()}>{p.eject}</visible>
 				       </row>
 			       </stack>
-			       <visible if={p.c.Now != nil && p.c.Manager.Conversation == nil}>
+			       <visible if={p.c.Now != nil && p.c.Manager.Conversation == nil && !p.recorder.Busy()}>
 				       <p.player.Element />
 			       </visible>
 		       </stack>
@@ -59,6 +64,12 @@ func (p *Page) content() giode.Element {
 }
 
 func (p *Page) session() giode.Element {
+	if p.recorder.Recording() {
+		return <p.recorder.Element />
+	}
+	if p.recorder.Busy() {
+		return <text style={theme.Subtle}>{tr.T("Preparing…")}</text>
+	}
 	if job := p.c.Manager.Conversation; job != nil {
 		return <stack style={{Width: "fill", Gap: 16, Align: "center", Padding: 18, BorderRadius: theme.RadiusMd, Background: "theme.primary/0.08"}}>
 			       <icons.Icon path={icons.Waves} size={48} color="theme.primary" />
@@ -102,8 +113,15 @@ func (p *Page) startPanel() giode.Element {
 			       {p.install}
 		       </stack>
 	}
+	if p.rt.Manifest().Kind == engines.KindOnDevice && !p.fileMode {
+		return <stack style={{Width: "fill", Gap: 12, Padding: 14, BorderRadius: theme.RadiusMd, Background: "theme.primary/0.07"}}>
+			       <p.mode.Element />
+			       <text style={theme.Subtle}>{tr.T("Press Stop to hear the reply. Only the result is saved.")}</text>
+			       <p.recorder.Button />
+		       </stack>
+	}
 	label := tr.T("Start conversation")
-	if p.rt.Manifest().ID == "hibiki" {
+	if p.rt.Manifest().ID == "hibiki" || p.rt.Manifest().ID == "ondevice-interpreter" {
 		label = tr.T("Translate")
 	} else if p.fileMode {
 		label = tr.T("Generate speech")

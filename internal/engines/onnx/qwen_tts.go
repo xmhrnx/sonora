@@ -17,7 +17,7 @@ type qwenEngine struct {
 	ready atomic.Bool
 }
 
-func withQwenTTS(list []engines.Engine, dir string) []engines.Engine {
+func withGGUF(list []engines.Engine, dir string) []engines.Engine {
 	models := []model{{
 		ID: "qwen3-tts-0.6b-base-q4-k-m", Label: "0.6B Base · Q4_K_M", Size: "884 MB",
 		Repo:  "Serveurperso/Qwen3-TTS-GGUF",
@@ -32,7 +32,7 @@ func withQwenTTS(list []engines.Engine, dir string) []engines.Engine {
 		DefaultVoice: "default", Voices: []engines.Voice{{ID: "default", Name: "Default"}},
 		Options: []engines.Option{modelOption(models, "A new model downloads the first time you use it.")},
 	}
-	return append(list, &qwenEngine{Engine: &Engine{m: m, dir: dir, models: models}})
+	return append(list, &qwenEngine{Engine: &Engine{m: m, dir: dir, models: models}}, assistant(dir, generateReply))
 }
 
 func (e *qwenEngine) Loaded() bool { return e.ready.Load() }

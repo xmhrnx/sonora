@@ -11,6 +11,9 @@ import (
 // The pinned tree also pins the ggml submodule.
 const qwenRevision = "16bb5afcd06311031c72a8488f8d59660dc2fb46"
 
+// This llama.cpp revision uses the same ggml API as the pinned TTS tree.
+const llamaRevision = "0badc06ab53a8eb96e01242b92ec1365c4465a2a"
+
 func runCommand(name string, args ...string) error {
 	cmd := exec.Command(name, args...)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
@@ -26,17 +29,12 @@ func buildQwen(target string) error {
 		return err
 	}
 	src := filepath.Join(root, "qwen3-tts.cpp")
-	if err := runCommand("git", "init", "-q", src); err != nil {
+	llama := filepath.Join(root, "llama.cpp")
+	if err := checkout(src, "https://github.com/Danmoreng/qwen3-tts.cpp.git", qwenRevision); err != nil {
 		return err
 	}
-	head, _ := exec.Command("git", "-C", src, "rev-parse", "HEAD").Output()
-	if strings.TrimSpace(string(head)) != qwenRevision {
-		if err := runCommand("git", "-C", src, "fetch", "--depth=1", "https://github.com/Danmoreng/qwen3-tts.cpp.git", qwenRevision); err != nil {
-			return err
-		}
-		if err := runCommand("git", "-C", src, "checkout", "--detach", qwenRevision); err != nil {
-			return err
-		}
+	if err := checkout(llama, "https://github.com/ggml-org/llama.cpp.git", llamaRevision); err != nil {
+		return err
 	}
 	if err := runCommand("git", "-C", src, "submodule", "update", "--init", "--depth=1", "ggml"); err != nil {
 		return err
@@ -47,7 +45,7 @@ func buildQwen(target string) error {
 			return err
 		}
 		dir := filepath.Join(root, "qwen-build", abi)
-		args := []string{"-S", "tools/fetchsherpa/qwen", "-B", dir, "-DCMAKE_BUILD_TYPE=MinSizeRel", "-DQWEN_SRC=" + src, "-DOUTPUT_DIR=" + out}
+		args := []string{"-S", "tools/fetchsherpa/qwen", "-B", dir, "-DCMAKE_BUILD_TYPE=MinSizeRel", "-DQWEN_SRC=" + src, "-DLLAMA_SRC=" + llama, "-DOUTPUT_DIR=" + out}
 		if err := runCommand("cmake", append(args, flags...)...); err != nil {
 			return err
 		}
@@ -77,4 +75,20 @@ func buildQwen(target string) error {
 	default:
 		return build("linux-x64")
 	}
+}
+
+func checkout(src, url, revision string) error {
+	if err := runCommand("git", "init", "-q", src); err != nil {
+		return err
+	}
+	head, _ := exec.Command("git", "-C", src, "rev-parse", "HEAD").Output()
+	if strings.TrimSpace(string(head)) != revision {
+		if err := runCommand("git", "-C", src, "fetch", "--depth=1", url, revision); err != nil {
+			return err
+		}
+		if err := runCommand("git", "-C", src, "checkout", "--detach", revision); err != nil {
+			return err
+		}
+	}
+	return nil
 }

@@ -1,4 +1,7 @@
 {
+  "Ask a question in English and hear a spoken reply.": "Fes una pregunta en anglès i escolta la resposta.",
+  "Translate speech into spoken English on this device.": "Tradueix la parla a l’anglès amb veu en aquest dispositiu.",
+  "Press Stop to hear the reply. Only the result is saved.": "Prem Atura per sentir la resposta. Només es desa el resultat.",
   "Have a two-way conversation in English.": "Conversa en anglès.",
   "Logs": "Registres",
   "Role prompt": "Instruccions del rol",

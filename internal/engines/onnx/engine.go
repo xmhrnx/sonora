@@ -49,7 +49,7 @@ func All(dataDir string) []engines.Engine {
 		newRecognizer(qwenASRManifest(), dir, qwenASRModels),
 		newRecognizer(barkManifest(), dir, barkModels),
 	}
-	return withQwenTTS(list, dir)
+	return append(withGGUF(list, dir), interpreter(dir))
 }
 
 // byOption picks the package named by the "model" option.

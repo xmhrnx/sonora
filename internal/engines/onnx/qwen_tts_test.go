@@ -14,7 +14,7 @@ import (
 )
 
 func TestQwenRuntime(t *testing.T) {
-	e := withQwenTTS(nil, t.TempDir())[0]
+	e := withGGUF(nil, t.TempDir())[0]
 	defer e.Close()
 	if e.Loaded() || e.Installed() {
 		t.Fatal("Qwen must start unloaded")
@@ -35,7 +35,7 @@ func TestQwenSynthesis(t *testing.T) {
 	if root == "" {
 		t.Skip("set SONORA_ONDEVICE_TEST to download or reuse the Qwen3-TTS GGUF files")
 	}
-	e := withQwenTTS(nil, filepath.Join(root, "models", "ondevice"))[0]
+	e := withGGUF(nil, filepath.Join(root, "models", "ondevice"))[0]
 	defer e.Close()
 	r := engines.Request{Text: "Hello from Sonora.", Output: filepath.Join(t.TempDir(), "out.wav")}
 	for _, name := range []string{"default", "clone"} {

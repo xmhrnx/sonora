@@ -53,8 +53,9 @@ type Ctx struct {
 	// ChooseModel opens the Engines page with an engine's model chooser
 	// (set by that page).
 	ChooseModel func(id string)
-	// ShowEngines opens the Engines page on the voice or transcription
-	// tab (set by that page).
+	// LeaveConversation discards an unfinished microphone take.
+	LeaveConversation func()
+	// ShowEngines opens the Engines page on the requested tab.
 	ShowEngines func(task engines.Task)
 }
 
@@ -64,6 +65,9 @@ func (c *Ctx) Page() Page { return c.page }
 // Go switches pages.
 func (c *Ctx) Go(p Page) {
 	if c.page == PageConversation && p != PageConversation {
+		if c.LeaveConversation != nil {
+			c.LeaveConversation()
+		}
 		if job := c.Manager.Conversation; job != nil && job.Live {
 			c.Manager.Cancel(job.Runtime)
 		}

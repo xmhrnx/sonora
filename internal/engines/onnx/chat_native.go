@@ -1,0 +1,98 @@
+//go:build android || (ios && arm64) || (sherpa && qwen3)
+
+package onnx
+
+/*
+#cgo CFLAGS: -I${SRCDIR}/../../../third_party/llama.cpp/include -I${SRCDIR}/../../../third_party/qwen3-tts.cpp/ggml/include
+#include <stdlib.h>
+#include "llama.h"
+
+static int decode_tokens(struct llama_context *ctx, llama_token *tokens, int n) {
+    return llama_decode(ctx, llama_batch_get_one(tokens, n));
+}
+*/
+import "C"
+
+import (
+	"context"
+	"errors"
+	"runtime"
+	"strings"
+	"sync"
+	"unsafe"
+)
+
+var initLlama = sync.OnceFunc(func() { C.llama_backend_init() })
+
+// Bound both the KV cache and the amount of speech a single turn produces.
+// Small prefill batches keep the peak CPU allocation low on phones.
+const (
+	chatContext = 512
+	replyTokens = 80
+	promptBatch = 64
+)
+
+func generateReply(ctx context.Context, file, prompt string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	initLlama()
+	path := C.CString(file)
+	defer C.free(unsafe.Pointer(path))
+	params := C.llama_model_default_params()
+	params.n_gpu_layers = 0
+	model := C.llama_model_load_from_file(path, params)
+	if model == nil {
+		return "", errors.New("could not load the language model")
+	}
+	defer C.llama_model_free(model)
+	vocab := C.llama_model_get_vocab(model)
+	input := C.CString(prompt)
+	defer C.free(unsafe.Pointer(input))
+	tokens := make([]C.llama_token, chatContext-replyTokens)
+	n := C.llama_tokenize(vocab, input, C.int32_t(len(prompt)), &tokens[0], C.int32_t(len(tokens)), false, true)
+	if n <= 0 {
+		return "", errors.New("use a shorter recording or role prompt")
+	}
+	conf := C.llama_context_default_params()
+	conf.n_ctx, conf.n_batch, conf.n_ubatch = chatContext, promptBatch, promptBatch
+	threads := C.int32_t(min(4, runtime.GOMAXPROCS(0)))
+	conf.n_threads, conf.n_threads_batch = threads, threads
+	state := C.llama_init_from_model(model, conf)
+	if state == nil {
+		return "", errors.New("could not allocate language model context")
+	}
+	defer C.llama_free(state)
+	sampler := C.llama_sampler_init_greedy()
+	defer C.llama_sampler_free(sampler)
+	reply := make([]C.llama_token, 0, replyTokens)
+	batch := tokens[:n]
+	for len(reply) < replyTokens {
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+		count := min(promptBatch, len(batch))
+		if C.decode_tokens(state, &batch[0], C.int(count)) != 0 {
+			return "", errors.New("language model inference failed")
+		}
+		batch = batch[count:]
+		if len(batch) > 0 {
+			continue
+		}
+		token := C.llama_sampler_sample(sampler, state, -1)
+		if bool(C.llama_vocab_is_eog(vocab, token)) {
+			break
+		}
+		reply = append(reply, token)
+		batch = reply[len(reply)-1:]
+	}
+	if len(reply) == 0 {
+		return "", errors.New("the language model produced no reply")
+	}
+	buf := make([]byte, 8192)
+	size := C.llama_detokenize(vocab, &reply[0], C.int32_t(len(reply)), (*C.char)(unsafe.Pointer(&buf[0])), C.int32_t(len(buf)), true, false)
+	if size <= 0 {
+		return "", errors.New("could not decode the language model reply")
+	}
+	return strings.TrimSpace(strings.ToValidUTF8(string(buf[:size]), "")), nil
+}

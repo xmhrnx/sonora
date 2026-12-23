@@ -19,15 +19,17 @@ import (
 
 // Page is the Settings screen. Create it once.
 type Page struct {
-	c       *core.Ctx
-	scroll  *scroll.Scroll
-	theme   *segmented.Control
-	device  *segmented.Control
-	token   *input.Input
-	data    *giode.ButtonElement
-	library *giode.ButtonElement
-	uv      *giode.ButtonElement
-	uvInfo  string
+	c          *core.Ctx
+	scroll     *scroll.Scroll
+	theme      *segmented.Control
+	device     *segmented.Control
+	token      *input.Input
+	data       *giode.ButtonElement
+	library    *giode.ButtonElement
+	uv         *giode.ButtonElement
+	uvInfo     string
+	notice     *giode.ButtonElement
+	showNotice bool
 
 	quality, limit       *picker.Picker
 	qualityT, limitT     *picker.Trigger
@@ -65,6 +67,10 @@ func New(c *core.Ctx, applyTheme func(mode string)) *Page {
 	p.token.SetText(c.Settings.Get().HFToken)
 	outline := giode.Styles{Color: "theme.text", Background: "theme.border", BorderColor: "theme.border", FontSize: 13,
 		Padding: giode.SymmetricInset(14, 8), BorderRadius: theme.RadiusSm}
+	if c.Manager.Get("ondevice-chat") != nil {
+		p.notice = noticeButton(outline, func() { p.showNotice = !p.showNotice })
+		p.notice.Label("llama.cpp · ggml · Qwen3-TTS.cpp")
+	}
 	p.data = dataButton(outline, func() { c.Error(paths.Open(paths.Data())) })
 	tr.Bind(func(s string) { p.data.Label(s) }, "Open data folder")
 	p.library = libraryButton(outline, func() { c.Error(paths.Open(c.Library.Dir())) })

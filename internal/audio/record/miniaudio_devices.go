@@ -65,3 +65,7 @@ func isCard(id malgo.DeviceID) bool {
 	name, _, _ := strings.Cut(string(id[:]), "\x00")
 	return strings.Contains(name, ":")
 }
+
+func open(device string, push func([]byte)) (capture, error) {
+	return openInput(device, push)
+}

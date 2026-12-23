@@ -1,5 +1,5 @@
-// Command fetchsherpa prepares sherpa-onnx and the native Qwen3-TTS
-// runtime for on-device engines under third_party/sherpa-onnx.
+// Command fetchsherpa prepares sherpa-onnx and native Qwen3-TTS and
+// llama.cpp runtimes for on-device engines under third_party/sherpa-onnx.
 //
 //	go run ./tools/fetchsherpa android     # all Android ABIs, and android.aar
 //	go run ./tools/fetchsherpa ios         # static libraries for arm64 devices

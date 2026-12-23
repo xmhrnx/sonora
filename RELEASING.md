@@ -37,9 +37,10 @@ Giode apps.
   servers the user runs elsewhere; the on-device sherpa-onnx engines aren't
   built for macOS. That isn't Sonora. macOS users get the notarized `.dmg`.
 - **Apple App Store (iOS).** The experimental arm64 device build links
-  Sherpa, ONNX Runtime and Qwen3-TTS statically. See the [device build instructions](README.md#experimental-ios-device-build).
-  iOS has no microphone capture yet. Test speech synthesis and imported
-  audio on a signed device before adding iOS to the release workflow.
+  Sherpa, ONNX Runtime, Qwen3-TTS and llama.cpp statically. See the [device build instructions](README.md#experimental-ios-device-build).
+  Test the first microphone permission prompt, cancelling a recording,
+  spoken replies, translation, playback and imported audio on a signed
+  device before adding iOS to the release workflow.
 - **Snap Store / Flathub.** Linux users download from the GitHub release.
 
 Sonora has no `LICENSE` file yet. Microsoft and Google don't require one,

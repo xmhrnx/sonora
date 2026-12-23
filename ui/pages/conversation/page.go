@@ -1,18 +1,14 @@
-// Package conversation manages the desktop speech-to-speech page.
+// Package conversation manages the speech-to-speech page.
 package conversation
 
 import (
 	"context"
 	"errors"
-	"io"
-	"os"
-	"path/filepath"
+	"time"
 
 	"github.com/xmhrnx/giode/v2"
 
-	"github.com/mehran9675/sonora/internal/audio/decode"
 	"github.com/mehran9675/sonora/internal/engines"
-	"github.com/mehran9675/sonora/internal/library"
 	"github.com/mehran9675/sonora/internal/manager"
 	"github.com/mehran9675/sonora/internal/paths"
 	"github.com/mehran9675/sonora/ui/components/logdialog"
@@ -21,19 +17,21 @@ import (
 	"github.com/mehran9675/sonora/ui/components/playerbar"
 	"github.com/mehran9675/sonora/ui/components/segmented"
 	"github.com/mehran9675/sonora/ui/components/statuspill"
+	"github.com/mehran9675/sonora/ui/components/voicerecorder"
 	"github.com/mehran9675/sonora/ui/core"
 	"github.com/mehran9675/sonora/ui/tr"
 )
 
 type Page struct {
-	c      *core.Ctx
-	scroll *giode.ScrollElement
-	rt     *manager.Runtime
-	fields map[*manager.Runtime][]*optionfield.Field
-	engine *picker.Trigger
-	mode   *segmented.Control
-	player *playerbar.Bar
-	logs   *logdialog.Dialog
+	c        *core.Ctx
+	scroll   *giode.ScrollElement
+	rt       *manager.Runtime
+	fields   map[*manager.Runtime][]*optionfield.Field
+	engine   *picker.Trigger
+	mode     *segmented.Control
+	player   *playerbar.Bar
+	logs     *logdialog.Dialog
+	recorder *voicerecorder.Recorder
 
 	manage, license, settings *giode.ButtonElement
 	install, eject, log       *giode.ButtonElement
@@ -53,6 +51,11 @@ func New(c *core.Ctx) *Page {
 	}, func(mode string) { p.fileMode = mode == "file" })
 	enginesPicker := picker.New(tr.Msg("Choose an engine"), p.items, func() string { return p.rt.Manifest().ID }, func(it picker.Item) { c.UseConversation(it.ID) })
 	p.engine = p.trigger(enginesPicker.Open)
+	p.recorder = voicerecorder.NewWith(c, voicerecorder.Options{
+		Min: time.Second, Max: 30 * time.Second, Name: "talk", Temporary: true,
+		Hint: tr.Msg("Speak normally; press Stop when you're done."), Ready: tr.Msg("Press Stop when you're done."),
+	}, p.recorded)
+	c.LeaveConversation = p.recorder.Discard
 	p.controls()
 	p.scroll = contentScroll(p)
 	return p
@@ -135,76 +138,6 @@ func (p *Page) setup() {
 			}
 		})
 	}
-}
-
-func (p *Page) start() {
-	c := p.c
-	if !p.downloaded() || p.picking || (p.fileMode && p.source == "") {
-		return
-	}
-	c.Player.Pause()
-	awake := c.StayAwake(tr.T("Speech to speech"))
-	c.Manager.Converse(p.rt, !p.fileMode, p.source, p.title, func(entry library.Entry, err error) {
-		awake()
-		if errors.Is(err, context.Canceled) {
-			return
-		}
-		if err != nil {
-			c.Error(err)
-			return
-		}
-		if entry.File != "" {
-			if c.Page() == core.PageConversation {
-				c.Open(c.Library.Path(entry), entry.Text, entry.EngineName, true)
-			}
-			c.NotifyIfAway(tr.T("Generated"), entry.Text)
-		}
-	})
-}
-
-func (p *Page) pickFile() {
-	if p.picking {
-		return
-	}
-	p.picking = true
-	var path, title string
-	var temporary bool
-	p.c.Background(func() error {
-		f, err := p.c.PickFile(append([]string{"audio/*"}, decode.Extensions...), "")
-		if err != nil {
-			return err
-		}
-		defer f.Close()
-		if file, ok := f.ReadCloser.(*os.File); ok && filepath.IsAbs(file.Name()) {
-			path, title = file.Name(), filepath.Base(file.Name())
-			return nil
-		}
-		// A portal may return only a stream. Keep the private copy for
-		// subsequent replies until another recording replaces it.
-		out, err := os.CreateTemp(core.PickedDir(), "conversation-*"+filepath.Ext(filepath.Base(f.Name)))
-		if err != nil {
-			return err
-		}
-		path, title, temporary = out.Name(), f.Name, true
-		if title == "" {
-			title = tr.T("Recording")
-		}
-		_, err = io.Copy(out, f)
-		if err = errors.Join(err, out.Close()); err != nil {
-			os.Remove(path)
-		}
-		return err
-	}, func(err error) {
-		p.picking = false
-		if err != nil {
-			p.c.Error(err)
-			return
-		}
-		if p.temporary && p.source != path {
-			os.Remove(p.source)
-		}
-		p.source, p.title, p.temporary = path, title, temporary
-	})
 }
 
 func (p *Page) openLicense() { p.c.Error(paths.Open(p.rt.Manifest().Homepage)) }

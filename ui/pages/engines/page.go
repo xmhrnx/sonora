@@ -42,9 +42,12 @@ func New(c *core.Ctx) *Page {
 		{Value: string(engines.TaskSpeak), Label: tr.Msg("Text to speech")},
 		{Value: string(engines.TaskTranscribe), Label: tr.Msg("Speech to text")},
 	}
-	if !core.Mobile {
-		tabs = append(tabs, segmented.Option{Value: string(engines.TaskConversation), Label: tr.Msg("Speech to speech")})
+	talk := tr.Msg("Speech to speech")
+	if core.Mobile {
+		talk = tr.Msg("Talk")
+		tabs[0].Label, tabs[1].Label = tr.Msg("Speak"), tr.Msg("Transcribe")
 	}
+	tabs = append(tabs, segmented.Option{Value: string(engines.TaskConversation), Label: talk})
 	p.tabs = segmented.New(tabs, func() string { return string(p.task) }, func(v string) { p.task = engines.Task(v) })
 	c.ShowEngines = func(task engines.Task) {
 		p.task = task

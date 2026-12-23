@@ -51,10 +51,13 @@ func (p *Page) content() giode.Element {
 			sections = append(sections, section(tr.T("Desktop"), tr.T("How Sonora fits into your computer."), row))
 		}
 	}
-	sections = append(sections,
-		section(tr.T("About"), "Sonora "+Version+" · "+runtime.GOOS+"/"+runtime.GOARCH,
-			pageContentSectionsText(),
-		),
-	)
+	about := []giode.Element{pageContentSectionsText()}
+	if p.notice != nil {
+		about = append(about, p.notice)
+		if p.showNotice {
+			about = append(about, noticeText())
+		}
+	}
+	sections = append(sections, section(tr.T("About"), "Sonora "+Version+" · "+runtime.GOOS+"/"+runtime.GOARCH, about...))
 	return pageContentStack(sections)
 }

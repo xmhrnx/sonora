@@ -86,7 +86,7 @@ min_os = 15
 icon = "assets/icon/icon-ios.png"
 
 [ios.usage]
-microphone = "Sonora records your voice to clone it or to transcribe what you say."
+microphone = "Sonora uses your microphone for spoken replies, translation, voice profiles and transcription."
 
 [macos]
 min_os = 11
