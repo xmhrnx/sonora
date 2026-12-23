@@ -79,3 +79,19 @@ sys.exit('RuntimeError: inference failed for 1 sample(s)')
         self.script.write_text("raise SystemExit(3)", encoding="utf-8")
         with self.assertRaisesRegex(RuntimeError, "worker exited with code 3"):
             self.adapter.synthesize(self.req)
+
+
+class IndexTTSTests(unittest.TestCase):
+    def test_interrupted_snapshot_resumes_and_complete_install_works_offline(self):
+        adapter, _ = engine("indextts", Mock())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = {k: k + ".pth" for k in ("gpt_checkpoint", "s2mel_checkpoint", "w2v_stat", "emo_matrix", "spk_matrix")}
+            (root / "config.yaml").write_text(json.dumps(config))
+            with patch.dict(sys.modules, yaml=SimpleNamespace(safe_load=json.loads, YAMLError=ValueError)):
+                self.assertFalse(adapter._download_complete(tmp))
+                for name in config.values():
+                    (root / name).write_bytes(b"weights")
+                self.assertFalse(adapter._download_complete(tmp))
+                (root / "codec.pth").write_bytes(b"codec")
+                self.assertTrue(adapter._download_complete(tmp))

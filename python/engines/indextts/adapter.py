@@ -7,6 +7,7 @@ smaller helper models (w2v-BERT, BigVGAN…) into the same folder.
 """
 
 import os
+from pathlib import Path
 
 from sonora import read_wav, save_wav
 
@@ -21,10 +22,24 @@ class Engine:
         self.tts = None
         self.version = "2.5"
 
+    def _download_complete(self, directory):
+        # The Hub downloads config.yaml before some of the multi-GB weights.
+        # An interrupted snapshot must resume, while complete installs work offline.
+        import yaml
+
+        root = Path(directory)
+        try:
+            config = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8"))
+            files = [config[k] for k in ("gpt_checkpoint", "s2mel_checkpoint", "w2v_stat", "emo_matrix", "spk_matrix")]
+            files.append("codec.pth" if self.version == "2.5" else config["dataset"]["bpe_model"])
+            return all((root / name).is_file() and (root / name).stat().st_size for name in files)
+        except (OSError, KeyError, TypeError, yaml.YAMLError):
+            return False
+
     def load(self, options):
         self.version = options.get("version") if options.get("version") in REPOS else "2.5"
         model_dir = os.path.join(self.ctx.models_dir, REPOS[self.version].split("/")[1])
-        if not os.path.exists(os.path.join(model_dir, "config.yaml")):
+        if not self._download_complete(model_dir):
             from huggingface_hub import snapshot_download
 
             self.ctx.log(f"Downloading IndexTTS-{self.version} (≈ 6 GB, first run only)…")
