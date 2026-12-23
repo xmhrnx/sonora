@@ -23,7 +23,7 @@
   "Talk": "Beszéd",
   "Talk with a voice and role you choose.": "Válaszd ki beszélgetőtársad hangját és szerepét.",
   "Translate spoken French into spoken English.": "Francia beszéd fordítása angol beszédre.",
-  "Use headphones. Leaving this page stops the microphone.": "Használj fejhallgatót. Az oldal elhagyásakor a mikrofon kikapcsol.",
+  "Use headphones. The microphone stays on when you switch pages.": "Használj fejhallgatót. A mikrofon oldalváltáskor is bekapcsolva marad.",
   "Natural speech in eight languages.": "Természetes beszéd nyolc nyelven.",
   "Speech recognition in 30 languages.": "Beszédfelismerés 30 nyelven.",
   "Speech synthesis in ten languages.": "Beszédszintézis tíz nyelven.",

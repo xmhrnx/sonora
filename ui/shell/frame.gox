@@ -9,7 +9,7 @@ func shellWideRow(s *Shell) *giode.BoxElement {
 		       <s.sidebar.Element />
 		       <box style={{Width: 1, Height: "fill", Background: "theme.border"}} />
 		       <box style={{FlexGrow: 1, Height: "fill", Background: "theme.background"}}>
-			       <s.page />
+			       <s.pageWithLiveBar />
 		       </box>
 	       </row>
 }
@@ -17,7 +17,7 @@ func shellWideRow(s *Shell) *giode.BoxElement {
 func shellCompactStack(s *Shell) *giode.BoxElement {
 	return <stack style={{Width: "fill", Height: "fill"}}>
 		       <box style={{Width: "fill", FlexGrow: 1, Background: "theme.background"}}>
-			       <s.page />
+			       <s.pageWithLiveBar />
 		       </box>
 		       <box style={{Width: "fill", Height: 1, Background: "theme.border"}} />
 		       <s.sidebar.Tabs />

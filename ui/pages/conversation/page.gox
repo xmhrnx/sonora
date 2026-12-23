@@ -133,7 +133,7 @@ func (p *Page) startPanel() giode.Element {
 			       <text style={theme.Body}>{tr.T("Pause for a reply. Speak again to interrupt. Live audio isn’t saved.")}</text>
 		       </visible>
 		       <visible if={!p.fileMode}>
-			       <text style={theme.Subtle}>{tr.T("Use headphones. Leaving this page stops the microphone.")}</text>
+			       <text style={theme.Subtle}>{tr.T("Use headphones. The microphone stays on when you switch pages.")}</text>
 		       </visible>
 		       <visible if={p.fileMode}>
 			       <row style={{Width: "fill", Gap: 10, Align: "center", Wrap: "nowrap"}}>

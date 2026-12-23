@@ -158,10 +158,12 @@ speaking as phrases become available. Chat remembers up to two completed
 exchanges in the current session. Translation uses Whisper to translate each
 utterance into English and Kitten to read it aloud.
 
-Live audio stays in memory. Tap **Stop**, leave Talk or put the app in the
-background to close the microphone. Live mode keeps the selected models loaded
-until the session ends. Response time depends on your phone. This pipeline
-waits for a pause before interpreting speech. See the [phone model comparison](docs/mobile-speech.md)
+Live audio stays in memory. You can switch pages and keep talking. Use the
+bar at the top to return to **Talk** or tap **Stop** to end the session.
+Putting the app in the background on a phone also closes the microphone.
+Live mode keeps the selected models loaded until the session ends.
+Response time depends on your phone. This pipeline waits for a pause before
+interpreting speech. See the [phone model comparison](docs/mobile-speech.md)
 for research on models that reason directly over ongoing audio.
 
 For a saved reply or lower memory use, choose **Recording**. Pick a file or tap
@@ -229,8 +231,9 @@ fresh process. CPU replies can be too slow for live speech. Selecting
 **GPU** keeps the error visible so you can diagnose the installation.
 
 - **Microphone** uses the input selected in Settings. Wear headphones to avoid
-  feedback. Press **Stop** or leave the page to end the session. Sonora does
-  not save live conversations.
+  feedback. Switching pages keeps the microphone, model and conversation
+  active. The bar at the top lets you return to **Talk** or press **Stop**
+  from any page. Sonora does not save live conversations.
 - **Recording** takes an audio file and saves the model's audio to the Library.
   Sonora feeds up to ten seconds of silence after the recording to give the model
   time to reply. Longer replies may be cut short. Use **Eject** to free model memory.

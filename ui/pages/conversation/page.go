@@ -55,7 +55,7 @@ func New(c *core.Ctx) *Page {
 		Min: time.Second, Max: 30 * time.Second, Name: "talk", Temporary: true,
 		Hint: tr.Msg("Speak normally; press Stop when you're done."), Ready: tr.Msg("Press Stop when you're done."),
 	}, p.recorded)
-	c.LeaveConversation = p.recorder.Discard
+	c.DiscardConversationTake = p.recorder.Discard
 	p.controls()
 	p.scroll = contentScroll(p)
 	return p

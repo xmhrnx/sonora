@@ -151,8 +151,8 @@ and wait for a live request before opening any audio devices.
 - `req["options"]` contains the current model and generation settings.
 - When `req["live"]` is true, stream audio from the microphone to the model and
   play its responses locally. Use `req.get("microphone")` for the selected
-  input name or the system default if omitted. Sonora terminates the worker
-  when the user stops or leaves a live session.
+  input name or the system default if omitted. Switching pages keeps the
+  live session running. Pressing Stop terminates the worker.
 - For a recording, read `req["audio"]` as a mono 24 kHz WAV. Write a mono 24 kHz
   PCM16 WAV to `req["output"]` and return. Sonora validates and saves the response.
 

@@ -44,8 +44,10 @@ Giode apps.
 - **Live Talk on Android and iOS.** In airplane mode after download, ask two
   questions without tapping Stop. Interrupt a reply and check that old audio
   stays silent. Repeat with translation, headphones and the built-in speaker.
-  Check the microphone indicator after Stop, leaving Talk and backgrounding
-  the app. Reopen Talk and verify that conversation and normal playback work.
+  Switch pages and verify the microphone stays active and the same conversation
+  continues. Check the Talk and Stop controls on the other pages. Verify that
+  Stop and backgrounding the mobile app each close the microphone. Reopen
+  Talk and verify that conversation and normal playback work.
 - **Snap Store / Flathub.** Linux users download from the GitHub release.
 
 Sonora has no `LICENSE` file yet. Microsoft and Google don't require one,

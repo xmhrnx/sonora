@@ -1,0 +1,54 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/sonora/ui/core"
+	"github.com/mehran9675/sonora/ui/icons"
+	"github.com/mehran9675/sonora/ui/theme"
+	"github.com/mehran9675/sonora/ui/tr"
+)
+
+type liveBar struct {
+	open, stop *giode.ButtonElement
+}
+
+func newLiveBar(c *core.Ctx) *liveBar {
+	open := <button
+		        variant={giode.VariantGhost}
+		        style={{Color: "theme.text", Background: "theme.text", Padding: "9 10", FontSize: 13}}
+		        icon={<icons.Icon path={icons.Mic} size={16} color="theme.danger" />}
+		        onClick={func() { c.Go(core.PageConversation) }}
+	        />
+	stop := <button
+		        style={{Color: "#ffffff", Background: "theme.danger", Padding: "9 12", FontSize: 13, BorderRadius: theme.RadiusSm}}
+		        icon={<icons.Solid path={icons.Stop} size={14} color="#ffffff" />}
+		        onClick={func() {
+			        if job := c.Manager.Conversation; job != nil && job.Live {
+				        c.Manager.Cancel(job.Runtime)
+			        }
+		        }}
+	        />
+	tr.Bind(func(label string) { open.Label(label) }, "Talk")
+	tr.Bind(func(label string) { stop.Label(label) }, "Stop")
+	return &liveBar{open: open, stop: stop}
+}
+
+func (s *Shell) pageWithLiveBar() giode.Element {
+	job := s.c.Manager.Conversation
+	if job == nil || !job.Live || s.c.Page() == core.PageConversation {
+		return s.page()
+	}
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <row style={{Width: "fill", Align: "center", Wrap: "nowrap", Padding: "6 12", Gap: 8, Background: "theme.primary/0.08"}}>
+			       {s.live.open}
+			       <box style={{FlexGrow: 1}}>
+				       <text style={{Color: "theme.secondary", FontSize: 13, MaxLines: 1, TextOverflow: "ellipsis"}}>{job.Runtime.Manifest().Name}</text>
+			       </box>
+			       {s.live.stop}
+		       </row>
+		       <box style={{Width: "fill", FlexGrow: 1}}>
+			       <s.page />
+		       </box>
+	       </stack>
+}
