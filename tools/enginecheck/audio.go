@@ -49,7 +49,7 @@ func speak(ctx context.Context, e engines.Engine, opts engines.Values, ref, dir 
 	if err := e.Synthesize(ctx, req, logLine); err != nil {
 		return err
 	}
-	return verify(req.Output, filepath.Join(dir, m.ID+".wav"))
+	return verify(req.Output, filepath.Join(dir, m.ID+".wav"), 15*time.Second)
 }
 
 func reply(ctx context.Context, e engines.Engine, opts engines.Values, input, dir string) error {
@@ -57,18 +57,21 @@ func reply(ctx context.Context, e engines.Engine, opts engines.Values, input, di
 	if err := e.(engines.Converser).Conversation(ctx, engines.ConversationRequest{Audio: input, Output: output, Options: opts}, logLine); err != nil {
 		return err
 	}
-	return verify(output, filepath.Join(dir, e.Manifest().ID+".wav"))
+	return verify(output, filepath.Join(dir, e.Manifest().ID+".wav"), 30*time.Second)
 }
 
 // Signal checks reject empty files, non-finite samples, silence, DC and clicks.
 // The WAV is retained for an independent intelligibility check.
-func verify(source, dst string) error {
+func verify(source, dst string, maxDuration time.Duration) error {
 	c, err := wav.Read(source)
 	if err != nil {
 		return err
 	}
 	if c.SampleRate < 8000 || c.Duration() < 400*time.Millisecond {
 		return errors.New("short or invalid audio")
+	}
+	if c.Duration() > maxDuration {
+		return fmt.Errorf("excessive duration for short test prompt: %v", c.Duration())
 	}
 	var active int
 	var peak float64

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/mehran9675/sonora/internal/audio"
 	"github.com/mehran9675/sonora/internal/audio/wav"
@@ -20,6 +21,7 @@ func TestVerify(t *testing.T) {
 		{"silence", 16000, 0, 0, false},
 		{"constant", 16000, 0, .2, false},
 		{"click", 16000, 10, 0, false},
+		{"runaway", 16 * 16000, 16 * 16000, 0, false},
 		{"short", 4000, 4000, 0, false},
 		{"audible", 16000, 12000, 0, true},
 	} {
@@ -36,7 +38,7 @@ func TestVerify(t *testing.T) {
 			if err := wav.Write(src, c); err != nil {
 				t.Fatal(err)
 			}
-			if err := verify(src, dst); (err == nil) != tc.valid {
+			if err := verify(src, dst, 15*time.Second); (err == nil) != tc.valid {
 				t.Fatalf("verify returned %v", err)
 			}
 			if _, err := os.Stat(dst); (err == nil) != tc.valid {
